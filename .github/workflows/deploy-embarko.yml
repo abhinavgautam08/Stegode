@@ -1,0 +1,57 @@
+name: Deploy to Embarko
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Collect static files
+        env:
+          SECRET_KEY: ci-collectstatic-placeholder
+          DEBUG: "False"
+        run: python manage.py collectstatic --noinput
+
+      - name: Ensure readable permissions and package app
+        run: |
+          chmod -R a+rX accounts blog blog_project utils templates static staticfiles manage.py requirements.txt Procfile start.sh runtime.txt embarko.json
+          tar -czf /tmp/stegode.tar.gz \
+            --exclude=.git \
+            --exclude=.github \
+            --exclude='.env*' \
+            --exclude=venv \
+            --exclude=.venv \
+            --exclude=__pycache__ \
+            --exclude='*.pyc' \
+            --exclude='*.db' \
+            --exclude=Dockerfile \
+            --exclude=.dockerignore \
+            --exclude=.agents \
+            --exclude=skills-lock.json \
+            .
+
+      - name: Deploy to Embarko (stegode)
+        env:
+          EMBARKO_DEPLOY_TOKEN: ${{ secrets.EMBARKO_DEPLOY_TOKEN }}
+        run: |
+          curl -sfS -X POST https://ship.embarko.ai/apps \
+            -H "X-App-Name: stegode" \
+            -H "X-Agent-Name: github-actions" \
+            -H "Authorization: Bearer ${EMBARKO_DEPLOY_TOKEN}" \
+            -F "source=@/tmp/stegode.tar.gz"
