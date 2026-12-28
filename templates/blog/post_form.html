@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+
+{% block title %}{{ action }} Post - Stegode{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-2 py-2 sm:py-3">
+    <div class="lg-surface rounded-3xl p-5 sm:p-7">
+        <div class="flex items-center justify-center gap-3 mb-4">
+            <div class="lg-lens w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
+                <i class="bi bi-pencil-square text-xl text-sky-300"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-white">{{ action }} Blog Post</h1>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" novalidate class="w-full mx-auto">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                <div class="sm:col-span-2">
+                    <label for="{{ form.title.id_for_label }}" class="block text-xs font-medium text-slate-200 mb-1">Title</label>
+                    {{ form.title|add_class:"lg-input !py-2 !px-3 text-sm" }}
+                    {% if form.title.errors %}
+                    <div class="text-red-400 text-[11px] mt-0.5">{% for error in form.title.errors %}<small>{{ error }}</small>{% endfor %}</div>
+                    {% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.privacy.id_for_label }}" class="block text-xs font-medium text-slate-200 mb-1">Post Privacy</label>
+                    {{ form.privacy|add_class:"lg-input !py-2 !px-3 text-sm bg-[#0f172a]" }}
+                    {% if form.privacy.errors %}
+                    <div class="text-red-400 text-[11px] mt-0.5">{% for error in form.privacy.errors %}<small>{{ error }}</small>{% endfor %}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="{{ form.content.id_for_label }}" class="block text-xs font-medium text-slate-200 mb-1">Content</label>
+                {{ form.content|add_class:"lg-input !py-2 !px-3 text-sm h-32 resize-y" }}
+                {% if form.content.errors %}
+                <div class="text-red-400 text-[11px] mt-0.5">{% for error in form.content.errors %}<small>{{ error }}</small>{% endfor %}</div>
+                {% endif %}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center mb-4">
+                <div class="sm:col-span-2">
+                    <label for="{{ form.image.id_for_label }}" class="block text-xs font-medium text-slate-200 mb-1">Featured Image</label>
+                    <div class="flex items-center gap-3">
+                        {% if post and post.image %}
+                        <img src="{{ post.image.url }}" alt="{{ post.title }}" class="w-11 h-11 object-cover rounded-lg border border-white/20 flex-shrink-0" loading="lazy">
+                        {% endif %}
+                        {{ form.image|add_class:"block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border file:border-white/25 file:text-xs file:font-semibold file:bg-white/10 file:text-white hover:file:bg-white/20 transition" }}
+                    </div>
+                    {% if form.image.errors %}
+                    <div class="text-red-400 text-[11px] mt-0.5">{% for error in form.image.errors %}<small>{{ error }}</small>{% endfor %}</div>
+                    {% endif %}
+                </div>
+                <div class="flex items-center gap-2 sm:pt-4">
+                    {{ form.comments_enabled|add_class:"h-4 w-4 text-sky-400 rounded border-white/30 bg-white/10" }}
+                    <label for="{{ form.comments_enabled.id_for_label }}" class="text-xs text-slate-200">Enable comments</label>
+                </div>
+            </div>
+
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-2.5 pt-2">
+                <a href="{% if post %}{% url 'blog:post_detail' post.slug %}{% else %}{% url 'blog:home' %}{% endif %}" class="lg-btn lg-btn-destructive lg-btn-sm w-full sm:w-auto">Cancel</a>
+                <button type="submit" class="lg-btn lg-btn-filled lg-btn-sm w-full sm:w-auto">{{ action }} Post</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
