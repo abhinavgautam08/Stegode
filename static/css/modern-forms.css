@@ -1,0 +1,221 @@
+/* Modern Form Styling */
+
+/* Remove card containers for forms */
+.form-container {
+    background: rgba(18, 18, 18, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Form title styling */
+.form-title {
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    background: linear-gradient(45deg, #6a11cb, #2575fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Input field styling */
+.form-control {
+    background-color: rgba(30, 30, 30, 0.7) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 8px !important;
+    padding: 0.75rem 1rem !important;
+    color: #ffffff !important;
+    transition: all 0.3s ease !important;
+    box-shadow: none !important;
+    font-size: 1rem !important;
+}
+
+.form-control:focus {
+    background-color: rgba(40, 40, 40, 0.8) !important;
+    border-color: rgba(106, 17, 203, 0.5) !important;
+    box-shadow: 0 0 0 0.25rem rgba(106, 17, 203, 0.25) !important;
+}
+
+/* Label styling */
+.form-label {
+    color: rgba(255, 255, 255, 0.8) !important;
+    font-weight: 500 !important;
+    margin-bottom: 0.5rem !important;
+    font-size: 0.95rem !important;
+}
+
+/* Button styling */
+.btn-primary {
+    background: linear-gradient(45deg, #6a11cb, #2575fc) !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 0.75rem 1.5rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.5px !important;
+    box-shadow: 0 4px 15px rgba(106, 17, 203, 0.3) !important;
+    transition: all 0.3s ease !important;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(106, 17, 203, 0.4) !important;
+}
+
+.btn-outline-secondary {
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-radius: 8px !important;
+    padding: 0.75rem 1.5rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.5px !important;
+    transition: all 0.3s ease !important;
+}
+
+.btn-outline-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    transform: translateY(-2px) !important;
+}
+
+/* Checkbox styling */
+.form-check-input {
+    width: 1.2rem !important;
+    height: 1.2rem !important;
+    background-color: rgba(30, 30, 30, 0.7) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.form-check-input:checked {
+    background-color: #6a11cb !important;
+    border-color: #6a11cb !important;
+}
+
+.form-check-label {
+    padding-left: 0.5rem !important;
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Error message styling */
+.invalid-feedback, .text-danger {
+    color: #ff6b6b !important;
+    font-size: 0.85rem !important;
+    margin-top: 0.25rem !important;
+}
+
+/* Help text styling */
+.form-text {
+    color: rgba(255, 255, 255, 0.6) !important;
+    font-size: 0.85rem !important;
+}
+
+/* Modal styling */
+.modal-content {
+    background-color: rgba(18, 18, 18, 0.95) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3) !important;
+}
+
+.modal-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 1.5rem !important;
+}
+
+.modal-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 1.5rem !important;
+}
+
+.modal-title {
+    font-weight: 600 !important;
+    color: #ffffff !important;
+}
+
+/* Remove card styling for forms */
+.card.shadow-sm {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.card-body {
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+/* Floating labels for inputs */
+.form-floating > .form-control {
+    padding-top: 1.625rem !important;
+    padding-bottom: 0.625rem !important;
+}
+
+.form-floating > label {
+    padding: 1rem 0.75rem !important;
+}
+
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label {
+    opacity: 0.65 !important;
+    transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem) !important;
+}
+
+/* Textarea styling */
+textarea.form-control {
+    min-height: 120px !important;
+}
+
+/* File input styling */
+input[type="file"].form-control {
+    padding: 0.5rem !important;
+}
+
+input[type="file"].form-control::file-selector-button {
+    background: rgba(40, 40, 40, 0.8) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 4px !important;
+    color: #ffffff !important;
+    padding: 0.5rem 1rem !important;
+    margin-right: 1rem !important;
+    transition: all 0.3s ease !important;
+}
+
+input[type="file"].form-control::file-selector-button:hover {
+    background: rgba(60, 60, 60, 0.8) !important;
+}
+
+/* Blog post form specific styling */
+#id_content, textarea.form-control {
+    min-height: 300px !important;
+    font-family: 'Courier New', monospace !important;
+    line-height: 1.6 !important;
+}
+
+.form-select {
+    background-color: rgba(30, 30, 30, 0.7) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 8px !important;
+    padding: 0.75rem 1rem !important;
+    color: #ffffff !important;
+    transition: all 0.3s ease !important;
+    box-shadow: none !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+}
+
+.form-select:focus {
+    background-color: rgba(40, 40, 40, 0.8) !important;
+    border-color: rgba(106, 17, 203, 0.5) !important;
+    box-shadow: 0 0 0 0.25rem rgba(106, 17, 203, 0.25) !important;
+}
+
+/* Image preview styling */
+.img-thumbnail {
+    background-color: rgba(30, 30, 30, 0.7) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 8px !important;
+    padding: 0.25rem !important;
+}
