@@ -1,0 +1,237 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db.models import Q
+from django.core.cache import cache
+from django.http import Http404
+from django.core.mail import send_mail
+from django.conf import settings
+
+from .models import BlogPost, Comment
+from .forms import BlogPostForm, CommentForm, ContactForm
+from accounts.models import CustomUser, FriendRequest
+
+from django.utils import timezone
+import datetime
+
+def home(request):
+    # Show public posts or all posts for the logged-in user (select_related avoids N+1 author queries)
+    if request.user.is_authenticated:
+        posts = BlogPost.objects.select_related('author').filter(
+            Q(privacy='public') | Q(author=request.user)
+        )
+        last_shown = request.session.get('hero_section_shown')
+        now = timezone.now()
+        show_hero_section = True
+        if last_shown:
+            last_shown_time = timezone.datetime.fromtimestamp(float(last_shown), tz=datetime.timezone.utc)
+            if now - last_shown_time < timezone.timedelta(days=1):
+                show_hero_section = False
+        if show_hero_section:
+            request.session['hero_section_shown'] = now.timestamp()
+    else:
+        posts = BlogPost.objects.select_related('author').filter(privacy='public')
+        show_hero_section = True
+
+    # Search functionality
+    query = request.GET.get('q')
+    users = CustomUser.objects.none()
+    if query:
+        posts = posts.filter(
+            Q(title__icontains=query) |
+            Q(content__icontains=query) |
+            Q(author__username__icontains=query)
+        )
+        users_qs = CustomUser.objects.filter(
+            Q(username__icontains=query) |
+            Q(full_name__icontains=query) |
+            Q(email__icontains=query)
+        )
+        if request.user.is_authenticated:
+            friend_ids = set(request.user.friends.values_list('pk', flat=True))
+            sent_ids = set(FriendRequest.objects.filter(sender=request.user, status='pending').values_list('receiver_id', flat=True))
+            received_ids = set(FriendRequest.objects.filter(receiver=request.user, status='pending').values_list('sender_id', flat=True))
+            exclude_ids = friend_ids | sent_ids | received_ids | {request.user.id}
+            users = list(users_qs.exclude(pk__in=exclude_ids))
+            for user_obj in users:
+                user_obj.friend_request_sent = user_obj.pk in sent_ids
+                user_obj.friend_request_received = user_obj.pk in received_ids
+        else:
+            users = users_qs
+
+    # Pagination
+    paginator = Paginator(posts, 6)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    # Cached platform stats — only queried for the guest landing page
+    total_posts = total_users = total_comments = 0
+    if not query and not request.user.is_authenticated:
+        stats = cache.get('landing_stats')
+        if stats is None:
+            stats = (
+                BlogPost.objects.filter(privacy='public').count(),
+                CustomUser.objects.count(),
+                Comment.objects.count(),
+            )
+            cache.set('landing_stats', stats, 60)  # Cache 60s
+        total_posts, total_users, total_comments = stats
+
+    return render(request, 'blog/home.html', {
+        'page_obj': page_obj,
+        'query': query,
+        'show_hero_section': show_hero_section,
+        'users': users,
+        'total_posts': total_posts,
+        'total_users': total_users,
+        'total_comments': total_comments,
+    })
+
+def post_detail(request, slug):
+    post = get_object_or_404(BlogPost.objects.select_related('author'), slug=slug)
+    
+    # Check if the post is private and the user is not the author
+    if post.privacy == 'private' and (not request.user.is_authenticated or post.author != request.user):
+        raise Http404("Post not found")
+    
+    comments = post.comments.select_related('author').all()
+    
+    # Comment form
+    if request.method == 'POST' and request.user.is_authenticated:
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.post = post
+            comment.author = request.user
+            comment.save()
+            messages.success(request, "Your comment has been added.")
+            return redirect('blog:post_detail', slug=post.slug)
+    else:
+        form = CommentForm()
+    
+    context = {
+        'post': post,
+        'comments': comments,
+        'form': form
+    }
+    return render(request, 'blog/post_detail.html', context)
+
+@login_required
+def create_post(request):
+    if request.method == 'POST':
+        form = BlogPostForm(request.POST, request.FILES)
+        if form.is_valid():
+            post = form.save(commit=False)
+            post.author = request.user
+            
+            # Add IP and location tracking
+            post.ip_address = request.client_ip
+            post.location = request.client_location
+            
+            post.save()
+            messages.success(request, "Your blog post has been created successfully!")
+            return redirect('blog:post_detail', slug=post.slug)
+    else:
+        form = BlogPostForm()
+    
+    return render(request, 'blog/post_form.html', {'form': form, 'action': 'Create'})
+
+@login_required
+def edit_post(request, slug):
+    post = get_object_or_404(BlogPost, slug=slug)
+    
+    # Check if user is the author
+    if request.user != post.author:
+        messages.error(request, "You don't have permission to edit this post.")
+        return redirect('blog:post_detail', slug=post.slug)
+    
+    if request.method == 'POST':
+        form = BlogPostForm(request.POST, request.FILES, instance=post)
+        if form.is_valid():
+            post = form.save()
+            messages.success(request, "Your blog post has been updated successfully!")
+            return redirect('blog:post_detail', slug=post.slug)
+    else:
+        form = BlogPostForm(instance=post)
+    
+    return render(request, 'blog/post_form.html', {'form': form, 'post': post, 'action': 'Edit'})
+
+@login_required
+def delete_post(request, slug):
+    post = get_object_or_404(BlogPost, slug=slug)
+    
+    # Check if user is the author
+    if request.user != post.author and not request.user.is_staff:
+        messages.error(request, "You don't have permission to delete this post.")
+        return redirect('blog:post_detail', slug=post.slug)
+    
+    if request.method == 'POST':
+        post.delete()
+        messages.success(request, "Your blog post has been deleted successfully!")
+        return redirect('blog:home')
+    
+    return render(request, 'blog/post_confirm_delete.html', {'post': post})
+
+@login_required
+def user_posts(request):
+    posts = BlogPost.objects.filter(author=request.user).only('title', 'slug', 'privacy', 'created_at', 'updated_at')
+    return render(request, 'blog/user_posts.html', {'posts': posts})
+
+def about(request):
+    """View for the About page"""
+    return render(request, 'blog/about.html')
+
+def contact(request):
+    """View for the Contact Us page"""
+    if request.method == 'POST':
+        form = ContactForm(request.POST)
+        if form.is_valid():
+            # Get form data
+            name = form.cleaned_data['name']
+            email = form.cleaned_data['email']
+            subject = form.cleaned_data['subject']
+            message = form.cleaned_data['message']
+            
+            # Prepare email content
+            email_subject = f"Stegode Contact: {subject}"
+            email_message = f"Name: {name}\nEmail: {email}\n\nMessage:\n{message}"
+            
+            try:
+                # Send email
+                send_mail(
+                    email_subject,
+                    email_message,
+                    settings.DEFAULT_FROM_EMAIL,
+                    [settings.DEFAULT_FROM_EMAIL],  # Send to the site admin
+                    fail_silently=False,
+                )
+                messages.success(request, "Your message has been sent successfully. We'll get back to you soon!")
+                return redirect('blog:contact')
+            except Exception as e:
+                messages.error(request, f"There was an error sending your message. Please try again later. Error: {str(e)}")
+    else:
+        form = ContactForm()
+        
+        # Pre-fill form if user is authenticated
+        if request.user.is_authenticated:
+            form = ContactForm(initial={
+                'name': request.user.full_name,
+                'email': request.user.email
+            })
+    
+    return render(request, 'blog/contact.html', {'form': form})
+
+@login_required
+def delete_comment(request, comment_id):
+    comment = get_object_or_404(Comment.objects.select_related('post'), id=comment_id)
+    post_slug = comment.post.slug
+
+    # Check if the user is the comment author or a staff member
+    if request.user == comment.author or request.user.is_staff:
+        comment.delete()
+        messages.success(request, "Comment deleted successfully.")
+    else:
+        messages.error(request, "You don't have permission to delete this comment.")
+    
+    return redirect('blog:post_detail', slug=post_slug)
