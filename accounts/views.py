@@ -1,0 +1,337 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.views import View
+from django.http import HttpResponse
+from django.db.models import Q
+
+import pyotp
+import base64
+import io
+import qrcode
+
+from .forms import CustomUserCreationForm, CustomAuthenticationForm, ProfileUpdateForm, UserSearchForm
+from .models import CustomUser, FriendRequest
+from blog.models import BlogPost
+
+def register(request):
+    if request.method == 'POST':
+        form = CustomUserCreationForm(request.POST)
+        if form.is_valid():
+            form.save()
+            username = form.cleaned_data.get('username')
+            messages.success(request, f'Account created for {username}! You can now log in.')
+            return redirect('accounts:login')
+    else:
+        form = CustomUserCreationForm()
+    return render(request, 'accounts/register.html', {'form': form})
+
+def user_login(request):
+    if request.method == 'POST':
+        form = CustomAuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            username = form.cleaned_data.get('username')
+            password = form.cleaned_data.get('password')
+            user = authenticate(username=username, password=password)
+            if user is not None:
+                if user.totp_enabled:
+                    request.session['mfa_user_id'] = user.id
+                    return render(request, 'accounts/verify_totp.html', {'username': user.username})
+                else:
+                    login(request, user)
+                    return redirect('blog:home') # Assuming 'home' is your main page
+            else:
+                messages.error(request, 'Invalid username or password.')
+    else:
+        form = CustomAuthenticationForm()
+    return render(request, 'accounts/login.html', {'form': form})
+
+def user_logout(request):
+    logout(request)
+    messages.success(request, "You have been logged out.")
+    return redirect('accounts:login')
+
+@login_required
+def profile(request):
+    user = request.user
+    qr_code_svg = None
+    totp_secret = None
+
+    if not user.totp_enabled:
+        # Generate a new secret if not already in session for the modal
+        if 'totp_secret' not in request.session:
+            totp_secret = pyotp.random_base32()
+            request.session['totp_secret'] = totp_secret
+        else:
+            totp_secret = request.session['totp_secret']
+
+        # Generate QR code
+        totp_uri = pyotp.totp.TOTP(totp_secret).provisioning_uri(
+            name=request.user.email,
+            issuer_name="Stegode"
+        )
+        
+        img = qrcode.make(totp_uri)
+        buffer = io.BytesIO()
+        img.save(buffer, format="PNG")
+        qr_code_svg = base64.b64encode(buffer.getvalue()).decode('utf-8')
+        request.session['qr_code_svg'] = qr_code_svg # Store in session for retries
+
+    context = {
+        'qr_code_svg': qr_code_svg,
+        'totp_secret': totp_secret,
+    }
+    return render(request, 'accounts/profile.html', context)
+
+@login_required
+def update_profile(request):
+    if request.method == 'POST':
+        form = ProfileUpdateForm(request.POST, request.FILES, instance=request.user, user=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Your profile has been updated successfully!')
+            return redirect('accounts:profile')
+    else:
+        form = ProfileUpdateForm(instance=request.user, user=request.user)
+    return render(request, 'accounts/update_profile.html', {'form': form})
+
+@login_required
+def setup_totp(request):
+    user = request.user
+    if user.totp_enabled:
+        messages.info(request, "Two-factor authentication is already enabled.")
+        return redirect('accounts:profile')
+
+    if request.method == 'POST':
+        otp_code = request.POST.get('otp_code')
+        if not otp_code:
+            messages.error(request, "Please enter the OTP code.")
+            return redirect('accounts:profile') # Redirect back to profile to show messages
+
+        # Retrieve the secret from session (it was stored there after generation)
+        totp_secret = request.session.get('totp_secret')
+        if not totp_secret:
+            messages.error(request, "TOTP secret not found. Please restart the setup process.")
+            return redirect('accounts:profile')
+
+        totp = pyotp.TOTP(totp_secret)
+        if totp.verify(otp_code):
+            user.totp_secret = totp_secret
+            user.totp_enabled = True
+            user.save()
+            messages.success(request, "Two-factor authentication has been successfully enabled!")
+            del request.session['totp_secret']  # Clear secret from session
+            del request.session['qr_code_svg'] # Clear QR code from session
+            return redirect('accounts:profile')
+        else:
+            messages.error(request, "Invalid OTP code. Please try again.")
+            return redirect('accounts:profile') # Redirect back to profile to show messages
+    else:
+        return redirect('accounts:profile') # Only POST requests are expected for setup_totp now
+
+@login_required
+def disable_totp(request):
+    user = request.user
+    if not user.totp_enabled:
+        messages.info(request, "Two-factor authentication is not enabled.")
+        return redirect('accounts:profile')
+
+    if request.method == 'POST':
+        # In a real application, you might ask for password confirmation here
+        user.totp_enabled = False
+        user.totp_secret = None  # Clear the secret
+        user.save()
+        messages.success(request, "Two-factor authentication has been disabled.")
+        return redirect('accounts:profile')
+    
+    return redirect('accounts:profile') # Only POST requests are expected for disable_totp now
+
+def verify_totp(request):
+    if request.method == 'POST':
+        otp_code = request.POST.get('otp_code')
+        user_id = request.session.get('mfa_user_id')
+
+        if not user_id or not otp_code:
+            messages.error(request, "Invalid request.")
+            return redirect('accounts:login')
+
+        user = get_object_or_404(CustomUser, pk=user_id)
+        if not user.totp_enabled or not user.totp_secret:
+            messages.error(request, "Two-factor authentication is not enabled for this account.")
+            return redirect('accounts:login')
+
+        totp = pyotp.TOTP(user.totp_secret)
+        if totp.verify(otp_code):
+            login(request, user)
+            messages.success(request, "Successfully logged in with two-factor authentication!")
+            del request.session['mfa_user_id']
+            return redirect('blog:home')
+        else:
+            messages.error(request, "Invalid OTP code. Please try again.")
+            return render(request, 'accounts/verify_totp.html', {'username': user.username})
+    else:
+        # This view should only be accessed via POST from the login view
+        messages.error(request, "Access denied.")
+        return redirect('accounts:login')
+
+
+class MyFriendsView(View):
+    def dispatch(self, request, *args, **kwargs):
+        return login_required(super().dispatch)(request, *args, **kwargs)
+
+    def get(self, request):
+        friends = request.user.friends.all()
+        return render(request, 'accounts/my_friends.html', {'friends': friends})
+
+def find_friends(request):
+    return HttpResponse("Find Friends Page (Placeholder)")
+
+def _safe_next_url(request, fallback):
+    next_url = request.GET.get('next')
+    if next_url and next_url.startswith('/') and not next_url.startswith('//'):
+        return next_url
+    return fallback
+
+@login_required
+def friend_requests(request):
+    received_requests = FriendRequest.objects.filter(
+        receiver=request.user,
+        status='pending'
+    ).select_related('sender').order_by('-created_at')
+    sent_requests = FriendRequest.objects.filter(
+        sender=request.user,
+        status='pending'
+    ).select_related('receiver').order_by('-created_at')
+    return render(request, 'accounts/friend_requests.html', {
+        'received_requests': received_requests,
+        'sent_requests': sent_requests,
+    })
+
+@login_required
+def cancel_friend_request(request, username):
+    target_user = get_object_or_404(CustomUser, username=username)
+    deleted, _ = FriendRequest.objects.filter(
+        sender=request.user,
+        receiver=target_user,
+        status='pending'
+    ).delete()
+    if deleted:
+        messages.success(request, f'Friend request to {target_user.username} canceled.')
+    else:
+        messages.info(request, f'No pending friend request to {target_user.username} found.')
+    return redirect(_safe_next_url(request, 'accounts:friend_requests'))
+
+@login_required
+def send_friend_request(request, username):
+    target_user = get_object_or_404(CustomUser, username=username)
+    fallback = f'/{target_user.username}/'
+    if target_user == request.user:
+        messages.error(request, 'You cannot send a friend request to yourself.')
+        return redirect(_safe_next_url(request, 'accounts:profile'))
+    if request.user.friends.filter(pk=target_user.pk).exists():
+        messages.info(request, f'You are already friends with {target_user.username}.')
+        return redirect(_safe_next_url(request, fallback))
+
+    # If the other user already sent a pending request, accept it automatically
+    reverse_req = FriendRequest.objects.filter(
+        sender=target_user, receiver=request.user, status='pending'
+    ).first()
+    if reverse_req:
+        reverse_req.status = 'accepted'
+        reverse_req.save()
+        request.user.friends.add(target_user)
+        messages.success(request, f'You are now friends with {target_user.username}!')
+        return redirect(_safe_next_url(request, fallback))
+
+    fr, created = FriendRequest.objects.get_or_create(
+        sender=request.user,
+        receiver=target_user,
+        defaults={'status': 'pending'}
+    )
+    if created:
+        messages.success(request, f'Friend request sent to {target_user.username}.')
+    elif fr.status == 'pending':
+        messages.info(request, f'Friend request to {target_user.username} is already pending.')
+    else:
+        fr.status = 'pending'
+        fr.save()
+        messages.success(request, f'Friend request sent to {target_user.username}.')
+    return redirect(_safe_next_url(request, fallback))
+
+@login_required
+def respond_to_friend_request(request, username, response):
+    sender = get_object_or_404(CustomUser, username=username)
+    fr = FriendRequest.objects.filter(
+        sender=sender,
+        receiver=request.user,
+        status='pending'
+    ).first()
+    if not fr:
+        messages.error(request, f'No pending friend request from {sender.username} found.')
+        return redirect(_safe_next_url(request, 'accounts:friend_requests'))
+
+    if response == 'accept':
+        fr.status = 'accepted'
+        fr.save()
+        request.user.friends.add(sender)
+        messages.success(request, f'You are now friends with {sender.username}!')
+    elif response == 'reject':
+        fr.status = 'rejected'
+        fr.save()
+        messages.info(request, f'Friend request from {sender.username} rejected.')
+    else:
+        messages.error(request, 'Invalid response.')
+    return redirect(_safe_next_url(request, 'accounts:friend_requests'))
+
+@login_required
+def remove_friend(request, username):
+    if username == "null":
+        messages.error(request, "Invalid username provided for removing friend.")
+        return redirect('accounts:my_friends')
+
+    target_user = get_object_or_404(CustomUser, username=username)
+    if request.user.friends.filter(pk=target_user.pk).exists():
+        request.user.friends.remove(target_user)
+        messages.success(request, f'{target_user.username} has been removed from your friends.')
+    else:
+        messages.error(request, f'{target_user.username} is not in your friends list.')
+    return redirect('accounts:my_friends')
+
+def verify_otp(request, user_id, purpose):
+    return HttpResponse(f"Verify OTP for user {user_id} for {purpose} (Placeholder)")
+
+def resend_otp(request, user_id, purpose):
+    return HttpResponse(f"Resend OTP for user {user_id} for {purpose} (Placeholder)")
+
+def forgot_password(request):
+    return HttpResponse("Forgot Password Page (Placeholder)")
+
+def reset_password_confirm(request, user_id):
+    return HttpResponse(f"Reset Password Confirm for user {user_id} (Placeholder)")
+
+def user_profile_by_username(request, username):
+    user = get_object_or_404(CustomUser, username=username)
+    is_own_profile = request.user.is_authenticated and request.user == user
+    is_friend = False
+    friend_request_sent = False
+    friend_request_received = False
+
+    if request.user.is_authenticated and not is_own_profile:
+        is_friend = request.user.friends.filter(username=username).exists()
+        friend_request_sent = FriendRequest.objects.filter(sender=request.user, receiver=user, status='pending').exists()
+        friend_request_received = FriendRequest.objects.filter(sender=user, receiver=request.user, status='pending').exists()
+
+    posts = BlogPost.objects.filter(author=user, privacy='public').order_by('-created_at')[:5] # Get last 5 public posts
+
+    context = {
+        'user': user,
+        'is_own_profile': is_own_profile,
+        'is_friend': is_friend,
+        'friend_request_sent': friend_request_sent,
+        'friend_request_received': friend_request_received,
+        'posts': posts,
+    }
+    return render(request, 'accounts/public_profile.html', context)
+
+# Add other view functions below this line
