@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block title %}Friend Requests - Stegode{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-2 sm:px-4 py-4">
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+        <h1 class="text-3xl font-bold text-white pl-3 border-l-4 border-sky-300">Friend Requests</h1>
+        <div class="lg-segmented" id="friendRequestsTabs" role="tablist">
+            <button class="lg-segmented-item is-active" id="received-tab" data-state="active" data-target="#received" type="button" role="tab" aria-controls="received" aria-selected="true">
+                Received
+                {% if received_requests %}
+                <span class="ml-1.5 px-2 py-0.5 bg-red-500/80 text-white rounded-full text-xs">{{ received_requests|length }}</span>
+                {% endif %}
+            </button>
+            <button class="lg-segmented-item" id="sent-tab" data-state="inactive" data-target="#sent" type="button" role="tab" aria-controls="sent" aria-selected="false">
+                Sent
+                {% if sent_requests %}
+                <span class="ml-1.5 px-2 py-0.5 bg-sky-500/80 text-white rounded-full text-xs">{{ sent_requests|length }}</span>
+                {% endif %}
+            </button>
+        </div>
+    </div>
+
+    <div class="tab-content" id="friendRequestsTabsContent">
+        <!-- Received Requests Tab -->
+        <div class="tab-pane show active" id="received" role="tabpanel" aria-labelledby="received-tab">
+            {% if received_requests %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {% for request in received_requests %}
+                <div class="lg-surface lg-surface-interactive rounded-3xl p-6 flex flex-col justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-full overflow-hidden border-2 border-white/25 flex-shrink-0">
+                            {% if request.sender.profile_picture %}
+                            <img src="{{ request.sender.profile_picture.url }}" alt="{{ request.sender.username }}" class="w-full h-full object-cover" loading="lazy">
+                            {% else %}
+                            <img src="/static/img/default-profile.png" alt="{{ request.sender.username }}" class="w-full h-full object-cover" loading="lazy">
+                            {% endif %}
+                        </div>
+                        <div class="min-w-0">
+                            <h5 class="text-lg font-semibold text-white truncate">{{ request.sender.full_name }}</h5>
+                            <p class="text-sky-300 text-sm truncate">@{{ request.sender.username }}</p>
+                            <small class="text-slate-400 text-xs">Sent {{ request.created_at|timesince }} ago</small>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <a href="/{{ request.sender.username }}" class="lg-btn lg-btn-sm flex-1">
+                            <i class="bi bi-person-badge"></i> Profile
+                        </a>
+                        <button class="lg-btn lg-btn-filled lg-btn-sm accept-request-btn flex-1" data-username="{{ request.sender.username }}">
+                            <i class="bi bi-check-lg"></i> Accept
+                        </button>
+                        <button class="lg-btn lg-btn-destructive lg-btn-sm reject-request-btn flex-1" data-username="{{ request.sender.username }}">
+                            <i class="bi bi-x-lg"></i> Reject
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="lg-surface rounded-3xl text-slate-200 px-6 py-10 text-center">
+                <p>You don't have any pending friend requests.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sent Requests Tab -->
+        <div class="tab-pane hidden" id="sent" role="tabpanel" aria-labelledby="sent-tab">
+            {% if sent_requests %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {% for request in sent_requests %}
+                <div class="lg-surface lg-surface-interactive rounded-3xl p-6 flex flex-col justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-full overflow-hidden border-2 border-white/25 flex-shrink-0">
+                            {% if request.receiver.profile_picture %}
+                            <img src="{{ request.receiver.profile_picture.url }}" alt="{{ request.receiver.username }}" class="w-full h-full object-cover" loading="lazy">
+                            {% else %}
+                            <img src="/static/img/default-profile.png" alt="{{ request.receiver.username }}" class="w-full h-full object-cover" loading="lazy">
+                            {% endif %}
+                        </div>
+                        <div class="min-w-0">
+                            <h5 class="text-lg font-semibold text-white truncate">{{ request.receiver.full_name }}</h5>
+                            <p class="text-sky-300 text-sm truncate">@{{ request.receiver.username }}</p>
+                            <small class="text-slate-400 text-xs">Sent {{ request.created_at|timesince }} ago</small>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <a href="/{{ request.receiver.username }}" class="lg-btn lg-btn-sm flex-1">
+                            <i class="bi bi-person-badge"></i> View Profile
+                        </a>
+                        <button class="lg-btn lg-btn-destructive lg-btn-sm cancel-request-btn flex-1" data-username="{{ request.receiver.username }}">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="lg-surface rounded-3xl text-slate-200 px-6 py-10 text-center">
+                <p>You haven't sent any friend requests that are still pending.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const tabs = document.querySelectorAll('#friendRequestsTabs button');
+        const tabContents = document.querySelectorAll('.tab-pane');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const targetId = tab.dataset.target;
+
+                tabs.forEach(t => {
+                    t.dataset.state = 'inactive';
+                    t.classList.remove('is-active');
+                    t.setAttribute('aria-selected', 'false');
+                });
+                tab.dataset.state = 'active';
+                tab.classList.add('is-active');
+                tab.setAttribute('aria-selected', 'true');
+
+                tabContents.forEach(content => {
+                    if (`#${content.id}` === targetId) {
+                        content.classList.remove('hidden');
+                    } else {
+                        content.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        document.querySelectorAll('.accept-request-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const username = this.getAttribute('data-username');
+                this.disabled = true;
+                this.innerHTML = '<i class="bi bi-hourglass-split"></i> Processing...';
+                window.location.href = `/accounts/respond-friend-request/${username}/accept/?next=/accounts/friend-requests/`;
+            });
+        });
+
+        document.querySelectorAll('.reject-request-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const username = this.getAttribute('data-username');
+                this.disabled = true;
+                this.innerHTML = '<i class="bi bi-hourglass-split"></i> Processing...';
+                window.location.href = `/accounts/respond-friend-request/${username}/reject/?next=/accounts/friend-requests/`;
+            });
+        });
+
+        document.querySelectorAll('.cancel-request-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const username = this.getAttribute('data-username');
+                if (confirm(`Are you sure you want to cancel your friend request to ${username}?`)) {
+                    this.disabled = true;
+                    this.innerHTML = '<i class="bi bi-hourglass-split"></i> Canceling...';
+                    window.location.href = `/accounts/cancel-friend-request/${username}/?next=/accounts/friend-requests/`;
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

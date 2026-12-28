@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+
+{% block title %}Verify OTP - Stegode{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-2 py-8">
+    <div class="lg-surface rounded-3xl sm:rounded-[2rem] p-6 sm:p-10">
+        <div class="text-center mb-6">
+            <div class="lg-lens w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i class="bi bi-patch-check text-2xl text-sky-300"></i>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">
+                {% if purpose == 'verification' %}
+                Verify Your Account
+                {% else %}
+                Verify Your Identity
+                {% endif %}
+            </h2>
+        </div>
+
+        <div class="rounded-2xl bg-sky-500/15 border border-sky-400/35 text-slate-100 px-4 py-3 text-sm mb-6">
+            <p class="mb-1">We've sent a 6-digit verification code to <strong class="text-white">{{ user.email }}</strong>.</p>
+            <p class="text-slate-300/90">Please enter the code below to complete verification.</p>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-5">
+                <label for="{{ form.otp_code.id_for_label }}" class="block text-sm font-medium text-slate-200 mb-1.5">Verification Code</label>
+                {{ form.otp_code|add_class:"lg-input text-center tracking-widest text-lg" }}
+                {% if form.otp_code.errors %}
+                <div class="text-red-400 text-xs mt-1">
+                    {% for error in form.otp_code.errors %}
+                    <small>{{ error }}</small>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="lg-btn lg-btn-filled w-full">
+                <i class="bi bi-shield-check"></i> Verify
+            </button>
+        </form>
+
+        <div class="text-center mt-6 text-sm text-slate-300/80">
+            Didn't receive the code?
+            <a href="{% url 'accounts:resend_otp' user.id purpose %}" class="text-sky-300 font-semibold hover:underline">Resend OTP</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

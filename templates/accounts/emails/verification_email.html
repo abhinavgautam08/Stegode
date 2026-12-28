@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Verify Your Account</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.5;
+            color: #e0e0e0;
+            background-color: #121212; /* Main background */
+            margin: 0 auto; /* Center the body content */
+            padding: 0; /* Remove body padding, content sections will handle it */
+            max-width: 500px; /* Constrain overall width */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* Removed .email-wrapper styles as the div will be removed */
+        .header {
+            background-color: #121212; /* Match body background */
+            color: #ffffff;
+            padding: 15px 20px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .content {
+            background-color: #121212; /* Match body background */
+            padding: 20px 25px;
+            color: #cccccc;
+            font-size: 14px;
+        }
+        .otp-code {
+            font-size: 28px;
+            font-weight: 800;
+            text-align: center;
+            letter-spacing: 6px;
+            margin: 20px 0;
+            padding: 12px 15px;
+            background-color: #2a2a2a; /* Keep OTP background distinct */
+            border-radius: 6px;
+            color: #4facfe;
+            border: 1px solid #4facfe;
+            box-shadow: 0 1px 5px rgba(79, 172, 254, 0.2);
+            position: relative;
+        }
+        .copy-icon {
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #999999;
+            font-size: 18px;
+        }
+        .footer {
+            padding: 15px 20px;
+            margin-top: 15px;
+            font-size: 10px;
+            text-align: center;
+            color: #888888;
+            background-color: #121212; /* Match body background */
+            border-top: none; /* Remove border as container is gone */
+        }
+        p {
+            margin-bottom: 10px;
+        }
+        h3 {
+            color: #ffffff;
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+    </style>
+    <script>
+        function copyOtp() {
+            const otpCode = document.getElementById('otpCode').innerText;
+            navigator.clipboard.writeText(otpCode).then(function() {
+                alert('OTP copied to clipboard!');
+            }, function(err) {
+                console.error('Could not copy text: ', err);
+                alert('Failed to copy OTP. Please copy manually.');
+            });
+        }
+    </script>
+</head>
+<body>
+    <div class="header">
+        {{ site_name }}
+    </div>
+    <div class="content">
+        <h3>Hello {{ user.full_name }},</h3>
+        <p>Thank you for registering with {{ site_name }}. To complete your registration and verify your account, please use the following verification code:</p>
+        
+        <div class="otp-code" id="otpCode">
+            {{ otp_code }}
+            <span class="copy-icon" onclick="copyOtp()">&#x2398;</span>
+        </div>
+        
+        <p>This verification code will expire in 10 minutes.</p>
+        
+        <p>If you did not create an account with {{ site_name }}, please ignore this email.</p>
+        
+        <p>Best regards,<br>The {{ site_name }} Team</p>
+    </div>
+    <div class="footer">
+        <p>Do not reply to this email.</p>
+        <p>&copy; {% now "Y" %} {{ site_name }}. All rights reserved.</p>
+    </div>
+</body>
+</html>
