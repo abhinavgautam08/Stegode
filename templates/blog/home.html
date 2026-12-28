@@ -1,0 +1,575 @@
+{% extends 'base.html' %}
+
+{% block title %}Stegode — Code, Share, Connect &amp; Meet in One Place{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-6xl mx-auto px-2 sm:px-4">
+
+    {% if not query and not user.is_authenticated %}
+    <!-- ==================== HERO SECTION (GUESTS ONLY — CLEAR LIQUID GLASS) ==================== -->
+    <section id="heroSection" class="lg-surface lg-surface-clear rounded-3xl sm:rounded-[2rem] p-5 sm:p-10 md:p-16 mb-8 sm:mb-10 animate-fade-in overflow-hidden">
+        <div class="relative z-10 max-w-3xl">
+            <span class="lg-badge text-sky-200 mb-5 sm:mb-6 uppercase">
+                <i class="bi bi-layers text-sky-300"></i>
+                Welcome to Stegode
+            </span>
+
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-tight mb-4 sm:mb-5">
+                Code, Share, Connect &amp; Meet — <span class="text-sky-300">All in One Place</span>
+            </h1>
+            <p class="text-base sm:text-xl text-slate-200/85 leading-relaxed mb-6 sm:mb-8">
+                Stegode brings together developer collaboration, social networking, media sharing, and video meetings in one unified platform — so your projects, posts, friends, and conversations live under a single roof.
+            </p>
+            <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+                <a href="{% url 'accounts:register' %}" class="lg-btn lg-btn-filled w-full sm:w-auto">
+                    <i class="bi bi-person-plus"></i> Create Free Account
+                </a>
+                <a href="{% url 'accounts:login' %}" class="lg-btn w-full sm:w-auto">
+                    <i class="bi bi-box-arrow-in-right"></i> Sign In
+                </a>
+                <a href="#vision" class="lg-btn w-full sm:w-auto">
+                    See Full Vision <i class="bi bi-arrow-down"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== LIVE STATS BAR ==================== -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-12 sm:mb-16">
+        <div class="lg-surface lg-surface-interactive rounded-2xl sm:rounded-3xl p-4 sm:p-5 text-center">
+            <div class="text-2xl sm:text-4xl font-bold text-sky-300 mb-1">{{ total_posts }}</div>
+            <div class="text-xs sm:text-sm text-slate-300/80 flex items-center justify-center gap-1.5">
+                <i class="bi bi-journal-text"></i> Public Posts
+            </div>
+        </div>
+        <div class="lg-surface lg-surface-interactive rounded-2xl sm:rounded-3xl p-4 sm:p-5 text-center">
+            <div class="text-2xl sm:text-4xl font-bold text-cyan-200 mb-1">{{ total_users }}</div>
+            <div class="text-xs sm:text-sm text-slate-300/80 flex items-center justify-center gap-1.5">
+                <i class="bi bi-people"></i> Community Members
+            </div>
+        </div>
+        <div class="lg-surface lg-surface-interactive rounded-2xl sm:rounded-3xl p-4 sm:p-5 text-center">
+            <div class="text-2xl sm:text-4xl font-bold text-violet-300 mb-1">{{ total_comments }}</div>
+            <div class="text-xs sm:text-sm text-slate-300/80 flex items-center justify-center gap-1.5">
+                <i class="bi bi-chat-dots"></i> Comments Shared
+            </div>
+        </div>
+        <div class="lg-surface lg-surface-interactive rounded-2xl sm:rounded-3xl p-4 sm:p-5 text-center">
+            <div class="text-2xl sm:text-4xl font-bold text-emerald-300 mb-1">4-in-1</div>
+            <div class="text-xs sm:text-sm text-slate-300/80 flex items-center justify-center gap-1.5">
+                <i class="bi bi-grid-1x2"></i> Unified Platform Vision
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== THE 4 PILLARS (FULL VISION + SEGMENTED FILTER) ==================== -->
+    <section id="vision" class="mb-16">
+        <div class="text-center max-w-3xl mx-auto mb-8">
+            <span class="lg-badge text-sky-200 uppercase mb-3">The Stegode Vision</span>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2 mb-3">Four Core Worlds, One Single Account</h2>
+            <p class="text-slate-300/80 leading-relaxed mb-6">
+                Instead of jumping between separate apps to write code, share updates, message friends, and host meetings, Stegode brings the essentials into one connected ecosystem.
+            </p>
+            <!-- Glisse-style SegmentedControl -->
+            <div class="lg-segmented" role="tablist" aria-label="Filter platform pillars">
+                <button type="button" class="lg-segmented-item is-active" data-pillar-filter="all" role="tab" aria-selected="true">All Pillars</button>
+                <button type="button" class="lg-segmented-item" data-pillar-filter="live" role="tab" aria-selected="false">Live &amp; Growing</button>
+                <button type="button" class="lg-segmented-item" data-pillar-filter="roadmap" role="tab" aria-selected="false">Roadmap</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="pillarsGrid">
+            <!-- Social Networking -->
+            <div class="pillar-card lg-surface lg-surface-interactive rounded-3xl p-7" data-pillar-group="live">
+                <div class="flex items-start justify-between gap-3 mb-4">
+                    <div class="lg-lens w-12 h-12 rounded-2xl flex items-center justify-center">
+                        <i class="bi bi-people-fill text-2xl text-sky-300"></i>
+                    </div>
+                    <span class="lg-badge lg-badge-live">Live Core</span>
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-2">Social Networking</h3>
+                <p class="text-slate-300/85 text-sm leading-relaxed mb-4">
+                    Build your profile, add friends, publish public or private posts, and join conversations through comments — designed so you can stay connected with your network every day.
+                </p>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <span class="lg-badge lg-badge-live">✓ Profiles</span>
+                    <span class="lg-badge lg-badge-live">✓ Friend System</span>
+                    <span class="lg-badge lg-badge-live">✓ Posts &amp; Comments</span>
+                    <span class="lg-badge text-slate-300">Planned: Likes, Groups &amp; Saves</span>
+                </div>
+            </div>
+
+            <!-- Developer Hub -->
+            <div class="pillar-card lg-surface lg-surface-interactive rounded-3xl p-7" data-pillar-group="roadmap">
+                <div class="flex items-start justify-between gap-3 mb-4">
+                    <div class="lg-lens w-12 h-12 rounded-2xl flex items-center justify-center">
+                        <i class="bi bi-code-slash text-2xl text-violet-300"></i>
+                    </div>
+                    <span class="lg-badge lg-badge-roadmap">Roadmap</span>
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-2">Developer Collaboration</h3>
+                <p class="text-slate-300/85 text-sm leading-relaxed mb-4">
+                    A built-in workspace for teams and builders to host code repositories, track issues, review pull requests, and collaborate on projects right next to their community profile.
+                </p>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <span class="lg-badge text-slate-200">Repositories</span>
+                    <span class="lg-badge text-slate-200">Branches &amp; Commits</span>
+                    <span class="lg-badge text-slate-200">Issues &amp; Labels</span>
+                    <span class="lg-badge text-slate-200">Pull Requests &amp; Reviews</span>
+                </div>
+            </div>
+
+            <!-- Media Sharing -->
+            <div class="pillar-card lg-surface lg-surface-interactive rounded-3xl p-7" data-pillar-group="live">
+                <div class="flex items-start justify-between gap-3 mb-4">
+                    <div class="lg-lens w-12 h-12 rounded-2xl flex items-center justify-center">
+                        <i class="bi bi-images text-2xl text-pink-300"></i>
+                    </div>
+                    <span class="lg-badge lg-badge-growing">Growing</span>
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-2">Media &amp; Story Sharing</h3>
+                <p class="text-slate-300/85 text-sm leading-relaxed mb-4">
+                    Share visual updates and cover images today with fast, automatic image optimization — expanding toward full photo/video galleries, short clips, stories, and an explore feed.
+                </p>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <span class="lg-badge lg-badge-live">✓ Fast Image Posts</span>
+                    <span class="lg-badge text-slate-300">Planned: Stories &amp; Reels</span>
+                    <span class="lg-badge text-slate-300">Planned: Explore Feed</span>
+                    <span class="lg-badge text-slate-300">Planned: Direct Messages</span>
+                </div>
+            </div>
+
+            <!-- Video Meetings -->
+            <div class="pillar-card lg-surface lg-surface-interactive rounded-3xl p-7" data-pillar-group="roadmap">
+                <div class="flex items-start justify-between gap-3 mb-4">
+                    <div class="lg-lens w-12 h-12 rounded-2xl flex items-center justify-center">
+                        <i class="bi bi-camera-video-fill text-2xl text-cyan-300"></i>
+                    </div>
+                    <span class="lg-badge lg-badge-roadmap">Roadmap</span>
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-2">Video Meetings &amp; Live Chat</h3>
+                <p class="text-slate-300/85 text-sm leading-relaxed mb-4">
+                    Jump from a discussion straight into a face-to-face call with audio, video, screen sharing, meeting chat, scheduling, and real-time messaging with friends and teammates.
+                </p>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <span class="lg-badge text-slate-200">Audio / Video Calls</span>
+                    <span class="lg-badge text-slate-200">Screen Sharing</span>
+                    <span class="lg-badge text-slate-200">1-to-1 &amp; Group Chat</span>
+                    <span class="lg-badge text-slate-200">Scheduling &amp; Recordings</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== WHAT IS LIVE TODAY vs ROADMAP ==================== -->
+    <section id="roadmap" class="mb-16">
+        <div class="text-center max-w-3xl mx-auto mb-10">
+            <span class="lg-badge text-sky-200 uppercase mb-3">Transparent Progress</span>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2 mb-3">What Works Today &amp; What's Coming Next</h2>
+            <p class="text-slate-300/80">
+                We're building Stegode step by step so every module works reliably before we move to the next.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Live Now -->
+            <div class="lg-surface rounded-3xl p-7">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="lg-lens w-10 h-10 rounded-xl flex items-center justify-center">
+                        <i class="bi bi-check2-circle text-xl text-emerald-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Available Right Now</h3>
+                        <p class="text-xs text-slate-300/75">Live and ready to use today</p>
+                    </div>
+                </div>
+                <ul class="space-y-3.5 text-sm text-slate-200/90">
+                    <li class="flex items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-emerald-300 mt-0.5"></i>
+                        <span><strong class="text-white">Accounts &amp; Security:</strong> Sign up, login, email verification code, password reset, and optional two-factor login protection.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-emerald-300 mt-0.5"></i>
+                        <span><strong class="text-white">Personal Profiles:</strong> Profile photo, public profile link (<code class="text-sky-300">/&lt;username&gt;/</code>), and account controls.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-emerald-300 mt-0.5"></i>
+                        <span><strong class="text-white">Friend Connections:</strong> Search members, send/cancel/accept friend requests, and manage your friends list.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-emerald-300 mt-0.5"></i>
+                        <span><strong class="text-white">Posts &amp; Comments:</strong> Create, edit, and delete posts with cover images, public/private visibility, and comments.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="bi bi-check-circle-fill text-emerald-300 mt-0.5"></i>
+                        <span><strong class="text-white">Search &amp; Admin Tools:</strong> Quick search (<kbd class="px-1.5 py-0.5 text-xs bg-white/10 border border-white/25 rounded">Ctrl+K</kbd>) across posts and users, plus full moderation controls.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Coming Next -->
+            <div class="lg-surface rounded-3xl p-7">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="lg-lens w-10 h-10 rounded-xl flex items-center justify-center">
+                        <i class="bi bi-rocket-takeoff text-xl text-sky-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Coming Next on the Roadmap</h3>
+                        <p class="text-xs text-slate-300/75">Planned phases to complete the unified platform</p>
+                    </div>
+                </div>
+                <ul class="space-y-3.5 text-sm text-slate-200/90">
+                    <li class="flex items-start gap-3">
+                        <i class="bi bi-clock-fill text-sky-300 mt-0.5"></i>
+                        <span><strong class="text-white">Richer Social Features:</strong> Likes, reactions, saved posts, shares, groups, and an explore feed.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="bi bi-clock-fill text-sky-300 mt-0.5"></i>
+                        <span><strong class="text-white">Real-Time Messaging &amp; Alerts:</strong> 1-to-1 chat, group chat, online status, file sharing, and live notifications.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="bi bi-clock-fill text-violet-300 mt-0.5"></i>
+                        <span><strong class="text-white">Developer Hub:</strong> Code repositories, branches, commits, issues, pull requests, and code reviews.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="bi bi-clock-fill text-cyan-300 mt-0.5"></i>
+                        <span><strong class="text-white">Video Meetings:</strong> Audio/video calls, screen sharing, meeting rooms, chat, scheduling, and recordings.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="bi bi-clock-fill text-pink-300 mt-0.5"></i>
+                        <span><strong class="text-white">Stories &amp; Short Videos:</strong> Vertical media sharing, stories, and discovery across creators.</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== HOW IT WORKS ==================== -->
+    <section id="how-it-works" class="mb-16">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="lg-badge text-sky-200 uppercase mb-3">Getting Started</span>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2 mb-3">How It Works</h2>
+            <p class="text-slate-300/80">One simple account unlocks everything available today — and every new module we launch next.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="lg-surface lg-surface-interactive rounded-3xl p-6">
+                <div class="text-5xl font-black text-white/15 mb-3">01</div>
+                <h3 class="text-lg font-semibold text-white mb-2">Create Your Account</h3>
+                <p class="text-sm text-slate-300/80 leading-relaxed">
+                    Sign up in under a minute and verify your email so your identity stays protected.
+                </p>
+            </div>
+            <div class="lg-surface lg-surface-interactive rounded-3xl p-6">
+                <div class="text-5xl font-black text-white/15 mb-3">02</div>
+                <h3 class="text-lg font-semibold text-white mb-2">Personalize Your Profile</h3>
+                <p class="text-sm text-slate-300/80 leading-relaxed">
+                    Add your photo, claim your personal profile link, and optionally turn on extra login security.
+                </p>
+            </div>
+            <div class="lg-surface lg-surface-interactive rounded-3xl p-6">
+                <div class="text-5xl font-black text-white/15 mb-3">03</div>
+                <h3 class="text-lg font-semibold text-white mb-2">Share &amp; Connect</h3>
+                <p class="text-sm text-slate-300/80 leading-relaxed">
+                    Publish public or private posts, search for other members, send friend requests, and join discussions.
+                </p>
+            </div>
+            <div class="lg-surface lg-surface-interactive rounded-3xl p-6">
+                <div class="text-5xl font-black text-white/15 mb-3">04</div>
+                <h3 class="text-lg font-semibold text-white mb-2">Grow with the Platform</h3>
+                <p class="text-sm text-slate-300/80 leading-relaxed">
+                    As chat, repositories, stories, and video meetings roll out, they all plug into your same account automatically.
+                </p>
+            </div>
+        </div>
+    </section>
+{% endif %}
+
+    <!-- ==================== SEARCH RESULTS / LATEST POSTS ==================== -->
+    <section id="latest-posts" class="mb-16">
+        {% if query %}
+        <div class="mb-6">
+            <h2 class="text-2xl sm:text-3xl font-bold mb-2 relative pl-3 border-l-4 border-sky-300 text-left">
+                Search Results for "{{ query }}"
+            </h2>
+            {% if page_obj.paginator.count > 0 %}
+            <p class="text-slate-300/80">{{ page_obj.paginator.count }} post{{ page_obj.paginator.count|pluralize }} found</p>
+            {% endif %}
+            {% if users %}
+            <h3 class="text-xl font-semibold mb-3 text-white mt-6">Users</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                {% for user_result in users %}
+                <div class="lg-surface lg-surface-interactive rounded-2xl p-4 flex items-center space-x-4">
+                    <img src="{% if user_result.profile_picture %}{{ user_result.profile_picture.url }}{% else %}/static/img/default-profile.png{% endif %}" alt="{{ user_result.username }}'s profile picture" class="w-12 h-12 rounded-full object-cover border border-white/25" loading="lazy">
+                    <div>
+                        <p class="text-white font-semibold">{{ user_result.full_name }}</p>
+                        <small class="text-slate-300/75">@{{ user_result.username }}</small>
+                        <a href="{% url 'user_profile_by_username' user_result.username %}" class="block text-sky-300 hover:underline text-sm">View Profile</a>
+                        {% if user.is_authenticated and user_result != request.user %}
+                            <div class="mt-2">
+                                {% if user_result.friend_request_sent %}
+                                <span class="text-slate-400 text-xs">Friend Request Sent</span>
+                                {% elif user_result.friend_request_received %}
+                                <span class="text-slate-400 text-xs">Friend Request Received</span>
+                                {% else %}
+                                <a href="{% url 'accounts:send_friend_request' user_result.username %}" class="lg-btn lg-btn-filled lg-btn-sm">Add Friend</a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-bold relative pl-3 border-l-4 border-sky-300 text-left">Latest Posts from the Community</h2>
+                <p class="text-slate-300/80 mt-1 pl-4">Read what members are sharing right now on Stegode.</p>
+            </div>
+            {% if user.is_authenticated %}
+            <a href="{% url 'blog:create_post' %}" class="lg-btn lg-btn-sm">
+                <i class="bi bi-plus-circle"></i> Publish a post
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for post in page_obj %}
+            <article class="lg-surface lg-surface-interactive rounded-3xl overflow-hidden flex flex-col">
+                <div class="relative">
+                    {% if post.image %}
+                        <img src="{{ post.image.url }}" class="w-full h-48 object-cover" alt="{{ post.title }}" loading="lazy" decoding="async">
+                    {% else %}
+                        <div class="bg-white/5 py-14 text-center">
+                            <i class="bi bi-file-text text-slate-400 text-5xl"></i>
+                        </div>
+                    {% endif %}
+                    <div class="absolute bottom-0 left-0 right-0 p-4 bg-black/65">
+                        <h3 class="text-white text-lg font-semibold leading-snug">{{ post.title }}</h3>
+                        {% if post.privacy == 'private' and post.author == user %}
+                            <span class="lg-badge text-violet-200 mt-1">
+                                <i class="bi bi-lock-fill"></i> Private
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="p-5 flex-grow">
+                    <p class="text-slate-200/85 text-sm leading-relaxed">{{ post.content|truncatechars:140 }}</p>
+                </div>
+                <div class="p-5 border-t border-white/10">
+                    <div class="flex justify-between items-center mb-4 text-xs text-slate-300/75">
+                        <span class="flex items-center gap-1.5"><i class="bi bi-person-circle"></i> {{ post.author.username }}</span>
+                        <span class="flex items-center gap-1.5"><i class="bi bi-calendar3"></i> {{ post.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <a href="{% url 'blog:post_detail' post.slug %}" class="lg-btn w-full">
+                        Read More
+                    </a>
+                </div>
+            </article>
+            {% empty %}
+            {% if not users %}
+            <div class="col-span-full">
+                <div class="lg-surface rounded-3xl text-white px-6 py-10 text-center">
+                    <i class="bi bi-inbox text-4xl text-slate-400 mb-3 block"></i>
+                    {% if query %}
+                    <p class="text-slate-200">No posts or users found matching "{{ query }}".</p>
+                    <a href="{% url 'blog:home' %}" class="lg-btn lg-btn-sm mt-4">Clear search and view all posts</a>
+                    {% else %}
+                    <p class="text-slate-200">No posts available yet. Be the first to create a post!</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="flex justify-center mt-10">
+            <nav aria-label="Page navigation">
+                <ul class="flex flex-wrap items-center justify-center gap-2">
+                    {% if page_obj.has_previous %}
+                    <li><a class="lg-btn lg-btn-sm" href="?page=1{% if query %}&q={{ query }}{% endif %}" aria-label="First">&laquo;&laquo;</a></li>
+                    <li><a class="lg-btn lg-btn-sm" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}" aria-label="Previous">&laquo;</a></li>
+                    {% else %}
+                    <li><span class="px-3 py-2 rounded-full bg-white/5 text-slate-500 cursor-not-allowed">&laquo;&laquo;</span></li>
+                    <li><span class="px-3 py-2 rounded-full bg-white/5 text-slate-500 cursor-not-allowed">&laquo;</span></li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <li><span class="lg-btn lg-btn-filled lg-btn-sm">{{ num }}</span></li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li><a class="lg-btn lg-btn-sm" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}">{{ num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li><a class="lg-btn lg-btn-sm" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}" aria-label="Next">&raquo;</a></li>
+                    <li><a class="lg-btn lg-btn-sm" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}" aria-label="Last">&raquo;&raquo;</a></li>
+                    {% else %}
+                    <li><span class="px-3 py-2 rounded-full bg-white/5 text-slate-500 cursor-not-allowed">&raquo;</span></li>
+                    <li><span class="px-3 py-2 rounded-full bg-white/5 text-slate-500 cursor-not-allowed">&raquo;&raquo;</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </section>
+
+
+{% if not query and not user.is_authenticated %}
+    <!-- ==================== FAQ ACCORDION ==================== -->
+    <section id="faq" class="mb-16 max-w-4xl mx-auto">
+        <div class="text-center mb-8">
+            <span class="lg-badge text-sky-200 uppercase mb-3">Questions &amp; Answers</span>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="space-y-3">
+            <div class="faq-item lg-surface rounded-2xl overflow-hidden">
+                <button type="button" class="faq-toggle w-full flex items-center justify-between p-5 text-left text-white font-semibold hover:bg-white/5 transition" aria-expanded="false">
+                    <span>What is Stegode trying to become?</span>
+                    <i class="bi bi-chevron-down faq-icon transition-transform duration-200 text-sky-300"></i>
+                </button>
+                <div class="faq-content hidden px-5 pb-5 text-sm text-slate-300/85 leading-relaxed">
+                    Stegode is a unified platform designed to combine <strong class="text-white">developer collaboration</strong>, <strong class="text-white">social networking</strong>, <strong class="text-white">media sharing</strong>, and <strong class="text-white">video meetings</strong> under one account — so you don't need four separate apps to build, share, and talk with your community.
+                </div>
+            </div>
+
+            <div class="faq-item lg-surface rounded-2xl overflow-hidden">
+                <button type="button" class="faq-toggle w-full flex items-center justify-between p-5 text-left text-white font-semibold hover:bg-white/5 transition" aria-expanded="false">
+                    <span>Which features can I use right now?</span>
+                    <i class="bi bi-chevron-down faq-icon transition-transform duration-200 text-sky-300"></i>
+                </button>
+                <div class="faq-content hidden px-5 pb-5 text-sm text-slate-300/85 leading-relaxed">
+                    Today you can register and verify your account, enable extra two-factor security, customize your profile, add friends, publish public or private blog posts with images, comment on posts, and search users and posts.
+                </div>
+            </div>
+
+            <div class="faq-item lg-surface rounded-2xl overflow-hidden">
+                <button type="button" class="faq-toggle w-full flex items-center justify-between p-5 text-left text-white font-semibold hover:bg-white/5 transition" aria-expanded="false">
+                    <span>When will repositories, live chat, and video meetings arrive?</span>
+                    <i class="bi bi-chevron-down faq-icon transition-transform duration-200 text-sky-300"></i>
+                </button>
+                <div class="faq-content hidden px-5 pb-5 text-sm text-slate-300/85 leading-relaxed">
+                    They are planned in clear phases: social upgrades and real-time chat/notifications first, followed by the Developer Hub (repositories, issues, pull requests), video meetings, and stories/short videos.
+                </div>
+            </div>
+
+            <div class="faq-item lg-surface rounded-2xl overflow-hidden">
+                <button type="button" class="faq-toggle w-full flex items-center justify-between p-5 text-left text-white font-semibold hover:bg-white/5 transition" aria-expanded="false">
+                    <span>Can I keep some of my posts private?</span>
+                    <i class="bi bi-chevron-down faq-icon transition-transform duration-200 text-sky-300"></i>
+                </button>
+                <div class="faq-content hidden px-5 pb-5 text-sm text-slate-300/85 leading-relaxed">
+                    Yes. Every post lets you choose between <strong class="text-white">Public</strong> (visible to everyone) and <strong class="text-white">Private</strong> (visible only to you).
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== BOTTOM CTA BANNER ==================== -->
+    <section class="lg-surface rounded-3xl sm:rounded-[2rem] mb-8 p-6 sm:p-12 text-center overflow-hidden">
+        {% if user.is_authenticated %}
+        <h2 class="text-2xl sm:text-4xl font-bold text-white mb-4">Keep Building with Stegode</h2>
+        <p class="text-sm sm:text-base text-slate-200/85 max-w-2xl mx-auto mb-6 sm:mb-8">
+            Write a new post, connect with friends, or explore your profile settings while the next wave of modules rolls out.
+        </p>
+        <div class="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3">
+            <a href="{% url 'blog:create_post' %}" class="lg-btn lg-btn-filled w-full sm:w-auto">
+                <i class="bi bi-pencil-square"></i> Create a Post
+            </a>
+            <a href="{% url 'accounts:my_friends' %}" class="lg-btn w-full sm:w-auto">
+                <i class="bi bi-people"></i> My Friends
+            </a>
+        </div>
+        {% else %}
+        <h2 class="text-2xl sm:text-4xl font-bold text-white mb-4">Join Early. Grow with Stegode.</h2>
+        <p class="text-sm sm:text-base text-slate-200/85 max-w-2xl mx-auto mb-6 sm:mb-8">
+            Reserve your username today, start sharing posts and connecting with friends, and be ready as collaboration, chat, and video meetings arrive.
+        </p>
+        <div class="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3">
+            <a href="{% url 'accounts:register' %}" class="lg-btn lg-btn-filled w-full sm:w-auto">
+                <i class="bi bi-person-plus"></i> Create Free Account
+            </a>
+            <a href="{% url 'accounts:login' %}" class="lg-btn w-full sm:w-auto">
+                <i class="bi bi-box-arrow-in-right"></i> Sign In
+            </a>
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block floating_button %}
+{% if user.is_authenticated %}
+<a href="{% url 'blog:user_posts' %}" title="My Posts" class="lg-lens fixed bottom-20 right-5 sm:bottom-24 sm:right-8 text-white w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transform hover:scale-110 transition-transform duration-300 z-[900]">
+    <i class="bi bi-stickies text-lg sm:text-xl"></i>
+</a>
+<a href="{% url 'blog:create_post' %}" id="createPostBtn" title="Create Post" class="lg-lens fixed bottom-5 right-5 sm:bottom-8 sm:right-8 text-white w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transform hover:scale-110 transition-transform duration-300 z-[900]">
+    <i class="bi bi-pencil-square text-xl sm:text-2xl"></i>
+</a>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Liquid Glass Segmented Control filter for Vision pillars
+        const filterButtons = document.querySelectorAll('[data-pillar-filter]');
+        const pillarCards = document.querySelectorAll('.pillar-card');
+        filterButtons.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                const filter = btn.getAttribute('data-pillar-filter');
+                filterButtons.forEach(function(b) {
+                    b.classList.remove('is-active');
+                    b.setAttribute('aria-selected', 'false');
+                });
+                btn.classList.add('is-active');
+                btn.setAttribute('aria-selected', 'true');
+
+                pillarCards.forEach(function(card) {
+                    const group = card.getAttribute('data-pillar-group');
+                    if (filter === 'all' || group === filter) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        // FAQ Accordion
+        const faqButtons = document.querySelectorAll('.faq-toggle');
+        faqButtons.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                const item = btn.closest('.faq-item');
+                const content = item.querySelector('.faq-content');
+                const icon = item.querySelector('.faq-icon');
+                const isOpen = !content.classList.contains('hidden');
+
+                document.querySelectorAll('.faq-content').forEach(function(el) {
+                    el.classList.add('hidden');
+                });
+                document.querySelectorAll('.faq-icon').forEach(function(ic) {
+                    ic.classList.remove('rotate-180');
+                });
+                document.querySelectorAll('.faq-toggle').forEach(function(b) {
+                    b.setAttribute('aria-expanded', 'false');
+                });
+
+                if (!isOpen) {
+                    content.classList.remove('hidden');
+                    icon.classList.add('rotate-180');
+                    btn.setAttribute('aria-expanded', 'true');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
