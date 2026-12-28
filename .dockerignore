@@ -1,0 +1,11 @@
+.git
+.env
+venv
+.venv
+__pycache__
+*.pyc
+*.pyo
+db.sqlite3
+staticfiles
+.agents
+.DS_Store
