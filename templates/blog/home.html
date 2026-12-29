@@ -5,9 +5,8 @@
 {% block extra_css %}
 <style>
     .dot-grid-bg {
-        background-color: #0d1117 !important;
-        background-image: radial-gradient(circle, rgba(56, 189, 248, 0.14) 1px, transparent 1px) !important;
-        background-size: 26px 26px !important;
+        background-color: #111115 !important;
+        background-image: none !important;
     }
 
     #navbarNav.is-open,
@@ -17,14 +16,15 @@
         pointer-events: auto;
     }
 
+    /* Sharp geometric developer-tool shapes (light-blue accent, Stegode's own layout) */
     .sg-card {
-        background: #141923;
-        border: 1px solid rgba(148, 163, 184, 0.14);
-        border-radius: 16px;
+        background: #16171d;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 8px;
         transition: border-color 0.2s ease, transform 0.2s ease;
     }
     .sg-card:hover {
-        border-color: rgba(125, 211, 252, 0.45);
+        border-color: rgba(125, 211, 252, 0.48);
     }
 
     .sg-btn-primary {
@@ -32,16 +32,17 @@
         align-items: center;
         justify-content: center;
         gap: 0.45rem;
-        padding: 0.65rem 1.35rem;
-        border-radius: 10px;
-        font-size: 0.9rem;
+        padding: 0.62rem 1.25rem;
+        border-radius: 6px;
+        font-size: 0.88rem;
         font-weight: 600;
-        color: #061826;
-        background: #7dd3fc;
+        color: #bae6fd;
+        background: #0b2d47;
+        border: 1px solid rgba(125, 211, 252, 0.45);
         transition: background-color 0.15s ease, transform 0.15s ease;
     }
     .sg-btn-primary:hover {
-        background: #bae6fd;
+        background: #103d5e;
         transform: translateY(-1px);
     }
 
@@ -50,17 +51,17 @@
         align-items: center;
         justify-content: center;
         gap: 0.45rem;
-        padding: 0.65rem 1.35rem;
-        border-radius: 10px;
-        font-size: 0.9rem;
+        padding: 0.62rem 1.25rem;
+        border-radius: 6px;
+        font-size: 0.88rem;
         font-weight: 600;
         color: #e2e8f0;
-        background: #141923;
-        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: #1a1b22;
+        border: 1px solid rgba(255, 255, 255, 0.14);
         transition: border-color 0.15s ease, background-color 0.15s ease;
     }
     .sg-btn-outline:hover {
-        background: #1c2433;
+        background: #22232c;
         border-color: rgba(125, 211, 252, 0.45);
     }
 
@@ -68,31 +69,36 @@
         display: inline-flex;
         align-items: center;
         gap: 0.4rem;
-        padding: 0.28rem 0.78rem;
-        border-radius: 9999px;
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: #93c5fd;
+        padding: 0.3rem 0.85rem;
+        border-radius: 5px;
+        font-size: 0.76rem;
+        font-weight: 500;
+        color: #7dd3fc;
         background: rgba(56, 189, 248, 0.1);
-        border: 1px solid rgba(125, 211, 252, 0.25);
+        border: 1px solid rgba(125, 211, 252, 0.32);
     }
 
+    /* Crisp rectangular light-blue halftone spotlight container */
     .sg-hub-panel {
-        background: #101826;
-        border: 1px solid rgba(125, 211, 252, 0.22);
-        border-radius: 20px;
-        padding: 1.5rem;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        background-color: #071b2d;
+        background-image:
+            radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.3), transparent 65%),
+            radial-gradient(rgba(125, 211, 252, 0.2) 1px, transparent 1px);
+        background-size: 100% 100%, 8px 8px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 4px;
+        padding: 2.75rem 2rem 2.25rem;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
     .sg-search-bar {
         display: flex;
         align-items: center;
         gap: 0.6rem;
-        background: #0b1019;
-        border: 1px solid rgba(148, 163, 184, 0.2);
-        border-radius: 12px;
-        padding: 0.5rem 0.6rem 0.5rem 1rem;
+        background: #07090d;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 8px;
+        padding: 0.65rem 0.65rem 0.65rem 1rem;
     }
     .sg-search-bar:focus-within {
         border-color: rgba(125, 211, 252, 0.6);
@@ -103,21 +109,22 @@
         border: none;
         outline: none;
         color: #f8fafc;
-        font-size: 0.92rem;
+        font-size: 0.94rem;
     }
     .sg-search-bar input::placeholder {
         color: #64748b;
     }
 
     .sg-tile {
-        background: #0b1019;
-        border: 1px solid rgba(148, 163, 184, 0.14);
-        border-radius: 14px;
-        padding: 1.1rem;
-        transition: border-color 0.15s ease, transform 0.15s ease;
+        background: #0b0d12;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 6px;
+        padding: 1rem 1.1rem;
+        transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
     }
     .sg-tile:hover {
-        border-color: rgba(125, 211, 252, 0.5);
+        border-color: rgba(125, 211, 252, 0.55);
+        background: #0f131b;
         transform: translateY(-2px);
     }
 </style>
