@@ -492,15 +492,19 @@ def logout_other_sessions(request):
 
     current_key = request.session.session_key
     user_id_str = str(request.user.pk)
-    removed = 0
-
-    for session in Session.objects.filter(expire_date__gt=timezone.now()):
+    # DSA Optimization: Stream sessions in small chunks (O(1) RAM) and batch-delete
+    # matching keys in ONE SQL DELETE query instead of deleting one by one.
+    keys_to_delete = []
+    for session in Session.objects.filter(expire_date__gt=timezone.now()).iterator(chunk_size=200):
         if session.session_key == current_key:
             continue
         data = session.get_decoded()
         if str(data.get('_auth_user_id')) == user_id_str:
-            session.delete()
-            removed += 1
+            keys_to_delete.append(session.session_key)
+
+    removed = len(keys_to_delete)
+    if keys_to_delete:
+        Session.objects.filter(session_key__in=keys_to_delete).delete()
 
     if removed:
         messages.success(request, f'Logged out from {removed} other active device(s).')

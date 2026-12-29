@@ -14,7 +14,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.cache import cache
-from django.db.models import Q
+from django.db.models import Q, Count, OuterRef, Subquery
 from django.http import JsonResponse, Http404
 from django.utils import timezone
 
@@ -56,20 +56,41 @@ def _serialize_message(msg, current_user_id):
 
 @login_required
 def inbox(request):
-    conversations = Conversation.objects.filter(
-        Q(user1=request.user) | Q(user2=request.user)
-    ).select_related('user1', 'user2')
+    # DSA Optimization: Eliminate the N+1 query loop.
+    # Instead of running 2 extra SQL queries per conversation (2N + 1 total),
+    # we fetch the newest message text/time and unread count in ONE query using Subquery + Count.
+    latest_msg_qs = Message.objects.filter(conversation=OuterRef('pk')).order_by('-created_at')
+    conversations = (
+        Conversation.objects.filter(Q(user1=request.user) | Q(user2=request.user))
+        .select_related('user1', 'user2')
+        .annotate(
+            unread_count=Count(
+                'messages',
+                filter=Q(messages__is_read=False) & ~Q(messages__sender=request.user),
+            ),
+            last_msg_body=Subquery(latest_msg_qs.values('body')[:1]),
+            last_msg_attachment=Subquery(latest_msg_qs.values('attachment')[:1]),
+            last_msg_time=Subquery(latest_msg_qs.values('created_at')[:1]),
+            last_msg_sender_id=Subquery(latest_msg_qs.values('sender_id')[:1]),
+        )
+    )
 
     convo_items = []
     for convo in conversations:
         other = convo.other_user(request.user)
-        last_msg = convo.messages.order_by('-created_at').first()
-        unread = convo.messages.filter(is_read=False).exclude(sender=request.user).count()
+        # Keep the same shape inbox.html expects without hitting the database again.
+        last_msg = None
+        if convo.last_msg_time is not None:
+            last_msg = {
+                'body': convo.last_msg_body or (convo.last_msg_attachment.split('/')[-1] if convo.last_msg_attachment else ''),
+                'created_at': convo.last_msg_time,
+                'sender_id': convo.last_msg_sender_id,
+            }
         convo_items.append({
             'conversation': convo,
             'other': other,
             'last_message': last_msg,
-            'unread': unread,
+            'unread': convo.unread_count,
             'is_online': bool(cache.get(_online_key(other.id))),
         })
 
