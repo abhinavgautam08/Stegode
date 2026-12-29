@@ -68,6 +68,7 @@
                         <li><a class="flex items-center justify-between px-4 py-2 text-white hover:bg-dark-hover" href="{% url 'accounts:notifications' %}"><span>Notifications</span>{% if unread_notifications_count %}<span class="px-2 py-0.5 text-xs rounded-full bg-sky-500 text-black font-bold">{{ unread_notifications_count }}</span>{% endif %}</a></li>
                         <li><a class="block px-4 py-2 text-white hover:bg-dark-hover" href="{% url 'chat:inbox' %}">Messages</a></li>
                         <li><a class="block px-4 py-2 text-white hover:bg-dark-hover" href="{% url 'hub:index' %}">Dev Hub</a></li>
+                        <li><a class="block px-4 py-2 text-white hover:bg-dark-hover" href="{% url 'meetings:index' %}">Meetings</a></li>
                         <li><a class="block px-4 py-2 text-white hover:bg-dark-hover" href="{% url 'blog:saved_posts' %}">Saved Posts</a></li>
                         <li><a class="block px-4 py-2 text-white hover:bg-dark-hover" href="{% url 'accounts:my_friends' %}">My Friends</a></li>
                         {% if user.is_staff %}

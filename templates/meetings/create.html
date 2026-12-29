@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}New Meeting - Stegode{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto px-2 py-4">
+    <div class="lg-surface rounded-3xl p-5 sm:p-8">
+        <div class="flex items-center justify-center gap-3 mb-5">
+            <div class="lg-lens w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
+                <i class="bi bi-camera-video text-xl text-sky-300"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-white">Create Meeting Room</h1>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="title" class="block text-xs font-medium text-slate-200 mb-1">Meeting Title</label>
+                <input type="text" id="title" name="title" required placeholder="Weekly Sprint Sync" class="lg-input !py-2 !px-3 text-sm">
+            </div>
+            <div class="mb-3">
+                <label for="scheduled_for" class="block text-xs font-medium text-slate-200 mb-1">Schedule For (optional)</label>
+                <input type="datetime-local" id="scheduled_for" name="scheduled_for" class="lg-input !py-2 !px-3 text-sm">
+            </div>
+            <div class="mb-5">
+                <label for="description" class="block text-xs font-medium text-slate-200 mb-1">Agenda / Notes (optional)</label>
+                <textarea id="description" name="description" rows="3" placeholder="Topics to discuss..." class="lg-input !py-2 !px-3 text-sm resize-y"></textarea>
+            </div>
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-2.5">
+                <a href="{% url 'meetings:index' %}" class="lg-btn lg-btn-sm w-full sm:w-auto">Cancel</a>
+                <button type="submit" class="lg-btn lg-btn-filled lg-btn-sm w-full sm:w-auto">Create &amp; Enter Room</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Video Meetings - Stegode{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-2 sm:px-4 py-4">
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+        <div>
+            <h1 class="text-3xl font-bold text-white pl-3 border-l-4 border-sky-300">Video Meetings</h1>
+            <p class="text-sm text-slate-300/80 pl-4 mt-1">Create meeting rooms, schedule calls, or join with a code.</p>
+        </div>
+        <a href="{% url 'meetings:create' %}" class="lg-btn lg-btn-filled lg-btn-sm">
+            <i class="bi bi-camera-video"></i> New Meeting
+        </a>
+    </div>
+
+    <!-- Join by Code -->
+    <div class="lg-surface rounded-3xl p-5 mb-8">
+        <form method="post" class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            {% csrf_token %}
+            <input type="text" name="code" placeholder="Enter meeting code (e.g. abc-def-ghi)" required class="lg-input !py-2.5 text-sm flex-1 font-mono">
+            <button type="submit" class="lg-btn lg-btn-filled lg-btn-sm">
+                <i class="bi bi-box-arrow-in-right"></i> Join Room
+            </button>
+        </form>
+    </div>
+
+    <!-- Hosted Meetings -->
+    <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300/80 mb-3">Your Hosted Meetings</h2>
+    {% if meetings %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {% for m in meetings %}
+        <div class="lg-surface lg-surface-interactive rounded-3xl p-5 flex flex-col justify-between gap-4">
+            <div>
+                <div class="flex items-start justify-between gap-2 mb-2">
+                    <h3 class="text-lg font-bold text-white">{{ m.title }}</h3>
+                    <span class="lg-badge {% if m.is_active %}lg-badge-live{% else %}text-slate-400{% endif %}">
+                        {% if m.is_active %}Active{% else %}Ended{% endif %}
+                    </span>
+                </div>
+                {% if m.description %}
+                <p class="text-sm text-slate-300/85 mb-2">{{ m.description|truncatechars:120 }}</p>
+                {% endif %}
+                <p class="text-xs text-sky-300 font-mono"><i class="bi bi-hash"></i>{{ m.code }}</p>
+                {% if m.scheduled_for %}
+                <p class="text-xs text-slate-400 mt-1"><i class="bi bi-calendar-event mr-1"></i>{{ m.scheduled_for|date:"M d, Y H:i" }}</p>
+                {% endif %}
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <a href="{% url 'meetings:room' m.code %}" class="lg-btn lg-btn-filled lg-btn-sm flex-1">
+                    <i class="bi bi-camera-video-fill"></i> Enter Room
+                </a>
+                <form method="post" action="{% url 'meetings:toggle' m.code %}">
+                    {% csrf_token %}
+                    <button type="submit" class="lg-btn lg-btn-sm">
+                        {% if m.is_active %}End{% else %}Reopen{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="lg-surface rounded-3xl text-slate-300 px-6 py-10 text-center">
+        <i class="bi bi-camera-video text-4xl text-slate-400 mb-3 block"></i>
+        <p class="mb-4">No meetings created yet.</p>
+        <a href="{% url 'meetings:create' %}" class="lg-btn lg-btn-filled lg-btn-sm">Create Your First Meeting</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
