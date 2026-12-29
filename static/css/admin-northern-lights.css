@@ -80,20 +80,64 @@ pre,
   color: var(--foreground) !important;
   border-bottom: 1px solid var(--border) !important;
   box-shadow: var(--shadow-sm);
+  padding: 12px 28px !important;
 }
 
 #header a:link,
 #header a:visited {
   color: var(--foreground) !important;
+  text-decoration: none !important;
 }
 
 #header a:hover {
   color: var(--primary) !important;
 }
 
+#user-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px !important;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+#user-tools a {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  text-decoration: none !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+#user-tools a:hover {
+  background: var(--card) !important;
+  border-color: var(--border) !important;
+  color: var(--primary) !important;
+}
+
+#logout-form button {
+  padding: 5px 10px !important;
+  border-radius: 6px !important;
+  border: 1px solid color-mix(in oklch, var(--destructive) 45%, transparent) !important;
+  background: color-mix(in oklch, var(--destructive) 16%, transparent) !important;
+  color: oklch(0.86 0.11 25) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+#logout-form button:hover {
+  background: var(--destructive) !important;
+  color: #fff !important;
+}
+
 #site-name a {
+  font-size: 20px !important;
   font-weight: 700 !important;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   color: var(--primary) !important;
 }
 
@@ -263,7 +307,153 @@ input[type="submit"].default:hover,
   background: oklch(0.5905 0.1608 148.2409) !important;
 }
 
-.deletelink,
+/* Dashboard 2-column modern grid */
+body.dashboard #content {
+  padding: 24px 28px !important;
+  max-width: 1440px;
+}
+
+body.dashboard #content > h1 {
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  color: var(--foreground) !important;
+  margin-bottom: 20px !important;
+}
+
+body.dashboard #content-main {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+body.dashboard #content-main .module {
+  margin-bottom: 0 !important;
+  width: 100% !important;
+}
+
+body.dashboard #content-main .module table {
+  width: 100% !important;
+}
+
+body.dashboard #content-main .module th {
+  padding: 12px 16px !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+}
+
+body.dashboard #content-main .module td {
+  padding: 10px 10px 10px 4px !important;
+  white-space: nowrap;
+}
+
+body.dashboard #content-main .module td a.addlink,
+body.dashboard #content-main .module td a.changelink,
+body.dashboard #content-main .module td a.viewlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px !important;
+  border-radius: 6px;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  background-image: none !important;
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--background) 45%, var(--card));
+}
+
+body.dashboard #content-main .module td a.addlink {
+  color: var(--primary) !important;
+  border-color: color-mix(in oklch, var(--primary) 40%, transparent);
+  background: color-mix(in oklch, var(--primary) 12%, transparent);
+}
+
+body.dashboard #content-main .module td a.changelink {
+  color: var(--accent) !important;
+  border-color: color-mix(in oklch, var(--accent) 40%, transparent);
+  background: color-mix(in oklch, var(--accent) 12%, transparent);
+}
+
+body.dashboard #content-main .module td a.viewlink {
+  color: var(--foreground) !important;
+}
+
+body.dashboard #content-main .module td a.addlink:hover {
+  background: var(--primary) !important;
+  color: #fff !important;
+}
+
+body.dashboard #content-main .module td a.changelink:hover {
+  background: var(--accent) !important;
+  color: #fff !important;
+}
+
+/* Fix Recent Actions list so deleted items are NOT giant red boxes */
+#content-related .module {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+}
+
+#content-related .module h2 {
+  font-size: 14px !important;
+  padding: 12px 16px !important;
+}
+
+#content-related .module h3 {
+  font-size: 11px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground) !important;
+  padding: 12px 16px 6px !important;
+  margin: 0 !important;
+}
+
+#content-related .actionlist {
+  margin: 0 !important;
+  padding: 0 12px 12px !important;
+  list-style: none !important;
+}
+
+#content-related .actionlist li {
+  background: color-mix(in oklch, var(--background) 38%, var(--card)) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+  border-left: 3px solid var(--accent) !important;
+  border-radius: 6px !important;
+  padding: 8px 12px !important;
+  margin-bottom: 6px !important;
+  font-size: 12.5px !important;
+}
+
+#content-related .actionlist li.addlink {
+  border-left-color: var(--primary) !important;
+}
+
+#content-related .actionlist li.changelink {
+  border-left-color: var(--accent) !important;
+}
+
+#content-related .actionlist li.deletelink {
+  background: color-mix(in oklch, var(--destructive) 12%, var(--card)) !important;
+  border-color: color-mix(in oklch, var(--destructive) 35%, var(--border)) !important;
+  border-left: 3px solid var(--destructive) !important;
+  color: var(--foreground) !important;
+}
+
+#content-related .actionlist li a {
+  color: var(--foreground) !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+}
+
+#content-related .actionlist li .mini {
+  color: var(--muted-foreground) !important;
+}
+
+/* Delete buttons ONLY (exclude actionlist <li> items) */
+a.deletelink,
 .deletelink-box a,
 input[type="submit"].deletelink {
   background: var(--destructive) !important;
