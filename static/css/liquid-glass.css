@@ -378,7 +378,7 @@ select.lg-input option {
     font-style: normal;
 }
 
-/* Brushed metallic hairline dividers & subtle top-edge sheen */
+/* Metallic hairline & top sheen */
 .sg-metallic-line {
     height: 1px;
     width: 100%;
@@ -423,7 +423,7 @@ select.lg-input option {
     );
 }
 
-/* Giant translucent horizon-lit brand wordmark behind the footer content */
+/* Footer wordmark */
 .sg-footer-wordmark-wrap {
     position: absolute;
     inset: 0;
@@ -462,7 +462,7 @@ select.lg-input option {
         );
 }
 
-/* Architectural blueprint frame lines with corner tick marks */
+/* Page frame lines & corner ticks */
 .sg-frame-band {
     position: relative;
     width: 100%;
@@ -481,7 +481,7 @@ select.lg-input option {
     border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* Nested frame band (e.g. hero panel inside main page frame) */
+/* Nested frame band */
 main.sg-frame-band .sg-frame-band {
     width: calc(100% + 2.5rem);
     margin-left: -1.25rem;
@@ -675,7 +675,7 @@ main.sg-frame-band .sg-frame-band .sg-frame-inner {
     }
 }
 
-/* One-shot white-metal -> orange-metal surface transition */
+/* Metal -> orange fade */
 @keyframes sgMetalToOrange {
     0% {
         background-color: #1c1f24;
@@ -709,7 +709,7 @@ main.sg-frame-band .sg-frame-band .sg-frame-inner {
     animation: sgMetalLineToOrange 2.2s ease-out 0.15s 1 both;
 }
 
-/* Signal Type: headline neon-sign flicker-on animation (warm orange) */
+/* Neon flicker heading animation */
 @keyframes sgSignalType {
     0% {
         opacity: 0.12;

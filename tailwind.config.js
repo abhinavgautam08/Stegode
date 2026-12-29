@@ -1,6 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-// Tailwind config moved out of templates/base.html so we can compile
-// a fast, warning-free static stylesheet (static/css/tailwind.css).
+// Builds static/css/tailwind.css
 module.exports = {
   darkMode: 'class',
   content: [

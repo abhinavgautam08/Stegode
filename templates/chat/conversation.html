@@ -5,7 +5,7 @@
 {% block content %}
 <div class="max-w-3xl mx-auto px-2 sm:px-4 py-2">
     <div class="lg-surface rounded-lg overflow-hidden flex flex-col" style="height: calc(100vh - 200px); min-height: 460px;">
-        <!-- Header with online dot & live typing status -->
+        <!-- Header -->
         <div class="px-4 sm:px-5 py-3.5 border-b border-white/15 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
                 <a href="{% url 'chat:inbox' %}" class="flex items-center justify-center text-slate-200 hover:text-orange-300 flex-shrink-0" title="Back to inbox">
@@ -57,7 +57,7 @@
             {% endfor %}
         </div>
 
-        <!-- Selected attachment preview bar -->
+        <!-- File preview -->
         <div id="filePreview" class="hidden px-4 py-2 border-t border-white/10 text-xs text-slate-300 flex items-center justify-between gap-2">
             <span class="truncate"><i class="bi bi-paperclip text-orange-300 mr-1"></i><span id="filePreviewName"></span></span>
             <button type="button" id="clearFileBtn" class="text-slate-400 hover:text-red-400 cursor-pointer" title="Remove file">
@@ -65,7 +65,7 @@
             </button>
         </div>
 
-        <!-- Error message bar for uploads -->
+        <!-- Upload error -->
         <div id="chatError" class="hidden px-4 py-1.5 text-xs text-red-300 border-t border-red-400/20"></div>
 
         <!-- Composer -->
@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', function() {
     let lastId = 0;
     let lastTypingPing = 0;
 
-    // Remember the newest message already shown on screen.
+    // Track newest message id
     list.querySelectorAll('[data-msg-id]').forEach(el => {
         const id = parseInt(el.dataset.msgId, 10);
         if (id > lastId) lastId = id;
@@ -129,7 +129,7 @@ document.addEventListener('DOMContentLoaded', function() {
         chatError.classList.remove('hidden');
     }
 
-    // Show the chosen file name before sending.
+    // Preview selected file
     fileInput.addEventListener('change', function() {
         if (fileInput.files && fileInput.files[0]) {
             filePreviewName.textContent = fileInput.files[0].name;
@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', function() {
         filePreview.classList.add('hidden');
     });
 
-    // Tell the server we are typing (at most once every 3 seconds).
+    // Ping typing status (max once / 3s)
     input.addEventListener('input', function() {
         const now = Date.now();
         if (now - lastTypingPing < 3000) return;
@@ -286,7 +286,7 @@ document.addEventListener('DOMContentLoaded', function() {
         .catch(() => { showError('Network error. Please try again.'); });
     });
 
-    // Poll every 4 seconds only while this browser tab is visible.
+    // Poll only when tab is visible
     setInterval(function() {
         if (document.hidden) return;
         fetch(`${apiUrl}?after=${lastId}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
