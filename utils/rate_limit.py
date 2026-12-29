@@ -5,6 +5,7 @@ This helps stop bots or attackers from guessing passwords, OTP codes,
 or spamming the login and QR code pages.
 
 How it works (in plain English):
+- DSA used: Hash Map (cache dictionary) with a fixed time window — O(1) lookup.
 - We store a tiny counter inside Django's in-memory cache (LocMemCache).
 - Every failed try or request bumps the counter by 1.
 - If the counter reaches the limit, we ask the user to wait a few minutes.

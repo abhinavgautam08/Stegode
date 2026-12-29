@@ -10,6 +10,7 @@ Use these two functions whenever you need to save sensitive text
     original = decrypt_text(saved)
 
 How it works (in plain English):
+- DSA / Crypto used: SHA-256 hashing + Fernet symmetric encryption — O(n) time.
 - We build an encryption key from Django's SECRET_KEY.
 - We lock the text with Fernet (a standard, safe lock built into Python's
   `cryptography` library).

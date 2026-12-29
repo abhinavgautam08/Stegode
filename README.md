@@ -11,6 +11,7 @@
   <a href="https://github.com/abhinavgautam08/Stegode/issues">Issues</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="ARCHITECTURE.md">Architecture</a> ·
+  <a href="DSA_GUIDE.md">DSA Guide</a> ·
   <a href="SECURITY.md">Security</a> ·
   <a href="LICENSE">MIT License</a>
 </p>
