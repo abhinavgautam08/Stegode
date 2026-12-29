@@ -97,6 +97,15 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         ]
         return [{'name': name, 'icon': icon, 'url': url} for name, icon, url in items if url]
 
+    @property
+    def role_name(self):
+        """Simple role label following: Super Admin -> Admin -> User."""
+        if self.is_superuser:
+            return 'Super Admin'
+        if self.is_staff:
+            return 'Admin'
+        return 'User'
+
     objects = CustomUserManager()
     
     USERNAME_FIELD = 'username'

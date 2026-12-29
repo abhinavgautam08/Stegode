@@ -7,10 +7,14 @@ from .models import CustomUser, FriendRequest, OTP, Notification, SiteSettings
 
 
 class CustomUserAdmin(UserAdmin):
-    list_display = ('username', 'email', 'full_name', 'phone', 'is_active', 'is_suspended', 'totp_enabled', 'ip_address', 'location')
-    list_filter = ('is_active', 'is_staff', 'is_suspended', 'totp_enabled')
+    list_display = ('username', 'role_label', 'email', 'full_name', 'is_active', 'is_suspended', 'totp_enabled', 'ip_address', 'location')
+    list_filter = ('is_superuser', 'is_staff', 'is_active', 'is_suspended', 'totp_enabled')
     search_fields = ('username', 'email', 'full_name', 'phone', 'ip_address', 'location')
-    ordering = ('-date_joined',)
+    ordering = ('-is_superuser', '-is_staff', '-date_joined')
+
+    @admin.display(description='Role')
+    def role_label(self, obj):
+        return obj.role_name
     
     fieldsets = (
         (None, {'fields': ('username', 'password')}),
@@ -46,11 +50,34 @@ class CustomUserAdmin(UserAdmin):
                 break
         return fieldsets
 
+    def get_readonly_fields(self, request, obj=None):
+        """Only a Super Admin can promote/demote Admins or edit Super Admin flags."""
+        readonly = list(super().get_readonly_fields(request, obj))
+        if not request.user.is_superuser:
+            readonly.extend(['is_superuser', 'is_staff', 'groups', 'user_permissions'])
+        return readonly
+
+    def has_change_permission(self, request, obj=None):
+        # Admins cannot edit Super Admin accounts.
+        if obj and obj.is_superuser and not request.user.is_superuser:
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        # Nobody below Super Admin can delete a Super Admin or Admin account.
+        if obj and (obj.is_superuser or obj.is_staff) and not request.user.is_superuser:
+            return False
+        return super().has_delete_permission(request, obj)
+
     actions = ['suspend_users', 'activate_users']
-    
+
     def suspend_users(self, request, queryset):
-        queryset.update(is_suspended=True)
-        self.message_user(request, f"{queryset.count()} users have been suspended.")
+        # Never suspend a Super Admin; Admins can only suspend regular Users.
+        targets = queryset.filter(is_superuser=False)
+        if not request.user.is_superuser:
+            targets = targets.filter(is_staff=False)
+        count = targets.update(is_suspended=True)
+        self.message_user(request, f"{count} user(s) have been suspended.")
     suspend_users.short_description = "Suspend selected users"
     
     def activate_users(self, request, queryset):
@@ -107,6 +134,10 @@ class SiteSettingsAdmin(admin.ModelAdmin):
             return not SiteSettings.objects.exists()
         except (OperationalError, ProgrammingError):
             return False
+
+    def has_change_permission(self, request, obj=None):
+        # Only Super Admin can change global site theme & social links.
+        return request.user.is_superuser
 
     def has_delete_permission(self, request, obj=None):
         return False

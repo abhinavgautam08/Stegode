@@ -23,7 +23,9 @@
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-1">
                     <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 mx-auto md:mx-0">
                         <h2 class="edu-qld-hand-semibold text-2xl sm:text-3xl font-semibold text-white">{{ user.full_name }}</h2>
-                        {% if user.is_staff %}
+                        {% if user.is_superuser %}
+                        <i class="bi bi-shield-fill-check text-amber-300 text-xl" title="Super Admin" aria-label="Super Admin"></i>
+                        {% elif user.is_staff %}
                         <i class="bi bi-patch-check-fill text-orange-300 text-xl" title="Admin" aria-label="Admin"></i>
                         {% endif %}
                         {% if is_contributor %}
