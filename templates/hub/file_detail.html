@@ -15,7 +15,7 @@
         </a>
     </div>
 
-    <div class="lg-surface rounded-3xl overflow-hidden">
+    <div class="lg-surface rounded-lg overflow-hidden">
         <div class="px-5 py-3 border-b border-white/10 text-xs text-slate-400">
             Updated {{ repo_file.updated_at|date:"M d, Y H:i" }}{% if repo_file.updated_by %} by @{{ repo_file.updated_by.username }}{% endif %}
         </div>

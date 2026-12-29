@@ -4,7 +4,7 @@
 
 {% block content %}
 <div class="max-w-5xl mx-auto px-2 sm:px-4 py-4">
-    <div class="lg-surface rounded-3xl sm:rounded-[2rem] p-6 sm:p-10 mb-8">
+    <div class="lg-surface rounded-lg p-6 sm:p-10 mb-8">
         <div class="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-8">
             <div class="flex-shrink-0 text-center">
                 <div class="w-32 h-32 sm:w-40 sm:h-40 mx-auto overflow-hidden rounded-full border-2 border-white/30 shadow-xl transition-transform duration-300 hover:scale-105">
@@ -68,7 +68,7 @@
         {% if posts %}
         <div class="space-y-3 mb-6">
             {% for post in posts %}
-            <a href="{% url 'blog:post_detail' post.slug %}" class="block lg-surface lg-surface-interactive rounded-2xl p-5">
+            <a href="{% url 'blog:post_detail' post.slug %}" class="block lg-surface lg-surface-interactive rounded-lg p-5">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-1">
                     <h5 class="text-lg font-semibold text-white">{{ post.title }}</h5>
                     <small class="text-slate-400">{{ post.created_at|date:"M d, Y" }}</small>
@@ -78,7 +78,7 @@
             {% endfor %}
         </div>
         {% else %}
-        <div class="lg-surface rounded-3xl text-slate-300 px-6 py-8 text-center">
+        <div class="lg-surface rounded-lg text-slate-300 px-6 py-8 text-center">
             <p>No posts to display.</p>
         </div>
         {% endif %}

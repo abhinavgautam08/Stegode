@@ -30,7 +30,7 @@
     <!-- Navigation -->
     <nav class="relative z-[1000] w-11/12 max-w-6xl mx-auto my-3 py-2 lg-toolbar rounded-lg transition-all duration-300 ease-in-out">
         <div class="container mx-auto flex items-center justify-between px-4">
-            <a class="text-base font-bold tracking-wide py-0.5 px-2 rounded-md transition-transform duration-300 hover:scale-105 rainbow-text" href="{% url 'blog:home' %}">Stegode</a>
+            <a class="text-base font-bold tracking-wide py-0.5 px-2 rounded-md text-sky-300 hover:text-sky-200 transition-colors duration-200" href="{% url 'blog:home' %}">Stegode</a>
 
             <!-- Desktop Navigation Links -->
             <div class="hidden lg:flex items-center space-x-4">
@@ -42,8 +42,8 @@
             <div class="hidden lg:flex items-center space-x-4">
                 <form class="flex" action="{% url 'blog:home' %}" method="get">
                     <div class="relative flex-grow">
-                        <input class="w-full px-4 py-0.5 text-sm rounded-full border border-white bg-dark-glass-bg backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-dark-alert focus:border-search-border" type="search" name="q" placeholder="Search (Ctrl + K)" aria-label="Search" id="desktopSearchInput">
-                        <button class="absolute right-0 top-0 h-full px-4 text-white rounded-r-full bg-transparent focus:outline-none" type="submit">
+                        <input class="w-full px-3.5 py-1 pr-9 text-sm rounded-md border border-white/15 bg-[#0b0d12] text-white placeholder-slate-500 focus:outline-none focus:border-sky-300/60" type="search" name="q" placeholder="Search (Ctrl + K)" aria-label="Search" id="desktopSearchInput">
+                        <button class="absolute right-0 top-0 h-full px-2.5 text-slate-400 hover:text-sky-300 rounded-r-md bg-transparent focus:outline-none" type="submit">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                             </svg>
@@ -62,7 +62,7 @@
                         </svg>
                         {% endif %}
                     </a>
-                    <ul class="absolute right-0 mt-2 w-52 bg-[#0c111d]/95 backdrop-blur-2xl border border-white/20 rounded-2xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[1100] overflow-hidden">
+                    <ul class="absolute right-0 mt-2 w-52 bg-[#141418] border border-white/12 rounded-lg shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[1100] overflow-hidden">
                         <li><a class="block px-4 py-2 text-white hover:bg-dark-hover rounded-t-md" href="{% url 'accounts:profile' %}">Profile</a></li>
                         <li><a class="flex items-center justify-between px-4 py-2 text-white hover:bg-dark-hover" href="{% url 'accounts:notifications' %}"><span>Notifications</span>{% if unread_notifications_count %}<span class="px-2 py-0.5 text-xs rounded-full bg-sky-500 text-black font-bold">{{ unread_notifications_count }}</span>{% endif %}</a></li>
                         <li><a class="block px-4 py-2 text-white hover:bg-dark-hover" href="{% url 'chat:inbox' %}">Messages</a></li>
@@ -120,8 +120,8 @@
         <div id="mobileSearchContainer" class="absolute top-full left-0 w-full mt-2 bg-[#141418] border border-white/15 z-[1100] p-4 lg:hidden rounded-lg shadow-2xl transition-all duration-300 ease-in-out opacity-0 -translate-y-4 pointer-events-none">
             <form class="flex" action="{% url 'blog:home' %}" method="get">
                 <div class="relative flex-grow">
-                    <input class="w-full px-4 py-2 text-sm rounded-full border border-white bg-dark-glass-bg backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-dark-alert focus:border-search-border text-white" type="search" name="q" placeholder="Search..." aria-label="Search">
-                    <button class="absolute right-0 top-0 h-full px-4 text-white rounded-r-full bg-transparent hover:bg-dark-hover focus:outline-none" type="submit">
+                    <input class="w-full px-3.5 py-2 pr-10 text-sm rounded-md border border-white/15 bg-[#0b0d12] text-white placeholder-slate-500 focus:outline-none focus:border-sky-300/60" type="search" name="q" placeholder="Search..." aria-label="Search">
+                    <button class="absolute right-0 top-0 h-full px-3 text-slate-400 hover:text-sky-300 rounded-r-md bg-transparent focus:outline-none" type="submit">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                         </svg>
@@ -163,7 +163,7 @@
 
     <!-- Footer -->
     <footer class="lg-layer mt-auto pb-5 pt-6">
-        <div class="w-11/12 max-w-6xl mx-auto lg-surface lg-surface-clear rounded-3xl p-6 sm:p-8 text-white">
+        <div class="w-11/12 max-w-6xl mx-auto lg-surface rounded-lg p-6 sm:p-8 text-white">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                 <!-- Brand -->
                 <div>
@@ -212,13 +212,13 @@
                 <div>
                     <h5 class="text-sm font-semibold uppercase tracking-wider text-white mb-3">Connect</h5>
                     <div class="flex items-center gap-3">
-                        <a href="#" aria-label="Facebook" class="lg-lens w-10 h-10 rounded-full flex items-center justify-center text-slate-200 hover:text-sky-300 transition">
+                        <a href="#" aria-label="Facebook" class="lg-lens w-10 h-10 rounded-md flex items-center justify-center text-slate-200 hover:text-sky-300 transition">
                             <i class="bi bi-facebook text-lg"></i>
                         </a>
-                        <a href="#" aria-label="LinkedIn" class="lg-lens w-10 h-10 rounded-full flex items-center justify-center text-slate-200 hover:text-sky-300 transition">
+                        <a href="#" aria-label="LinkedIn" class="lg-lens w-10 h-10 rounded-md flex items-center justify-center text-slate-200 hover:text-sky-300 transition">
                             <i class="bi bi-linkedin text-lg"></i>
                         </a>
-                        <a href="#" aria-label="GitHub" class="lg-lens w-10 h-10 rounded-full flex items-center justify-center text-slate-200 hover:text-sky-300 transition">
+                        <a href="#" aria-label="GitHub" class="lg-lens w-10 h-10 rounded-md flex items-center justify-center text-slate-200 hover:text-sky-300 transition">
                             <i class="bi bi-github text-lg"></i>
                         </a>
                     </div>
@@ -283,16 +283,10 @@
                         'light-green-border': '#86efac',
                     },
                     animation: {
-                        'rainbow-text': 'rainbow-text 3s linear infinite',
                         'pulse': 'pulse 1.5s infinite',
                         'fade-in': 'fadeIn 0.5s ease-in-out',
                     },
                     keyframes: {
-                        'rainbow-text': {
-                            '0%': { 'background-position': '0% 50%' },
-                            '50%': { 'background-position': '100% 50%' },
-                            '100%': { 'background-position': '0% 50%' },
-                        },
                         'pulse': {
                             '0%': { transform: 'scale(1)', 'box-shadow': '0 0 0 0 var(--dark-pulse-color)' },
                             '70%': { transform: 'scale(1.1)', 'box-shadow': '0 0 0 10px rgba(255, 23, 68, 0)' },

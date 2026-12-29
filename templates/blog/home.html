@@ -4,128 +4,11 @@
 
 {% block extra_css %}
 <style>
-    .dot-grid-bg {
-        background-color: #111115 !important;
-        background-image: none !important;
-    }
-
     #navbarNav.is-open,
     #mobileSearchContainer.is-open {
         opacity: 1;
         transform: translateY(0);
         pointer-events: auto;
-    }
-
-    /* Sharp geometric developer-tool shapes (light-blue accent, Stegode's own layout) */
-    .sg-card {
-        background: #16171d;
-        border: 1px solid rgba(255, 255, 255, 0.09);
-        border-radius: 8px;
-        transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-    .sg-card:hover {
-        border-color: rgba(125, 211, 252, 0.48);
-    }
-
-    .sg-btn-primary {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.45rem;
-        padding: 0.62rem 1.25rem;
-        border-radius: 6px;
-        font-size: 0.88rem;
-        font-weight: 600;
-        color: #bae6fd;
-        background: #0b2d47;
-        border: 1px solid rgba(125, 211, 252, 0.45);
-        transition: background-color 0.15s ease, transform 0.15s ease;
-    }
-    .sg-btn-primary:hover {
-        background: #103d5e;
-        transform: translateY(-1px);
-    }
-
-    .sg-btn-outline {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.45rem;
-        padding: 0.62rem 1.25rem;
-        border-radius: 6px;
-        font-size: 0.88rem;
-        font-weight: 600;
-        color: #e2e8f0;
-        background: #1a1b22;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-    .sg-btn-outline:hover {
-        background: #22232c;
-        border-color: rgba(125, 211, 252, 0.45);
-    }
-
-    .sg-tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        padding: 0.3rem 0.85rem;
-        border-radius: 5px;
-        font-size: 0.76rem;
-        font-weight: 500;
-        color: #7dd3fc;
-        background: rgba(56, 189, 248, 0.1);
-        border: 1px solid rgba(125, 211, 252, 0.32);
-    }
-
-    /* Crisp rectangular light-blue halftone spotlight container */
-    .sg-hub-panel {
-        background-color: #071b2d;
-        background-image:
-            radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.3), transparent 65%),
-            radial-gradient(rgba(125, 211, 252, 0.2) 1px, transparent 1px);
-        background-size: 100% 100%, 8px 8px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 4px;
-        padding: 2.75rem 2rem 2.25rem;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    }
-
-    .sg-search-bar {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        background: #07090d;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 8px;
-        padding: 0.65rem 0.65rem 0.65rem 1rem;
-    }
-    .sg-search-bar:focus-within {
-        border-color: rgba(125, 211, 252, 0.6);
-    }
-    .sg-search-bar input {
-        flex: 1;
-        background: transparent;
-        border: none;
-        outline: none;
-        color: #f8fafc;
-        font-size: 0.94rem;
-    }
-    .sg-search-bar input::placeholder {
-        color: #64748b;
-    }
-
-    .sg-tile {
-        background: #0b0d12;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 6px;
-        padding: 1rem 1.1rem;
-        transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
-    }
-    .sg-tile:hover {
-        border-color: rgba(125, 211, 252, 0.55);
-        background: #0f131b;
-        transform: translateY(-2px);
     }
 </style>
 {% endblock %}
@@ -362,11 +245,11 @@
 
 {% block floating_button %}
 {% if user.is_authenticated %}
-<a href="{% url 'blog:user_posts' %}" title="My Posts" class="lg-lens fixed bottom-20 right-5 sm:bottom-24 sm:right-8 text-white w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transform hover:scale-110 transition-transform duration-300 z-[900]">
-    <i class="bi bi-stickies text-lg sm:text-xl"></i>
+<a href="{% url 'blog:user_posts' %}" title="My Posts" class="lg-lens fixed bottom-20 right-5 sm:bottom-24 sm:right-8 text-sky-300 hover:text-white hover:border-sky-300/60 w-12 h-12 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center transform hover:-translate-y-0.5 transition-all duration-200 z-[900]">
+    <i class="bi bi-stickies text-lg"></i>
 </a>
-<a href="{% url 'blog:create_post' %}" id="createPostBtn" title="Create Post" class="lg-lens fixed bottom-5 right-5 sm:bottom-8 sm:right-8 text-white w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transform hover:scale-110 transition-transform duration-300 z-[900]">
-    <i class="bi bi-pencil-square text-xl sm:text-2xl"></i>
+<a href="{% url 'blog:create_post' %}" id="createPostBtn" title="Create Post" class="fixed bottom-5 right-5 sm:bottom-8 sm:right-8 text-sky-200 bg-[#0b2d47] hover:bg-[#103d5e] border border-sky-300/45 w-12 h-12 sm:w-12 sm:h-12 rounded-lg shadow-xl flex items-center justify-center transform hover:-translate-y-0.5 transition-all duration-200 z-[900]">
+    <i class="bi bi-pencil-square text-lg"></i>
 </a>
 {% endif %}
 {% endblock %}

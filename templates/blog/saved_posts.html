@@ -14,7 +14,7 @@
     {% if saved_items %}
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {% for item in saved_items %}
-        <article class="lg-surface lg-surface-interactive rounded-3xl overflow-hidden flex flex-col">
+        <article class="lg-surface lg-surface-interactive rounded-lg overflow-hidden flex flex-col">
             <div class="relative">
                 {% if item.post.image %}
                 <img src="{{ item.post.image.url }}" class="w-full h-44 object-cover" alt="{{ item.post.title }}" loading="lazy" decoding="async">
@@ -23,7 +23,7 @@
                     <i class="bi bi-bookmark-fill text-sky-300 text-4xl"></i>
                 </div>
                 {% endif %}
-                <div class="absolute bottom-0 left-0 right-0 p-3.5 bg-black/65">
+                <div class="absolute bottom-0 left-0 right-0 p-3.5 bg-black/70">
                     <h3 class="text-white text-base font-semibold leading-snug">{{ item.post.title }}</h3>
                 </div>
             </div>
@@ -49,7 +49,7 @@
         {% endfor %}
     </div>
     {% else %}
-    <div class="lg-surface rounded-3xl text-slate-300 px-6 py-10 text-center">
+    <div class="lg-surface rounded-lg text-slate-300 px-6 py-10 text-center">
         <i class="bi bi-bookmark text-4xl text-slate-400 mb-3 block"></i>
         <p class="mb-4">You haven't saved any posts yet.</p>
         <a href="{% url 'blog:home' %}" class="lg-btn lg-btn-filled lg-btn-sm">Explore Posts</a>

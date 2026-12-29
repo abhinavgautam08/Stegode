@@ -28,7 +28,7 @@
             {% if received_requests %}
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {% for request in received_requests %}
-                <div class="lg-surface lg-surface-interactive rounded-3xl p-6 flex flex-col justify-between gap-4">
+                <div class="lg-surface lg-surface-interactive rounded-lg p-6 flex flex-col justify-between gap-4">
                     <div class="flex items-center gap-4">
                         <div class="w-14 h-14 rounded-full overflow-hidden border-2 border-white/25 flex-shrink-0">
                             {% if request.sender.profile_picture %}
@@ -59,7 +59,7 @@
                 {% endfor %}
             </div>
             {% else %}
-            <div class="lg-surface rounded-3xl text-slate-200 px-6 py-10 text-center">
+            <div class="lg-surface rounded-lg text-slate-200 px-6 py-10 text-center">
                 <p>You don't have any pending friend requests.</p>
             </div>
             {% endif %}
@@ -70,7 +70,7 @@
             {% if sent_requests %}
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {% for request in sent_requests %}
-                <div class="lg-surface lg-surface-interactive rounded-3xl p-6 flex flex-col justify-between gap-4">
+                <div class="lg-surface lg-surface-interactive rounded-lg p-6 flex flex-col justify-between gap-4">
                     <div class="flex items-center gap-4">
                         <div class="w-14 h-14 rounded-full overflow-hidden border-2 border-white/25 flex-shrink-0">
                             {% if request.receiver.profile_picture %}
@@ -98,7 +98,7 @@
                 {% endfor %}
             </div>
             {% else %}
-            <div class="lg-surface rounded-3xl text-slate-200 px-6 py-10 text-center">
+            <div class="lg-surface rounded-lg text-slate-200 px-6 py-10 text-center">
                 <p>You haven't sent any friend requests that are still pending.</p>
             </div>
             {% endif %}

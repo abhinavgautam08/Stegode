@@ -14,7 +14,7 @@
     </div>
 
     {% if posts %}
-    <div class="lg-surface rounded-3xl overflow-hidden">
+    <div class="lg-surface rounded-lg overflow-hidden">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-white/10">
                 <thead class="bg-white/5">
@@ -54,7 +54,7 @@
         </div>
     </div>
     {% else %}
-    <div class="lg-surface rounded-3xl text-white px-6 py-10 text-center">
+    <div class="lg-surface rounded-lg text-white px-6 py-10 text-center">
         <i class="bi bi-journal-plus text-4xl text-slate-400 mb-3 block"></i>
         <p class="text-slate-200 mb-4">You haven't created any blog posts yet.</p>
         <a href="{% url 'blog:create_post' %}" class="lg-btn lg-btn-filled">Create Your First Post</a>

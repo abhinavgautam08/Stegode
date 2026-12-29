@@ -24,7 +24,7 @@
     {% if repos %}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         {% for repo in repos %}
-        <a href="{% url 'hub:repo_detail' repo.owner.username repo.slug %}" class="block lg-surface lg-surface-interactive rounded-3xl p-6">
+        <a href="{% url 'hub:repo_detail' repo.owner.username repo.slug %}" class="block lg-surface lg-surface-interactive rounded-lg p-6">
             <div class="flex items-start justify-between gap-2 mb-2">
                 <h2 class="text-lg font-bold text-sky-300 truncate">
                     <i class="bi bi-journal-code mr-1.5"></i>{{ repo.owner.username }}/{{ repo.name }}
@@ -43,7 +43,7 @@
         {% endfor %}
     </div>
     {% else %}
-    <div class="lg-surface rounded-3xl text-slate-300 px-6 py-10 text-center">
+    <div class="lg-surface rounded-lg text-slate-300 px-6 py-10 text-center">
         <i class="bi bi-code-square text-4xl text-slate-400 mb-3 block"></i>
         <p class="mb-4">No repositories yet{% if q %} matching "{{ q }}"{% endif %}.</p>
         {% if user.is_authenticated %}
