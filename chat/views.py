@@ -1,3 +1,13 @@
+"""
+1-to-1 Messaging views for Stegode.
+
+Routes (see chat/urls.py):
+- /chat/                     -> Inbox listing conversations & friends
+- /chat/with/<username>/     -> Open or create a chat with another user
+- /chat/<id>/                -> Full conversation page + send message (POST)
+- /chat/<id>/messages/       -> JSON polling endpoint for new messages
+"""
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages

@@ -1,3 +1,13 @@
+"""
+Video Meetings views for Stegode.
+
+Routes (see meetings/urls.py):
+- /meetings/               -> Join a room by code & manage hosted meetings
+- /meetings/new/           -> Create and optionally schedule a meeting room
+- /meetings/<code>/        -> Meeting room with browser camera/mic/screen preview
+- /meetings/<code>/toggle/ -> End or reopen a meeting room (host/staff only)
+"""
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages

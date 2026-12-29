@@ -1,3 +1,16 @@
+"""
+Blog & social feed views for Stegode.
+
+Routes (see blog/urls.py):
+- /                         -> Landing page (guests) or feed (logged-in users)
+- /post/<slug>/             -> Post detail, comments, likes, bookmarks & share
+- /post/<slug>/like/        -> Toggle like (POST) and notify the post author
+- /post/<slug>/save/        -> Toggle saved bookmark (POST)
+- /saved/                   -> User's saved posts
+- /my-posts/                -> Manage the logged-in user's posts
+- /about/ & /contact/       -> Static info & contact email form
+"""
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages

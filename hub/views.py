@@ -1,3 +1,16 @@
+"""
+Developer Hub views for Stegode (repositories, code files, and issues).
+
+Routes (see hub/urls.py):
+- /hub/                                       -> Browse & search repositories
+- /hub/new/                                   -> Create a repository
+- /hub/<username>/<repo_slug>/                -> Repo overview (Files & Issues tabs)
+- /hub/<username>/<repo_slug>/file/new/       -> Add or update a file (owner only)
+- /hub/<username>/<repo_slug>/file/<id>/      -> View a single file
+- /hub/<username>/<repo_slug>/issues/new/     -> Open an issue
+- /hub/<username>/<repo_slug>/issues/<id>/toggle/ -> Close or reopen an issue
+"""
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages

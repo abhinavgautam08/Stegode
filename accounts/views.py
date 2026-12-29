@@ -1,3 +1,15 @@
+"""
+Accounts, profiles, friend requests, notifications, and 2FA views for Stegode.
+
+Routes (see accounts/urls.py):
+- /accounts/register/, /login/, /logout/ -> Core authentication
+- /accounts/profile/, /profile/update/   -> Personal profile & editing
+- /<username>/                           -> Public user profile
+- /accounts/my-friends/, /friend-requests/ -> Friends & pending requests
+- /accounts/notifications/               -> Notification feed & mark-all-read
+- /accounts/securityauth/, /verify-totp/ -> TOTP two-factor authentication (2FA)
+"""
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
