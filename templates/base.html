@@ -285,7 +285,29 @@
                 </div>
             </div>
 
-            <div class="sg-metallic-line mt-4 mb-3"></div>
+            <div class="sg-metallic-line my-3"></div>
+
+            <!-- Compact Open Source & Contributors Row -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <span class="sg-tag text-xs"><i class="bi bi-github"></i> Open Source · MIT</span>
+                    <span class="text-slate-400">Help shape Stegode</span>
+                    <a href="https://github.com/abhinavgautam08/Stegode/issues" target="_blank" rel="noopener" class="text-orange-300 font-semibold">Good First Issues <i class="bi bi-arrow-right"></i></a>
+                    <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="text-slate-300">View Repo</a>
+                </div>
+                <div class="flex items-center gap-2.5 flex-shrink-0">
+                    <a href="{% url 'blog:contributors' %}" class="text-orange-300 font-semibold whitespace-nowrap">
+                        Contributors <span id="footerContributorsCount" class="text-slate-400 font-normal">(1)</span>
+                    </a>
+                    <div id="footerContributorsList" class="flex items-center gap-1.5">
+                        <a href="https://github.com/abhinavgautam08" target="_blank" rel="noopener" title="@abhinavgautam08" class="block w-6 h-6 rounded overflow-hidden border border-white/15 bg-[#0b0d12]">
+                            <img src="https://github.com/abhinavgautam08.png?size=64" alt="abhinavgautam08" class="w-full h-full object-cover" loading="lazy">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sg-metallic-line mt-3 mb-2.5"></div>
             {% endif %}
             <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
                 <p>&copy; {% now "Y" %} Stegode. All rights reserved.</p>
@@ -415,16 +437,44 @@
                 }
             });
 
-            // Live GitHub contributor count badge next to navbar GitHub icon
+            // Live GitHub contributor count badge next to navbar GitHub icon & compact footer strip
             const navCountEl = document.getElementById('navContributorCount');
-            if (navCountEl) {
+            const footerCountEl = document.getElementById('footerContributorsCount');
+            const footerListEl = document.getElementById('footerContributorsList');
+            if (navCountEl || footerListEl) {
                 const key = 'stegode_gh_contributors_all_v1';
                 const ttl = 30 * 60 * 1000;
+
+                function applyContributors(data) {
+                    if (!Array.isArray(data) || !data.length) return;
+                    if (navCountEl) navCountEl.textContent = data.length;
+                    if (footerCountEl) footerCountEl.textContent = '(' + data.length + ')';
+                    if (footerListEl) {
+                        footerListEl.innerHTML = '';
+                        data.slice(0, 8).forEach(function(person) {
+                            if (!person || !person.login || !person.avatar_url) return;
+                            const link = document.createElement('a');
+                            link.href = person.html_url || ('https://github.com/' + person.login);
+                            link.target = '_blank';
+                            link.rel = 'noopener';
+                            link.title = '@' + person.login + (person.contributions ? ' (' + person.contributions + ' commits)' : '');
+                            link.className = 'block w-6 h-6 rounded overflow-hidden border border-white/15 bg-[#0b0d12]';
+                            const img = document.createElement('img');
+                            img.src = person.avatar_url + (person.avatar_url.includes('?') ? '&' : '?') + 's=64';
+                            img.alt = person.login;
+                            img.loading = 'lazy';
+                            img.className = 'w-full h-full object-cover';
+                            link.appendChild(img);
+                            footerListEl.appendChild(link);
+                        });
+                    }
+                }
+
                 let applied = false;
                 try {
                     const cached = JSON.parse(sessionStorage.getItem(key) || 'null');
                     if (cached && Date.now() - cached.ts < ttl && Array.isArray(cached.data) && cached.data.length) {
-                        navCountEl.textContent = cached.data.length;
+                        applyContributors(cached.data);
                         applied = true;
                     }
                 } catch (e) {}
@@ -433,7 +483,7 @@
                         .then(function(res) { return res.ok ? res.json() : null; })
                         .then(function(data) {
                             if (!Array.isArray(data) || !data.length) return;
-                            navCountEl.textContent = data.length;
+                            applyContributors(data);
                             try {
                                 sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data: data }));
                             } catch (e) {}
