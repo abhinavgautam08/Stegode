@@ -12,6 +12,7 @@ from accounts.views import user_profile_by_username
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
+    path('chat/', include('chat.urls')),
     path("ql", csrf_exempt(admin_required(GraphQLView.as_view(graphiql=True)))),
     
     # Serve media files even when DEBUG=False (lightweight single-process hosting)

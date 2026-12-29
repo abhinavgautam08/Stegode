@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     # Custom apps
     'blog',
     'accounts',
+    'chat',
     'utils',
     'graphene_django',
     

@@ -33,6 +33,9 @@
 
                 {% if not is_own_profile %}
                 <div class="mt-6 flex flex-wrap justify-center md:justify-start gap-3">
+                    <a href="{% url 'chat:start_conversation' user.username %}" class="lg-btn lg-btn-sm">
+                        <i class="bi bi-chat-dots"></i> Message
+                    </a>
                     {% if is_friend %}
                     <button class="lg-btn lg-btn-destructive lg-btn-sm remove-friend-btn" data-username="{{ user.username }}">
                         <i class="bi bi-person-dash"></i> Remove Friend
