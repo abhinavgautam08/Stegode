@@ -1,0 +1,133 @@
+{% extends "admin/base_site.html" %}
+{% load i18n log static %}
+
+{% block bodyclass %}{{ block.super }} dashboard nl-modern-dashboard{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block coltype %}colMS{% endblock %}
+
+{% block content %}
+<div class="nl-dash">
+  <!-- Top Greeting & Quick Actions -->
+  <div class="nl-hero">
+    <div>
+      <h1 class="nl-hero-title">Dashboard</h1>
+      <p class="nl-hero-sub">Manage all Stegode apps, users, content, and settings from one place.</p>
+    </div>
+    <div class="nl-quick-actions">
+      <a href="{% url 'admin:blog_blogpost_add' %}" class="nl-btn nl-btn-primary">+ New Post</a>
+      <a href="{% url 'admin:hub_repository_add' %}" class="nl-btn">+ New Repo</a>
+      <a href="{% url 'admin:meetings_meeting_add' %}" class="nl-btn">+ New Meeting</a>
+      <a href="{% url 'blog:home' %}" class="nl-btn">Open Site ↗</a>
+    </div>
+  </div>
+
+  <!-- Summary KPI Row -->
+  {% get_admin_log 10 as admin_log for_user user %}
+  <div class="nl-stats">
+    <div class="nl-stat-card">
+      <span class="nl-stat-label">Installed Apps</span>
+      <span class="nl-stat-value">{{ app_list|length }}</span>
+      <span class="nl-stat-hint">Active modules</span>
+    </div>
+    <div class="nl-stat-card">
+      <span class="nl-stat-label">Recent Actions</span>
+      <span class="nl-stat-value">{{ admin_log|length }}</span>
+      <span class="nl-stat-hint">Latest audit events</span>
+    </div>
+    <div class="nl-stat-card">
+      <span class="nl-stat-label">Signed In As</span>
+      <span class="nl-stat-value nl-stat-sm">{{ user.username }}</span>
+      <span class="nl-stat-hint">{% if user.is_superuser %}Superuser{% else %}Staff{% endif %}</span>
+    </div>
+    <div class="nl-stat-card">
+      <span class="nl-stat-label">Theme</span>
+      <span class="nl-stat-value nl-stat-sm" style="color: var(--primary);">Northern Lights</span>
+      <span class="nl-stat-hint">Dark OKLCH palette</span>
+    </div>
+  </div>
+
+  <!-- Main Workspace Split -->
+  <div class="nl-workspace">
+    <!-- App Cards Grid -->
+    <section class="nl-apps-grid">
+      {% for app in app_list %}
+      <div class="nl-app-card">
+        <div class="nl-app-head">
+          <h2>
+            <a href="{{ app.app_url }}">{{ app.name }}</a>
+          </h2>
+          <span class="nl-app-count">{{ app.models|length }}</span>
+        </div>
+
+        <div class="nl-model-list">
+          {% for model in app.models %}
+          <div class="nl-model-row">
+            <div class="nl-model-name">
+              {% if model.admin_url %}
+              <a href="{{ model.admin_url }}">{{ model.name }}</a>
+              {% else %}
+              <span>{{ model.name }}</span>
+              {% endif %}
+            </div>
+            <div class="nl-model-actions">
+              {% if model.add_url %}
+              <a href="{{ model.add_url }}" class="nl-chip nl-chip-add">+ Add</a>
+              {% endif %}
+              {% if model.admin_url %}
+                {% if model.view_only %}
+                <a href="{{ model.admin_url }}" class="nl-chip">View</a>
+                {% else %}
+                <a href="{{ model.admin_url }}" class="nl-chip nl-chip-edit">Manage</a>
+                {% endif %}
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% empty %}
+      <div class="nl-app-card">
+        <p style="color: var(--muted-foreground);">{% translate "You don’t have permission to view or edit anything." %}</p>
+      </div>
+      {% endfor %}
+    </section>
+
+    <!-- Recent Activity Feed -->
+    <aside class="nl-activity">
+      <div class="nl-activity-head">
+        <h2>Recent Activity</h2>
+        <span class="nl-app-count">{{ admin_log|length }}</span>
+      </div>
+
+      {% if admin_log %}
+      <ul class="nl-feed">
+        {% for entry in admin_log %}
+        <li class="nl-feed-item {% if entry.is_addition %}is-add{% elif entry.is_change %}is-change{% elif entry.is_deletion %}is-delete{% endif %}">
+          <span class="nl-dot"></span>
+          <div class="nl-feed-body">
+            <div class="nl-feed-title">
+              {% if entry.is_deletion or not entry.get_admin_url %}
+              <span>{{ entry.object_repr }}</span>
+              {% else %}
+              <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+              {% endif %}
+            </div>
+            <div class="nl-feed-meta">
+              {% if entry.is_addition %}Added{% elif entry.is_change %}Updated{% elif entry.is_deletion %}Deleted{% endif %}
+              ·
+              {% if entry.content_type %}{{ entry.content_type.name|capfirst }}{% else %}Item{% endif %}
+              · {{ entry.action_time|timesince }} ago
+            </div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="nl-empty">No recent actions yet.</p>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}
