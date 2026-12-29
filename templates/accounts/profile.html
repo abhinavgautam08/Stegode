@@ -13,18 +13,38 @@
             <div class="flex-shrink-0 text-center">
                 <div class="w-24 h-24 sm:w-28 sm:h-28 mx-auto overflow-hidden rounded-full border border-white/15">
                     {% if user.profile_picture %}
-                    <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}'s profile picture" class="w-full h-full object-cover" loading="lazy">
+                    <img src="{{ user.profile_picture.url }}" onerror="this.onerror=null;this.src='/static/img/default-profile.png';" alt="{{ user.username }}'s profile picture" class="w-full h-full object-cover" loading="lazy">
                     {% else %}
                     <img src="/static/img/default-profile.png" alt="Default profile picture" class="w-full h-full object-cover" loading="lazy">
                     {% endif %}
                 </div>
             </div>
             <div class="flex-grow text-center md:text-left">
-                <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 mb-1">
-                    <h2 class="edu-qld-hand-semibold text-2xl sm:text-3xl font-semibold text-white">{{ user.full_name }}</h2>
-                    {% if user.is_staff %}
-                    <span class="lg-badge lg-badge-live">Admin</span>
-                    {% endif %}
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-1">
+                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 mx-auto md:mx-0">
+                        <h2 class="edu-qld-hand-semibold text-2xl sm:text-3xl font-semibold text-white">{{ user.full_name }}</h2>
+                        {% if user.is_staff %}
+                        <span class="lg-badge lg-badge-live">Admin</span>
+                        {% endif %}
+                    </div>
+                    <!-- Modern icon-only profile actions (top-right) -->
+                    <div class="flex items-center justify-center gap-4 mx-auto md:mx-0">
+                        <button type="button" id="editProfileButton" title="Edit Profile" aria-label="Edit Profile" class="text-orange-300 text-lg cursor-pointer">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                        <a href="/{{ user.username }}" title="Public Profile" aria-label="Public Profile" class="text-slate-300 text-lg">
+                            <i class="bi bi-box-arrow-up-right"></i>
+                        </a>
+                        {% if user.totp_enabled %}
+                        <button type="button" id="disableMFAButton" title="Disable 2FA" aria-label="Disable 2FA" class="text-red-400 text-lg cursor-pointer">
+                            <i class="bi bi-shield-x"></i>
+                        </button>
+                        {% else %}
+                        <button type="button" id="enableMFAButton" title="Enable 2FA" aria-label="Enable 2FA" class="text-orange-300 text-lg cursor-pointer">
+                            <i class="bi bi-shield-check"></i>
+                        </button>
+                        {% endif %}
+                    </div>
                 </div>
                 <p class="text-orange-300 text-lg mb-3">@{{ user.username }}</p>
                 <div class="space-y-1 text-sm text-slate-200/90">
@@ -33,24 +53,6 @@
                     <p><strong class="text-white">Phone:</strong> {{ user.phone }}</p>
                     {% endif %}
                     <p><strong class="text-white">Joined:</strong> {{ user.date_joined|date:"F j, Y" }}</p>
-                </div>
-
-                <div class="mt-4 flex flex-wrap justify-center md:justify-start gap-5">
-                    <button class="lg-btn lg-btn-filled lg-btn-sm" id="editProfileButton">
-                        <i class="bi bi-pencil"></i> Edit Profile
-                    </button>
-                    <a href="/{{ user.username }}" class="lg-btn lg-btn-sm">
-                        <i class="bi bi-person-badge"></i> Public Profile
-                    </a>
-                    {% if user.totp_enabled %}
-                    <button class="lg-btn lg-btn-destructive lg-btn-sm" id="disableMFAButton">
-                        <i class="bi bi-shield-x"></i> Disable MFA
-                    </button>
-                    {% else %}
-                    <button class="lg-btn lg-btn-sm" id="enableMFAButton">
-                        <i class="bi bi-shield-check text-orange-300"></i> Enable MFA
-                    </button>
-                    {% endif %}
                 </div>
 
                 <div class="mt-4 space-y-1 text-xs text-slate-400">
@@ -69,7 +71,7 @@
     </div>
 
     <div>
-        <h3 class="text-xl font-bold mb-4 pl-3 border-l-4 border-orange-300 text-left text-white">Recent Activity</h3>
+        <h3 class="text-xl font-bold mb-4 text-left text-white">Recent Activity</h3>
 
         {% with has_posts=user.blog_posts.exists %}
         {% if has_posts %}
@@ -94,79 +96,83 @@
         {% endwith %}
     </div>
 </div>
+{% endblock %}
 
-<!-- Edit Profile Modal -->
-<div class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-3" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
-    <div class="lg-surface rounded-lg p-5 sm:p-6 w-full max-w-xl max-h-[92vh] overflow-y-auto">
-        <div class="flex justify-between items-center mb-3">
+{% block footer %}{% endblock %}
+
+{% block floating_button %}
+<!-- Edit Profile Modal (rendered at body level so it sits cleanly above navbar & footer) -->
+<div class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-[1200] p-3" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="bg-[#16171d] border border-white/12 rounded-lg p-5 sm:p-6 w-full max-w-xl max-h-[92vh] overflow-y-auto shadow-2xl">
+        <div class="flex justify-between items-center mb-4 pb-2 border-b border-white/10">
             <h5 class="text-lg font-bold text-white" id="editProfileModalLabel">Edit Profile</h5>
-            <button type="button" class="btn-close text-slate-300 hover:text-white text-2xl leading-none focus:outline-none" data-bs-dismiss="modal" aria-label="Close">&times;</button>
+            <button type="button" class="btn-close text-slate-400 hover:text-white text-2xl leading-none focus:outline-none" aria-label="Close">&times;</button>
         </div>
         <form method="post" action="{% url 'accounts:update_profile' %}" enctype="multipart/form-data">
             {% csrf_token %}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-3">
                 <div>
-                    <label for="id_full_name" class="block text-xs font-medium text-slate-200 mb-1">Full Name</label>
+                    <label for="id_full_name" class="block text-xs font-medium text-slate-300 mb-1">Full Name</label>
                     <input type="text" class="lg-input !py-2 !px-3 text-sm" id="id_full_name" name="full_name" value="{{ user.full_name }}">
                 </div>
                 {% if user.can_change_username %}
                 <div>
-                    <label for="id_new_username" class="block text-xs font-medium text-slate-200 mb-1">Username</label>
+                    <label for="id_new_username" class="block text-xs font-medium text-slate-300 mb-1">Username</label>
                     <div class="flex items-center">
-                        <span class="px-2.5 py-2 rounded-l-xl border border-r-0 border-white/20 bg-white/10 text-slate-300 text-xs">@</span>
+                        <span class="px-2.5 py-2 rounded-l-md border border-r-0 border-white/15 bg-[#0b0d12] text-slate-400 text-xs">@</span>
                         <input type="text" class="lg-input !py-2 !px-3 text-sm rounded-l-none" id="id_new_username" name="new_username" placeholder="{{ user.username }}">
                     </div>
                 </div>
                 {% else %}
                 <div>
-                    <label for="id_username_disabled" class="block text-xs font-medium text-slate-200 mb-1">Username</label>
+                    <label for="id_username_disabled" class="block text-xs font-medium text-slate-300 mb-1">Username</label>
                     <div class="flex items-center">
-                        <span class="px-2.5 py-2 rounded-l-xl border border-r-0 border-white/15 bg-white/5 text-slate-500 text-xs">@</span>
+                        <span class="px-2.5 py-2 rounded-l-md border border-r-0 border-white/10 bg-[#0b0d12] text-slate-500 text-xs">@</span>
                         <input type="text" class="lg-input !py-2 !px-3 text-sm rounded-l-none opacity-60 cursor-not-allowed" id="id_username_disabled" value="{{ user.username }}" disabled>
                     </div>
                 </div>
                 {% endif %}
                 <div>
-                    <label for="id_email" class="block text-xs font-medium text-slate-200 mb-1">Email</label>
+                    <label for="id_email" class="block text-xs font-medium text-slate-300 mb-1">Email</label>
                     <input type="email" class="lg-input !py-2 !px-3 text-sm {% if not user.can_change_email %}opacity-60 cursor-not-allowed{% endif %}" id="id_email" name="email" value="{{ user.email }}" {% if not user.can_change_email %}disabled{% endif %}>
                 </div>
                 <div>
-                    <label for="id_phone" class="block text-xs font-medium text-slate-200 mb-1">Phone</label>
+                    <label for="id_phone" class="block text-xs font-medium text-slate-300 mb-1">Phone</label>
                     <input type="text" class="lg-input !py-2 !px-3 text-sm {% if not user.can_change_phone %}opacity-60 cursor-not-allowed{% endif %}" id="id_phone" name="phone" value="{{ user.phone }}" {% if not user.can_change_phone %}disabled{% endif %}>
                 </div>
                 <div class="sm:col-span-2 flex items-center gap-2 pt-0.5">
-                    <input type="checkbox" class="h-4 w-4 text-orange-400 rounded border-white/30 bg-white/10" id="id_phone_privacy" name="phone_privacy" {% if user.phone_privacy %}checked{% endif %}>
-                    <label class="text-xs text-slate-200" for="id_phone_privacy">Make phone number private</label>
+                    <input type="checkbox" class="h-4 w-4 accent-orange-400 rounded border-white/30 bg-[#0b0d12]" id="id_phone_privacy" name="phone_privacy" {% if user.phone_privacy %}checked{% endif %}>
+                    <label class="text-xs text-slate-300" for="id_phone_privacy">Make phone number private</label>
                 </div>
                 <div class="sm:col-span-2">
-                    <label for="id_profile_picture" class="block text-xs font-medium text-slate-200 mb-1">Profile Picture</label>
-                    <input type="file" class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border file:border-white/25 file:bg-white/10 file:text-white file:font-semibold hover:file:bg-white/20 transition" id="id_profile_picture" name="profile_picture" accept="image/*">
+                    <label for="id_profile_picture" class="block text-xs font-medium text-slate-300 mb-1">Profile Picture</label>
+                    <input type="file" class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border file:border-white/15 file:bg-[#0b0d12] file:text-orange-300 file:font-semibold" id="id_profile_picture" name="profile_picture" accept="image/*">
                 </div>
             </div>
-            <button type="submit" class="lg-btn lg-btn-filled w-full mt-4 !py-2.5">Save Changes</button>
+            <button type="submit" class="lg-btn lg-btn-filled w-full mt-4 !py-2">Save Changes</button>
         </form>
     </div>
 </div>
 
 <!-- Setup MFA Modal -->
-<div class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4" id="setupMFAModal" tabindex="-1" aria-labelledby="setupMFAModalLabel" aria-hidden="true">
-    <div class="lg-surface rounded-lg p-6 w-full max-w-sm">
-        <div class="flex justify-between items-center mb-3">
-            <h5 class="text-xl font-bold text-white" id="setupMFAModalLabel">Two-Factor Auth</h5>
-            <button type="button" class="btn-close text-slate-300 hover:text-white text-2xl leading-none focus:outline-none" data-bs-dismiss="modal" aria-label="Close" id="closeSetupMFAModal">&times;</button>
+<div class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-[1200] p-4" id="setupMFAModal" tabindex="-1" aria-labelledby="setupMFAModalLabel" aria-hidden="true">
+    <div class="bg-[#16171d] border border-white/12 rounded-lg p-6 w-full max-w-sm shadow-2xl">
+        <div class="flex justify-between items-center mb-3 pb-2 border-b border-white/10">
+            <h5 class="text-lg font-bold text-white" id="setupMFAModalLabel">Two-Factor Auth</h5>
+            <button type="button" class="btn-close text-slate-400 hover:text-white text-2xl leading-none focus:outline-none" aria-label="Close" id="closeSetupMFAModal">&times;</button>
         </div>
         <p class="text-sm text-slate-300 mb-4">Scan the QR code below with your authenticator app.</p>
         <div class="flex justify-center mb-4">
-            <img src="data:image/png;base64,{{ qr_code_svg }}" alt="QR Code" class="w-44 h-44 border border-white/25 rounded-lg bg-white p-1.5">
+            <img src="data:image/png;base64,{{ qr_code_svg }}" alt="QR Code" class="w-44 h-44 border border-white/20 rounded-md bg-white p-1.5">
         </div>
         <div class="mb-4 text-center">
-            <p class="text-xs text-slate-300 font-semibold mb-1">Your Secret Key:</p>
-            <p class="text-white text-xs break-all bg-white/10 border border-white/15 px-3 py-2 rounded-md inline-block">{{ totp_secret }}</p>
+            <p class="text-xs text-slate-400 font-semibold mb-1">Your Secret Key:</p>
+            <p class="text-orange-200 text-xs break-all bg-[#0b0d12] border border-white/10 px-3 py-2 rounded-md inline-block font-mono">{{ totp_secret }}</p>
         </div>
         <form method="post" action="{% url 'accounts:setup_totp' %}">
             {% csrf_token %}
             <div class="mb-4">
-                <label for="otp_code" class="block text-sm font-medium text-slate-200 mb-1.5">Enter OTP Code</label>
+                <label for="otp_code" class="block text-sm font-medium text-slate-300 mb-1.5">Enter OTP Code</label>
                 <input type="text" id="otp_code" name="otp_code" class="lg-input text-center tracking-widest" placeholder="123456" required maxlength="6">
             </div>
             <button type="submit" class="lg-btn lg-btn-filled w-full">Verify &amp; Enable</button>
@@ -175,11 +181,11 @@
 </div>
 
 <!-- Disable MFA Modal -->
-<div class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4" id="disableMFAModal" tabindex="-1" aria-labelledby="disableMFAModalLabel" aria-hidden="true">
-    <div class="lg-surface rounded-lg p-6 w-full max-w-sm border-red-400/40">
-        <div class="flex justify-between items-center mb-3">
-            <h5 class="text-xl font-bold text-white" id="disableMFAModalLabel">Disable 2FA</h5>
-            <button type="button" class="btn-close text-slate-300 hover:text-white text-2xl leading-none focus:outline-none" data-bs-dismiss="modal" aria-label="Close" id="closeDisableMFAModal">&times;</button>
+<div class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-[1200] p-4" id="disableMFAModal" tabindex="-1" aria-labelledby="disableMFAModalLabel" aria-hidden="true">
+    <div class="bg-[#16171d] border border-red-400/35 rounded-lg p-6 w-full max-w-sm shadow-2xl">
+        <div class="flex justify-between items-center mb-3 pb-2 border-b border-white/10">
+            <h5 class="text-lg font-bold text-white" id="disableMFAModalLabel">Disable 2FA</h5>
+            <button type="button" class="btn-close text-slate-400 hover:text-white text-2xl leading-none focus:outline-none" aria-label="Close" id="closeDisableMFAModal">&times;</button>
         </div>
         <p class="text-sm text-slate-300 mb-5">Are you sure you want to disable Two-Factor Authentication for your account?</p>
         <form method="post" action="{% url 'accounts:disable_totp' %}">
@@ -189,8 +195,6 @@
     </div>
 </div>
 {% endblock %}
-
-{% block footer %}{% endblock %}
 
 {% block extra_js %}
 <script>
