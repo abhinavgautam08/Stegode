@@ -12,34 +12,27 @@
     </div>
 
     {% if saved_items %}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {% for item in saved_items %}
-        <article class="lg-surface lg-surface-interactive rounded-lg overflow-hidden flex flex-col">
-            <div class="relative">
+        <article class="flex flex-col border-b border-white/10 pb-3">
+            <div class="relative rounded-md overflow-hidden mb-2.5">
                 {% if item.post.image %}
-                <img src="{{ item.post.image.url }}" class="w-full h-44 object-cover" alt="{{ item.post.title }}" loading="lazy" decoding="async">
+                <img src="{{ item.post.image.url }}" class="w-full h-28 object-cover" alt="{{ item.post.title }}" loading="lazy" decoding="async">
                 {% else %}
-                <div class="bg-white/5 py-12 text-center">
-                    <i class="bi bi-bookmark-fill text-orange-300 text-4xl"></i>
+                <div class="bg-white/[0.03] py-7 text-center">
+                    <i class="bi bi-bookmark-fill text-orange-300 text-3xl"></i>
                 </div>
                 {% endif %}
-                <div class="absolute bottom-0 left-0 right-0 p-3.5 bg-black/70">
-                    <h3 class="text-white text-base font-semibold leading-snug">{{ item.post.title }}</h3>
-                </div>
             </div>
-            <div class="p-4 flex-grow">
-                <p class="text-slate-200/85 text-sm leading-relaxed">{{ item.post.content|truncatechars:120 }}</p>
-            </div>
-            <div class="p-4 border-t border-white/10 space-y-3">
-                <div class="flex justify-between items-center text-xs text-slate-300/75">
-                    <span><i class="bi bi-person-circle"></i> {{ item.post.author.username }}</span>
-                    <span>Saved {{ item.created_at|date:"M d, Y" }}</span>
-                </div>
-                <div class="flex gap-2">
-                    <a href="{% url 'blog:post_detail' item.post.slug %}" class="lg-btn lg-btn-filled lg-btn-sm flex-1">Read</a>
+            <h3 class="text-white text-sm font-semibold leading-snug truncate mb-1">{{ item.post.title }}</h3>
+            <p class="text-slate-400 text-xs leading-relaxed flex-grow mb-2">{{ item.post.content|truncatechars:75 }}</p>
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span class="truncate mr-2">{{ item.post.author.username }} · {{ item.created_at|date:"M d" }}</span>
+                <div class="flex items-center gap-3 flex-shrink-0">
+                    <a href="{% url 'blog:post_detail' item.post.slug %}" class="lg-btn lg-btn-filled !p-0 text-xs">Read</a>
                     <form method="post" action="{% url 'blog:toggle_save' item.post.slug %}">
                         {% csrf_token %}
-                        <button type="submit" class="lg-btn lg-btn-destructive lg-btn-sm" title="Remove bookmark">
+                        <button type="submit" class="lg-btn lg-btn-destructive !p-0 text-xs" title="Remove bookmark">
                             <i class="bi bi-bookmark-x"></i>
                         </button>
                     </form>
@@ -49,10 +42,10 @@
         {% endfor %}
     </div>
     {% else %}
-    <div class="lg-surface rounded-lg text-slate-300 px-6 py-10 text-center">
-        <i class="bi bi-bookmark text-4xl text-slate-400 mb-3 block"></i>
-        <p class="mb-4">You haven't saved any posts yet.</p>
-        <a href="{% url 'blog:home' %}" class="lg-btn lg-btn-filled lg-btn-sm">Explore Posts</a>
+    <div class="text-slate-400 px-2 py-8 text-center text-sm">
+        <i class="bi bi-bookmark text-3xl text-slate-500 mb-2 block"></i>
+        <p class="mb-3">You haven't saved any posts yet.</p>
+        <a href="{% url 'blog:home' %}" class="lg-btn lg-btn-filled lg-btn-sm">Explore Posts <i class="bi bi-arrow-right"></i></a>
     </div>
     {% endif %}
 </div>

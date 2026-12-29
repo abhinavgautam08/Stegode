@@ -14,50 +14,48 @@
     </div>
 
     {% if posts %}
-    <div class="lg-surface rounded-lg overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-white/10">
-                <thead class="bg-white/5">
-                    <tr>
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Title</th>
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Privacy</th>
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Created</th>
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Updated</th>
-                        <th scope="col" class="px-6 py-4 text-right text-xs font-semibold text-slate-300 uppercase tracking-wider">Actions</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-white/10">
-                    {% for post in posts %}
-                    <tr class="hover:bg-white/5 transition">
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-white">
-                            <a href="{% url 'blog:post_detail' post.slug %}" class="text-orange-300 hover:underline">{{ post.title }}</a>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm">
-                            {% if post.privacy == 'private' %}
-                            <span class="lg-badge text-violet-200"><i class="bi bi-lock-fill"></i> Private</span>
-                            {% else %}
-                            <span class="lg-badge lg-badge-live"><i class="bi bi-globe2"></i> Public</span>
-                            {% endif %}
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-300/85">{{ post.created_at|date:"M d, Y" }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-300/85">{{ post.updated_at|date:"M d, Y" }}</td>
-                        <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <div class="flex flex-wrap justify-end gap-2">
-                                <a href="{% url 'blog:edit_post' post.slug %}" class="lg-btn lg-btn-sm">Edit</a>
-                                <a href="{% url 'blog:delete_post' post.slug %}" class="lg-btn lg-btn-destructive lg-btn-sm">Delete</a>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+    <div class="overflow-x-auto border-t border-b border-white/10">
+        <table class="min-w-full divide-y divide-white/10">
+            <thead>
+                <tr>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Title</th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Privacy</th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Created</th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Updated</th>
+                    <th scope="col" class="px-4 py-3 text-right text-xs font-semibold text-slate-400 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/10">
+                {% for post in posts %}
+                <tr>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm font-semibold text-white">
+                        <a href="{% url 'blog:post_detail' post.slug %}" class="text-orange-300">{{ post.title }}</a>
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm">
+                        {% if post.privacy == 'private' %}
+                        <span class="lg-badge text-orange-200"><i class="bi bi-lock-fill"></i> Private</span>
+                        {% else %}
+                        <span class="lg-badge lg-badge-live"><i class="bi bi-globe2"></i> Public</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap text-xs text-slate-400">{{ post.created_at|date:"M d, Y" }}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-xs text-slate-400">{{ post.updated_at|date:"M d, Y" }}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-right text-sm font-medium">
+                        <div class="flex flex-wrap justify-end gap-4">
+                            <a href="{% url 'blog:edit_post' post.slug %}" class="lg-btn lg-btn-sm">Edit</a>
+                            <a href="{% url 'blog:delete_post' post.slug %}" class="lg-btn lg-btn-destructive lg-btn-sm">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
     {% else %}
-    <div class="lg-surface rounded-lg text-white px-6 py-10 text-center">
-        <i class="bi bi-journal-plus text-4xl text-slate-400 mb-3 block"></i>
-        <p class="text-slate-200 mb-4">You haven't created any blog posts yet.</p>
-        <a href="{% url 'blog:create_post' %}" class="lg-btn lg-btn-filled">Create Your First Post</a>
+    <div class="text-slate-400 px-2 py-8 text-center text-sm">
+        <i class="bi bi-journal-plus text-3xl text-slate-500 mb-2 block"></i>
+        <p class="mb-3">You haven't created any blog posts yet.</p>
+        <a href="{% url 'blog:create_post' %}" class="lg-btn lg-btn-filled">Create Your First Post <i class="bi bi-arrow-right"></i></a>
     </div>
     {% endif %}
 </div>

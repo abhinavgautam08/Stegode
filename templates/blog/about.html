@@ -4,80 +4,77 @@
 
 {% block content %}
 <div class="max-w-5xl mx-auto px-2 sm:px-4 py-4">
-    <div class="lg-surface rounded-lg p-8 sm:p-10 mb-8 text-center">
-        <span class="lg-badge text-orange-200 uppercase mb-4">About Stegode</span>
-        <h1 class="text-3xl sm:text-4xl font-bold text-white mb-4">One Unified Platform to Build, Share &amp; <span class="edu-qld-hand-semibold text-orange-300">Connect</span></h1>
-        <p class="text-slate-200/85 max-w-3xl mx-auto leading-relaxed">
-            Stegode is a platform dedicated to sharing knowledge and fostering a community of developers,
-            tech enthusiasts, and learners — expanding toward developer collaboration, social networking,
-            media sharing, and video meetings under a single account.
+    <!-- Hero -->
+    <div class="py-6 text-center">
+        <span class="sg-tag uppercase mb-4">About</span>
+        <h1 class="text-3xl sm:text-4xl font-bold text-white mb-3">
+            One Unified Platform to Build, Share &amp; <span class="edu-qld-hand-semibold text-orange-300">Connect</span>
+        </h1>
+        <p class="text-slate-400 text-sm sm:text-base max-w-3xl mx-auto leading-relaxed">
+            A lightweight space for developers, tech enthusiasts, and learners — bringing together blogging,
+            social networking, direct chat, code repositories, and video meetings under a single account.
         </p>
     </div>
 
+    <div class="sg-metallic-line my-6"></div>
+
+    <!-- What We Offer -->
     <div class="mb-8">
-        <h2 class="text-2xl font-bold mb-5 text-white pl-3 border-l-4 border-orange-300">What We Offer</h2>
+        <h2 class="text-xl font-bold mb-5 text-white pl-3 border-l-4 border-orange-300">What We Offer</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="lg-surface lg-surface-interactive rounded-lg p-6 flex flex-col h-full">
-                <div class="lg-lens w-11 h-11 rounded-lg flex items-center justify-center mb-4">
-                    <i class="bi bi-pencil-square text-xl text-orange-300"></i>
-                </div>
-                <h3 class="text-xl font-semibold text-white mb-2">Blog Platform</h3>
-                <p class="text-slate-300/85 text-sm leading-relaxed flex-grow">
-                    Create and share your knowledge through our user-friendly blog platform with
-                    support for rich content, public/private visibility, and image uploads.
+            <div class="border-b border-white/10 pb-5">
+                <i class="bi bi-pencil-square text-lg text-orange-300 mb-2 block"></i>
+                <h3 class="text-base font-semibold text-white mb-1">Blog Platform</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    Publish posts and tutorials with rich content, public/private visibility, likes, bookmarks, and image uploads.
                 </p>
             </div>
-            <div class="lg-surface lg-surface-interactive rounded-lg p-6 flex flex-col h-full">
-                <div class="lg-lens w-11 h-11 rounded-lg flex items-center justify-center mb-4">
-                    <i class="bi bi-people text-xl text-cyan-200"></i>
-                </div>
-                <h3 class="text-xl font-semibold text-white mb-2">Community</h3>
-                <p class="text-slate-300/85 text-sm leading-relaxed flex-grow">
-                    Connect with like-minded individuals, add friends, comment on posts, and engage in meaningful
-                    discussions about technology and development.
+            <div class="border-b border-white/10 pb-5">
+                <i class="bi bi-people text-lg text-orange-300 mb-2 block"></i>
+                <h3 class="text-base font-semibold text-white mb-1">Community &amp; Chat</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    Add friends, comment on posts, receive real-time notifications, and message 1-to-1 directly inside the app.
                 </p>
             </div>
-            <div class="lg-surface lg-surface-interactive rounded-lg p-6 flex flex-col h-full">
-                <div class="lg-lens w-11 h-11 rounded-lg flex items-center justify-center mb-4">
-                    <i class="bi bi-shield-lock text-xl text-amber-300"></i>
-                </div>
-                <h3 class="text-xl font-semibold text-white mb-2">Security</h3>
-                <p class="text-slate-300/85 text-sm leading-relaxed flex-grow">
-                    We prioritize your security with email OTP verification, optional two-factor authentication,
-                    secure password management, and privacy controls for your content.
+            <div class="border-b border-white/10 pb-5">
+                <i class="bi bi-code-slash text-lg text-orange-300 mb-2 block"></i>
+                <h3 class="text-base font-semibold text-white mb-1">Developer Hub</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    Host code repositories, add and browse source files, and track open or closed issues without switching tools.
                 </p>
             </div>
-            <div class="lg-surface lg-surface-interactive rounded-lg p-6 flex flex-col h-full">
-                <div class="lg-lens w-11 h-11 rounded-lg flex items-center justify-center mb-4">
-                    <i class="bi bi-speedometer2 text-xl text-emerald-300"></i>
-                </div>
-                <h3 class="text-xl font-semibold text-white mb-2">Performance</h3>
-                <p class="text-slate-300/85 text-sm leading-relaxed flex-grow">
-                    Experience fast loading times with our optimized platform, including automatic
-                    WebP image conversion for crisp, lightweight media.
+            <div class="border-b border-white/10 pb-5">
+                <i class="bi bi-camera-video text-lg text-orange-300 mb-2 block"></i>
+                <h3 class="text-base font-semibold text-white mb-1">Video Meetings &amp; Security</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    Launch instant browser meeting rooms with camera, mic, and screen sharing — backed by optional TOTP 2FA and automatic WebP media.
                 </p>
             </div>
         </div>
     </div>
 
-    <div class="lg-surface rounded-lg p-7 mb-8">
-        <h2 class="text-2xl font-bold mb-3 text-white">Our Technology</h2>
-        <p class="text-slate-300/85 text-sm mb-4">
-            Stegode is built with modern web technologies to ensure a smooth, responsive experience:
+    <!-- Technology -->
+    <div class="mb-8">
+        <h2 class="text-xl font-bold mb-2 text-white">Our Technology</h2>
+        <p class="text-slate-400 text-sm mb-3">
+            Built with clean, lightweight web technologies for a fast, responsive experience:
         </p>
-        <div class="flex flex-wrap gap-2.5">
-            <span class="lg-badge text-slate-200"><i class="bi bi-layers text-emerald-300"></i> Django Backend</span>
-            <span class="lg-badge text-slate-200"><i class="bi bi-palette text-orange-300"></i> Tailwind CSS &amp; Liquid Glass</span>
-            <span class="lg-badge text-slate-200"><i class="bi bi-image text-violet-300"></i> Automatic WebP Conversion</span>
-            <span class="lg-badge text-slate-200"><i class="bi bi-shield-check text-amber-300"></i> Email OTP &amp; 2FA</span>
-            <span class="lg-badge text-slate-200"><i class="bi bi-phone text-pink-300"></i> Responsive Design</span>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-300">
+            <span><i class="bi bi-layers text-orange-300 mr-1"></i>Django Backend</span>
+            <span><i class="bi bi-palette text-orange-300 mr-1"></i>Tailwind CSS</span>
+            <span><i class="bi bi-image text-orange-300 mr-1"></i>Automatic WebP</span>
+            <span><i class="bi bi-shield-check text-orange-300 mr-1"></i>Email OTP &amp; 2FA</span>
+            <span><i class="bi bi-camera-video text-orange-300 mr-1"></i>Browser WebRTC</span>
         </div>
     </div>
 
-    <div class="lg-surface rounded-lg p-8 text-center">
-        <p class="text-slate-200/85 mb-5">Have questions or feedback? We'd love to hear from you!</p>
+    <div class="sg-metallic-line my-6"></div>
+
+    <!-- CTA -->
+    <div class="py-4 text-center">
+        <p class="text-slate-400 text-sm mb-3">Have questions or feedback? We'd love to hear from you.</p>
         <a href="{% url 'blog:contact' %}" class="lg-btn lg-btn-filled">
-            <i class="bi bi-envelope"></i> Contact Us
+            <i class="bi bi-envelope"></i> Contact Us <i class="bi bi-arrow-right"></i>
         </a>
     </div>
 </div>
