@@ -199,5 +199,9 @@ LOGOUT_REDIRECT_URL = 'blog:home'
 # Geolocation API key
 GEOLOCATION_API_KEY = os.getenv('GEOLOCATION_API_KEY')
 
+# GitHub OAuth (Sign in / Sign up with GitHub)
+GITHUB_CLIENT_ID = os.getenv('GITHUB_CLIENT_ID', '')
+GITHUB_CLIENT_SECRET = os.getenv('GITHUB_CLIENT_SECRET', '')
+
 
 

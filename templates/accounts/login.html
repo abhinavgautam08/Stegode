@@ -40,11 +40,15 @@
  <i class="bi bi-box-arrow-in-right"></i> Login
  </button>
 
- <div class="flex items-center justify-center gap-5 mt-4 text-sm">
+ <div class="flex flex-wrap items-center justify-center gap-4 mt-4 text-sm">
  <a href="{% url 'accounts:forgot_password' %}" class="text-orange-300 hover:underline">Forgot Password?</a>
  <span class="text-slate-600">·</span>
  <a href="{% url 'accounts:qr_login' %}" class="text-slate-300 hover:text-orange-300 inline-flex items-center gap-1.5">
- <i class="bi bi-qr-code"></i> Login with QR
+ <i class="bi bi-qr-code"></i> QR Login
+ </a>
+ <span class="text-slate-600">·</span>
+ <a href="{% url 'accounts:github_login' %}" class="text-slate-200 hover:text-orange-300 inline-flex items-center gap-1.5 font-semibold">
+ <i class="bi bi-github"></i> GitHub
  </a>
  </div>
  </form>

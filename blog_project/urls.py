@@ -3,6 +3,7 @@ from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.views.static import serve
+from django.views.generic import RedirectView
 
 from graphene_django.views import GraphQLView
 from django.views.decorators.csrf import csrf_exempt
@@ -10,6 +11,7 @@ from accounts.decorators import admin_required
 from accounts.views import user_profile_by_username
 
 urlpatterns = [
+    path('admin/admin_interface/theme/', RedirectView.as_view(url='/admin/accounts/sitesettings/1/change/', permanent=False)),
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('chat/', include('chat.urls')),

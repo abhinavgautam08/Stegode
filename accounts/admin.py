@@ -111,5 +111,19 @@ class SiteSettingsAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return False
 
+    def changelist_view(self, request, extra_context=None):
+        """Skip the 1-row list page and open the singleton Site Settings form directly."""
+        from django.shortcuts import redirect
+        obj = SiteSettings.load()
+        return redirect(f'/admin/accounts/sitesettings/{obj.pk}/change/')
+
+
+# Hide the redundant legacy django-admin-interface Theme list (still shows old "CodeChemy" name)
+try:
+    from admin_interface.models import Theme
+    admin.site.unregister(Theme)
+except Exception:
+    pass
+
 
 

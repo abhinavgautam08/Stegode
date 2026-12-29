@@ -491,4 +491,131 @@ def qr_login_confirm(request, token):
         'token': token,
     })
 
+
+# ---------------------------------------------------------------------------
+# GitHub OAuth (Sign in / Sign up with GitHub — uses stdlib + requests only)
+# ---------------------------------------------------------------------------
+def github_login(request):
+    """Redirect the user to GitHub's OAuth authorization page."""
+    from urllib.parse import urlencode
+    from django.conf import settings
+
+    client_id = getattr(settings, 'GITHUB_CLIENT_ID', '')
+    if not client_id:
+        messages.error(request, 'GitHub sign-in is not configured yet. Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET in .env.')
+        return redirect('accounts:login')
+
+    state = secrets.token_urlsafe(24)
+    request.session['github_oauth_state'] = state
+    callback_url = request.build_absolute_uri(reverse('accounts:github_callback'))
+    params = urlencode({
+        'client_id': client_id,
+        'redirect_uri': callback_url,
+        'scope': 'read:user user:email',
+        'state': state,
+    })
+    return redirect(f'https://github.com/login/oauth/authorize?{params}')
+
+
+def github_callback(request):
+    """Handle GitHub's OAuth callback: sign in existing user or create a new one."""
+    import requests
+    from django.conf import settings
+
+    expected_state = request.session.pop('github_oauth_state', None)
+    received_state = request.GET.get('state')
+    code = request.GET.get('code')
+
+    if not expected_state or received_state != expected_state:
+        messages.error(request, 'Invalid GitHub login state. Please try again.')
+        return redirect('accounts:login')
+
+    if not code:
+        messages.error(request, 'GitHub authorization was cancelled.')
+        return redirect('accounts:login')
+
+    client_id = getattr(settings, 'GITHUB_CLIENT_ID', '')
+    client_secret = getattr(settings, 'GITHUB_CLIENT_SECRET', '')
+    if not client_id or not client_secret:
+        messages.error(request, 'GitHub OAuth credentials are missing.')
+        return redirect('accounts:login')
+
+    callback_url = request.build_absolute_uri(reverse('accounts:github_callback'))
+    try:
+        token_resp = requests.post(
+            'https://github.com/login/oauth/access_token',
+            headers={'Accept': 'application/json'},
+            data={
+                'client_id': client_id,
+                'client_secret': client_secret,
+                'code': code,
+                'redirect_uri': callback_url,
+            },
+            timeout=10,
+        )
+        token_data = token_resp.json()
+        access_token = token_data.get('access_token')
+        if not access_token:
+            err_msg = token_data.get('error_description') or token_data.get('error') or 'Unknown error'
+            messages.error(request, f'Could not obtain access token from GitHub: {err_msg}')
+            return redirect('accounts:login')
+
+        gh_headers = {
+            'Authorization': f'Bearer {access_token}',
+            'Accept': 'application/vnd.github+json',
+        }
+        profile_data = requests.get('https://api.github.com/user', headers=gh_headers, timeout=10).json()
+        gh_login = (profile_data.get('login') or '').strip()
+        gh_name = (profile_data.get('name') or gh_login).strip()
+        email = (profile_data.get('email') or '').strip().lower()
+
+        if not email:
+            emails_resp = requests.get('https://api.github.com/user/emails', headers=gh_headers, timeout=10)
+            if emails_resp.status_code == 200:
+                for entry in emails_resp.json():
+                    if entry.get('primary') and entry.get('verified'):
+                        email = entry.get('email', '').strip().lower()
+                        break
+                if not email:
+                    for entry in emails_resp.json():
+                        if entry.get('verified'):
+                            email = entry.get('email', '').strip().lower()
+                            break
+
+        if not email:
+            messages.error(request, 'No verified email found on your GitHub account.')
+            return redirect('accounts:login')
+
+        user = CustomUser.objects.filter(email__iexact=email).first()
+        is_new = False
+        if not user:
+            base_username = (gh_login or email.split('@')[0]).lower()[:24] or 'user'
+            username = base_username
+            counter = 1
+            while CustomUser.objects.filter(username__iexact=username).exists():
+                username = f'{base_username}{counter}'
+                counter += 1
+            user = CustomUser(
+                username=username,
+                email=email,
+                full_name=gh_name or username,
+                phone='',
+                is_active=True,
+            )
+            user.set_unusable_password()
+            user.save()
+            is_new = True
+
+        login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+        if is_new:
+            messages.success(request, f'Welcome to Stegode, @{user.username}!')
+        else:
+            messages.success(request, f'Signed in with GitHub as @{user.username}.')
+        response = redirect('blog:home')
+        response.set_cookie('stegode_returning_user', '1', max_age=365 * 24 * 60 * 60, httponly=True, samesite='Lax')
+        return response
+    except Exception:
+        messages.error(request, 'Something went wrong signing in with GitHub. Please try again.')
+        return redirect('accounts:login')
+
 # Add other view functions below this line

@@ -16,6 +16,13 @@
  </div>
  </div>
 
+ <div class="flex flex-wrap items-center justify-center gap-3 mb-4">
+ <a href="{% url 'accounts:github_login' %}" class="inline-flex items-center gap-2 text-sm font-semibold text-orange-300">
+ <i class="bi bi-github text-base"></i> Continue with GitHub
+ </a>
+ <span class="text-xs text-slate-500">or use email below</span>
+ </div>
+
  <form method="post" enctype="multipart/form-data" novalidate>
  {% csrf_token %}
 

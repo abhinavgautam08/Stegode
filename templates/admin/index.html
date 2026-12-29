@@ -149,12 +149,12 @@
           <svg id="clAreaChart" viewBox="0 0 1000 220" preserveAspectRatio="none" class="cl-chart-svg">
             <defs>
               <linearGradient id="clGradA" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#fb923c" stop-opacity="0.52"/>
-                <stop offset="100%" stop-color="#fb923c" stop-opacity="0.02"/>
+                <stop offset="0%" stop-color="{{ site_settings.accent_color|default:'#fb923c' }}" stop-opacity="0.52"/>
+                <stop offset="100%" stop-color="{{ site_settings.accent_color|default:'#fb923c' }}" stop-opacity="0.02"/>
               </linearGradient>
               <linearGradient id="clGradB" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#c2410c" stop-opacity="0.45"/>
-                <stop offset="100%" stop-color="#c2410c" stop-opacity="0.02"/>
+                <stop offset="0%" stop-color="{{ site_settings.accent_strong_color|default:'#f97316' }}" stop-opacity="0.42"/>
+                <stop offset="100%" stop-color="{{ site_settings.accent_strong_color|default:'#f97316' }}" stop-opacity="0.02"/>
               </linearGradient>
             </defs>
             <!-- Horizontal gridlines -->
@@ -163,10 +163,10 @@
             <line x1="0" y1="155" x2="1000" y2="155" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
             <!-- Wave A -->
             <path id="clWaveAFill" fill="url(#clGradA)" d="M0,150 C50,80 90,140 140,70 C190,160 230,90 290,60 C350,150 400,55 460,110 C520,65 570,130 630,65 C690,145 750,55 810,95 C870,50 930,130 1000,60 L1000,220 L0,220 Z"/>
-            <path id="clWaveALine" fill="none" stroke="#fb923c" stroke-width="2" d="M0,150 C50,80 90,140 140,70 C190,160 230,90 290,60 C350,150 400,55 460,110 C520,65 570,130 630,65 C690,145 750,55 810,95 C870,50 930,130 1000,60"/>
+            <path id="clWaveALine" fill="none" stroke="{{ site_settings.accent_color|default:'#fb923c' }}" stroke-width="2" d="M0,150 C50,80 90,140 140,70 C190,160 230,90 290,60 C350,150 400,55 460,110 C520,65 570,130 630,65 C690,145 750,55 810,95 C870,50 930,130 1000,60"/>
             <!-- Wave B -->
             <path id="clWaveBFill" fill="url(#clGradB)" d="M0,180 C50,135 90,175 140,125 C190,190 230,140 290,115 C350,180 400,115 460,155 C520,120 570,170 630,120 C690,180 750,110 810,140 C870,110 930,170 1000,120 L1000,220 L0,220 Z"/>
-            <path id="clWaveBLine" fill="none" stroke="#f97316" stroke-width="1.8" d="M0,180 C50,135 90,175 140,125 C190,190 230,140 290,115 C350,180 400,115 460,155 C520,120 570,170 630,120 C690,180 750,110 810,140 C870,110 930,170 1000,120"/>
+            <path id="clWaveBLine" fill="none" stroke="{{ site_settings.accent_strong_color|default:'#f97316' }}" stroke-width="1.8" d="M0,180 C50,135 90,175 140,125 C190,190 230,140 290,115 C350,180 400,115 460,155 C520,120 570,170 630,120 C690,180 750,110 810,140 C870,110 930,170 1000,120"/>
           </svg>
         </div>
         <div class="cl-chart-axis" id="clChartAxis">

@@ -23,6 +23,72 @@
     --primary: {{ site_settings.accent_color }};
     --ring: {{ site_settings.accent_color }};
     --link-fg: {{ site_settings.accent_color }};
+    --header-link-color: {{ site_settings.accent_color }};
+    --breadcrumbs-link-fg: {{ site_settings.accent_color }};
+    --default-button-bg: {{ site_settings.accent_color }};
+    --default-button-hover-bg: {{ site_settings.accent_strong_color }};
+  }
+  .cl-brand-text,
+  .cl-hand-accent,
+  .cl-kpi-badge,
+  .cl-top-pill,
+  .cl-nav-item.is-active,
+  #site-name a,
+  div.breadcrumbs a,
+  #content > h1,
+  #nav-sidebar .module th,
+  #nav-sidebar .module caption,
+  #nav-sidebar tr.current-model td a,
+  #nav-sidebar .addlink,
+  #changelist-filter h2,
+  #changelist-filter li.selected a,
+  #changelist table tbody th a,
+  #changelist table tbody td a,
+  .object-tools a,
+  .object-tools a.addlink,
+  input[type="submit"]:not(.deletelink),
+  .submit-row input:not(.deletelink),
+  .button:not(.deletelink),
+  fieldset.module h2,
+  .toggle-nav-sidebar,
+  .sg-al-brand,
+  .sg-al-accent,
+  .sg-al-submit,
+  .sg-al-foot a {
+    color: {{ site_settings.accent_color }} !important;
+  }
+  .cl-quick-create,
+  .cl-brand-dot,
+  .cl-act-add,
+  input[type="submit"].default,
+  .submit-row input.default {
+    background: {{ site_settings.accent_color }} !important;
+    color: {{ site_settings.bg_color }} !important;
+  }
+  .cl-chart-card {
+    background-color: color-mix(in srgb, {{ site_settings.accent_strong_color }} 12%, {{ site_settings.bg_color }}) !important;
+    background-image:
+      radial-gradient(circle at 50% 0%, color-mix(in srgb, {{ site_settings.accent_strong_color }} 20%, transparent), transparent 65%),
+      radial-gradient(color-mix(in srgb, {{ site_settings.accent_color }} 14%, transparent) 1px, transparent 1px) !important;
+  }
+  .cl-sidebar::before,
+  .cl-panel::before,
+  .cl-kpi::before,
+  .cl-chart-card::before,
+  .cl-table-card::before,
+  .sg-al-line {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(226, 232, 240, 0.28) 38%,
+      {{ site_settings.accent_color }} 50%,
+      rgba(226, 232, 240, 0.28) 62%,
+      rgba(255, 255, 255, 0) 100%
+    ) !important;
+  }
+  .cl-nav-item.is-active {
+    background: color-mix(in srgb, {{ site_settings.accent_color }} 12%, transparent) !important;
+    border-color: color-mix(in srgb, {{ site_settings.accent_color }} 35%, transparent) !important;
   }
 </style>
 {% endif %}

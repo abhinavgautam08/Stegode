@@ -22,21 +22,47 @@
     <style id="sg-dynamic-theme">
         :root, [data-theme="dark"] {
             --lg-accent: {{ site_settings.accent_color }};
+            --lg-accent-strong: {{ site_settings.accent_strong_color }};
             --lg-bg: {{ site_settings.bg_color }};
             --lg-glass: {{ site_settings.surface_color }};
+            --lg-fill: color-mix(in srgb, {{ site_settings.accent_strong_color }} 24%, {{ site_settings.bg_color }});
+            --lg-fill-border: color-mix(in srgb, {{ site_settings.accent_color }} 45%, transparent);
+            --lg-rim-border-strong: color-mix(in srgb, {{ site_settings.accent_color }} 48%, transparent);
         }
         html, body, .dot-grid-bg, .sg-arch-door { background-color: {{ site_settings.bg_color }} !important; }
         .sg-card, .lg-surface, .lg-surface-clear { background-color: {{ site_settings.surface_color }}; }
-        .text-orange-300, .text-orange-200, .sg-btn-primary, .lg-btn-filled, .sg-tag {
+
+        /* Override every orange text/accent/border/bg class dynamically */
+        .text-orange-100, .text-orange-200, .text-orange-300, .text-orange-400, .text-orange-500,
+        .hover\:text-orange-300:hover, .hover\:text-orange-200:hover,
+        .sg-btn-primary, .lg-btn-filled, .sg-tag, .lg-badge-live, .lg-badge-growing,
+        .edu-qld-hand-semibold, .zeyada-regular {
             color: {{ site_settings.accent_color }} !important;
         }
         .bg-orange-300, .bg-orange-400, .bg-orange-500 {
             background-color: {{ site_settings.accent_color }} !important;
         }
-        .border-orange-300, .border-orange-400 {
-            border-color: {{ site_settings.accent_color }} !important;
+        [class*="bg-[#3b1c08]"] {
+            background-color: color-mix(in srgb, {{ site_settings.accent_strong_color }} 26%, {{ site_settings.bg_color }}) !important;
         }
-        .sg-metallic-line {
+        .border-orange-300, .border-orange-400,
+        [class*="border-orange-300/"], [class*="border-orange-400/"],
+        .focus\:border-orange-300\/60:focus, .sg-search-bar:focus-within {
+            border-color: color-mix(in srgb, {{ site_settings.accent_color }} 55%, transparent) !important;
+        }
+        .accent-orange-400 { accent-color: {{ site_settings.accent_color }} !important; }
+        .lg-badge-live, .lg-badge-growing {
+            background: color-mix(in srgb, {{ site_settings.accent_color }} 12%, transparent) !important;
+            border-color: color-mix(in srgb, {{ site_settings.accent_color }} 32%, transparent) !important;
+        }
+
+        /* Metallic dividers & card top-edge sheen */
+        .sg-metallic-line,
+        .sg-metallic-top::before,
+        .lg-surface::before,
+        .sg-card::before,
+        .sg-hub-panel::before,
+        .sg-footer-wordmark-wrap::before {
             background: linear-gradient(
                 90deg,
                 rgba(255, 255, 255, 0) 0%,
@@ -46,10 +72,48 @@
                 rgba(255, 255, 255, 0) 100%
             ) !important;
         }
+
+        /* Halftone spotlight panels & drifting warm tiles */
         .sg-hub-panel, .sg-how-visual {
+            background-color: color-mix(in srgb, {{ site_settings.accent_strong_color }} 14%, {{ site_settings.bg_color }}) !important;
             background-image:
                 radial-gradient(circle at 50% 0%, color-mix(in srgb, {{ site_settings.accent_strong_color }} 28%, transparent), transparent 65%),
                 radial-gradient(color-mix(in srgb, {{ site_settings.accent_color }} 18%, transparent) 1px, transparent 1px) !important;
+        }
+        .sg-drift-tile-warm {
+            background:
+                radial-gradient(circle at 30% 25%, color-mix(in srgb, {{ site_settings.accent_strong_color }} 26%, transparent), transparent 65%),
+                color-mix(in srgb, {{ site_settings.accent_strong_color }} 10%, {{ site_settings.surface_color }}) !important;
+            border-color: color-mix(in srgb, {{ site_settings.accent_color }} 26%, transparent) !important;
+        }
+
+        /* Giant footer brand wordmark */
+        .sg-footer-wordmark {
+            background-image:
+                radial-gradient(circle at 50% 62%, color-mix(in srgb, {{ site_settings.accent_color }} 45%, transparent) 0%, color-mix(in srgb, {{ site_settings.accent_strong_color }} 22%, transparent) 38%, transparent 65%),
+                linear-gradient(
+                    180deg,
+                    color-mix(in srgb, {{ site_settings.accent_color }} 34%, transparent) 0%,
+                    color-mix(in srgb, {{ site_settings.accent_color }} 20%, transparent) 48%,
+                    rgba(255, 255, 255, 0.08) 49%,
+                    color-mix(in srgb, {{ site_settings.accent_color }} 44%, transparent) 51%,
+                    color-mix(in srgb, {{ site_settings.accent_strong_color }} 20%, transparent) 78%,
+                    rgba(17, 17, 21, 0.08) 100%
+                ) !important;
+        }
+
+        /* Dynamic Signal Type neon glow */
+        @keyframes sgSignalType {
+            0% { opacity: 0.12; text-shadow: none; }
+            12% { opacity: 0.95; text-shadow: 0 0 10px color-mix(in srgb, {{ site_settings.accent_color }} 75%, transparent); }
+            18% { opacity: 0.18; text-shadow: none; }
+            30% { opacity: 1; text-shadow: 0 0 14px color-mix(in srgb, {{ site_settings.accent_color }} 85%, transparent), 0 0 28px color-mix(in srgb, {{ site_settings.accent_strong_color }} 50%, transparent); }
+            42% { opacity: 0.45; text-shadow: none; }
+            62%, 100% { opacity: 1; text-shadow: 0 0 10px color-mix(in srgb, {{ site_settings.accent_color }} 42%, transparent), 0 0 20px color-mix(in srgb, {{ site_settings.accent_strong_color }} 22%, transparent); }
+        }
+        @keyframes sgMetalToOrange {
+            0% { background-color: #1c1f24; filter: saturate(0) brightness(1.06); }
+            100% { background-color: color-mix(in srgb, {{ site_settings.accent_strong_color }} 14%, {{ site_settings.bg_color }}); filter: saturate(1) brightness(1); }
         }
     </style>
     {% endif %}
@@ -258,54 +322,30 @@
         {% endif %}
         <div class="relative z-10 w-11/12 max-w-6xl mx-auto px-4 text-white">
             {% if not user.is_authenticated %}
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 <!-- Brand -->
                 <div>
                     <a href="{% url 'blog:home' %}" class="zeyada-regular inline-block text-3xl leading-none font-normal tracking-wide text-orange-300 mb-2">
                         Stegode
                     </a>
                     <p class="text-sm text-slate-300/80 leading-relaxed">
-                        Code, share, connect, and meet — all in one unified platform for developers and communities.
+                        Code, share, connect, and meet — all in one workspace.
                     </p>
                 </div>
 
-                <!-- Platform -->
+                <!-- Quick Links (no duplicates with header or bottom strip) -->
                 <div>
-                    <h5 class="text-sm font-semibold uppercase tracking-wider text-white mb-3">Platform</h5>
-                    <ul class="space-y-2 text-sm text-slate-300/80">
-                        <li><a href="{% url 'blog:home' %}" class="hover:text-orange-300 transition">Home</a></li>
-                        <li><a href="{% url 'blog:about' %}" class="hover:text-orange-300 transition">About</a></li>
-                        <li><a href="{% url 'blog:contact' %}" class="hover:text-orange-300 transition">Contact</a></li>
-                        <li><a href="{% url 'blog:contributors' %}" class="hover:text-orange-300 transition">Contributors</a></li>
-                        {% if user.is_authenticated %}
-                        <li><a href="{% url 'chat:inbox' %}" class="hover:text-orange-300 transition">Messages</a></li>
-                        <li><a href="{% url 'hub:index' %}" class="hover:text-orange-300 transition">Dev Hub</a></li>
-                        <li><a href="{% url 'meetings:index' %}" class="hover:text-orange-300 transition">Meetings</a></li>
-                        <li><a href="{% url 'blog:saved_posts' %}" class="hover:text-orange-300 transition">Saved Posts</a></li>
-                        {% endif %}
-                    </ul>
-                </div>
-
-                <!-- Account -->
-                <div>
-                    <h5 class="text-sm font-semibold uppercase tracking-wider text-white mb-3">Account</h5>
-                    <ul class="space-y-2 text-sm text-slate-300/80">
-                        {% if user.is_authenticated %}
-                        <li><a href="{% url 'accounts:profile' %}" class="hover:text-orange-300 transition">Profile</a></li>
-                        <li><a href="{% url 'accounts:my_friends' %}" class="hover:text-orange-300 transition">My Friends</a></li>
-                        <li><a href="{% url 'accounts:friend_requests' %}" class="hover:text-orange-300 transition">Friend Requests</a></li>
-                        <li><a href="{% url 'accounts:logout' %}" class="hover:text-red-400 transition">Logout</a></li>
-                        {% else %}
-                        <li><a href="{% url 'accounts:login' %}" class="hover:text-orange-300 transition">Login</a></li>
-                        <li><a href="{% url 'accounts:register' %}" class="hover:text-orange-300 transition">Create Account</a></li>
+                    <h5 class="text-xs font-semibold uppercase tracking-wider text-white mb-2.5">Quick Links</h5>
+                    <ul class="space-y-1.5 text-sm text-slate-300/80">
                         <li><a href="{% url 'accounts:forgot_password' %}" class="hover:text-orange-300 transition">Reset Password</a></li>
-                        {% endif %}
+                        <li><a href="{% url 'accounts:qr_login' %}" class="hover:text-orange-300 transition">QR Login</a></li>
+                        <li><a href="https://github.com/abhinavgautam08/Stegode/issues" target="_blank" rel="noopener" class="hover:text-orange-300 transition">Good First Issues</a></li>
                     </ul>
                 </div>
 
                 <!-- Social (controlled from Django Admin -> Site Settings) -->
                 <div>
-                    <h5 class="text-sm font-semibold uppercase tracking-wider text-white mb-3">Connect</h5>
+                    <h5 class="text-xs font-semibold uppercase tracking-wider text-white mb-2.5">Connect</h5>
                     <div class="flex flex-wrap items-center gap-3.5">
                         {% for social in site_settings.social_links %}
                         <a href="{{ social.url }}" target="_blank" rel="noopener" aria-label="{{ social.name }}" title="{{ social.name }}" class="flex items-center justify-center text-slate-200 hover:text-orange-300 transition-colors">
@@ -315,7 +355,7 @@
                         <span class="text-xs text-slate-500">Configure links in Admin → Site Settings.</span>
                         {% endfor %}
                     </div>
-                    <p class="text-xs text-slate-400 mt-4">
+                    <p class="text-xs text-slate-400 mt-3">
                         Tip: Press <kbd class="px-1.5 py-0.5 text-[11px] bg-white/10 border border-white/20 rounded">Ctrl+K</kbd> anytime to search.
                     </p>
                 </div>
@@ -328,7 +368,6 @@
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
                     <span class="sg-tag text-xs"><i class="bi bi-github"></i> Open Source · MIT</span>
                     <span class="text-slate-400">Help shape Stegode</span>
-                    <a href="https://github.com/abhinavgautam08/Stegode/issues" target="_blank" rel="noopener" class="text-orange-300 font-semibold">Good First Issues <i class="bi bi-arrow-right"></i></a>
                     <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="text-slate-300">View Repo</a>
                 </div>
                 <div class="flex items-center gap-2.5 flex-shrink-0">

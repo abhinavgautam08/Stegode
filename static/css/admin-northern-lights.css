@@ -2150,10 +2150,59 @@ body:not(.cl-dash-page):not(.sg-admin-login-page) #toolbar {
 }
 
 body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist .actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 10px !important;
   padding: 6px 0 10px !important;
   margin-bottom: 6px !important;
-  color: #cbd5e1 !important;
+  color: #94a3b8 !important;
+  font-size: 12.5px !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist .actions label {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  color: #cbd5e1 !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist .actions select {
+  width: auto !important;
+  min-width: 190px !important;
+  height: 30px !important;
+  padding: 3px 8px !important;
+  font-size: 12px !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist .actions button.button {
+  background: transparent !important;
+  border: 1px solid rgba(251, 146, 60, 0.4) !important;
+  border-radius: 5px !important;
+  color: #fb923c !important;
+  padding: 4px 12px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist .actions .action-counter {
+  margin-left: auto !important;
+  color: #94a3b8 !important;
+  font-size: 11.5px !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) .object-tools {
+  margin: 0 0 10px !important;
+  padding: 0 !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) .object-tools li {
+  float: none !important;
+  display: inline-block !important;
+  margin: 0 0 0 8px !important;
 }
 
 body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist-filter {
