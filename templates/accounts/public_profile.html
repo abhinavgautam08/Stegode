@@ -4,12 +4,12 @@
 
 {% block content %}
 <div class="max-w-5xl mx-auto px-2 sm:px-4 py-4">
-    <div class="lg-surface rounded-lg p-6 sm:p-10 mb-8">
-        <div class="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-8">
+    <div class="pb-6 mb-6 border-b border-white/10">
+        <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
             <div class="flex-shrink-0 text-center">
-                <div class="w-32 h-32 sm:w-40 sm:h-40 mx-auto overflow-hidden rounded-full border-2 border-white/30 shadow-xl transition-transform duration-300 hover:scale-105">
+                <div class="w-24 h-24 sm:w-28 sm:h-28 mx-auto overflow-hidden rounded-full border border-white/15 bg-[#0b0d12]">
                     {% if user.profile_picture %}
-                    <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}'s profile picture" class="w-full h-full object-cover" loading="lazy">
+                    <img src="{{ user.profile_picture.url }}" onerror="this.onerror=null;this.src='/static/img/default-profile.png';" alt="{{ user.username }}'s profile picture" class="w-full h-full object-cover" loading="lazy">
                     {% else %}
                     <img src="/static/img/default-profile.png" alt="Default profile picture" class="w-full h-full object-cover" loading="lazy">
                     {% endif %}
@@ -62,23 +62,23 @@
         </div>
     </div>
 
-    <div class="mt-8">
-        <h3 class="text-2xl font-bold mb-5 pl-3 border-l-4 border-orange-300 text-left text-white">Recent Posts</h3>
+    <div>
+        <h3 class="text-xl font-bold mb-4 text-left text-white">Recent Posts</h3>
 
         {% if posts %}
-        <div class="space-y-3 mb-6">
+        <div class="mb-6">
             {% for post in posts %}
-            <a href="{% url 'blog:post_detail' post.slug %}" class="block lg-surface lg-surface-interactive rounded-lg p-5">
-                <div class="flex flex-wrap justify-between items-center gap-2 mb-1">
-                    <h5 class="text-lg font-semibold text-white">{{ post.title }}</h5>
-                    <small class="text-slate-400">{{ post.created_at|date:"M d, Y" }}</small>
+            <a href="{% url 'blog:post_detail' post.slug %}" class="block border-b border-white/10 py-3.5">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-0.5">
+                    <h5 class="text-base font-semibold text-white">{{ post.title }}</h5>
+                    <small class="text-xs text-slate-500">{{ post.created_at|date:"M d, Y" }}</small>
                 </div>
-                <p class="text-sm text-slate-300/85">{{ post.content|truncatechars:120 }}</p>
+                <p class="text-xs text-slate-400">{{ post.content|truncatechars:120 }}</p>
             </a>
             {% endfor %}
         </div>
         {% else %}
-        <div class="lg-surface rounded-lg text-slate-300 px-6 py-8 text-center">
+        <div class="text-slate-400 py-6 text-center text-sm">
             <p>No posts to display.</p>
         </div>
         {% endif %}
