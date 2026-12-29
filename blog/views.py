@@ -8,9 +8,9 @@ from django.http import Http404
 from django.core.mail import send_mail
 from django.conf import settings
 
-from .models import BlogPost, Comment
+from .models import BlogPost, Comment, PostLike, SavedPost
 from .forms import BlogPostForm, CommentForm, ContactForm
-from accounts.models import CustomUser, FriendRequest
+from accounts.models import CustomUser, FriendRequest, Notification
 
 from django.utils import timezone
 import datetime
@@ -96,6 +96,9 @@ def post_detail(request, slug):
         raise Http404("Post not found")
     
     comments = post.comments.select_related('author').all()
+    likes_count = post.likes.count()
+    is_liked = request.user.is_authenticated and post.likes.filter(user=request.user).exists()
+    is_saved = request.user.is_authenticated and post.saved_by.filter(user=request.user).exists()
     
     # Comment form
     if request.method == 'POST' and request.user.is_authenticated:
@@ -105,6 +108,12 @@ def post_detail(request, slug):
             comment.post = post
             comment.author = request.user
             comment.save()
+            if post.author != request.user:
+                Notification.objects.create(
+                    recipient=post.author,
+                    actor=request.user,
+                    verb=f'commented on "{post.title}"',
+                )
             messages.success(request, "Your comment has been added.")
             return redirect('blog:post_detail', slug=post.slug)
     else:
@@ -113,7 +122,10 @@ def post_detail(request, slug):
     context = {
         'post': post,
         'comments': comments,
-        'form': form
+        'form': form,
+        'likes_count': likes_count,
+        'is_liked': is_liked,
+        'is_saved': is_saved,
     }
     return render(request, 'blog/post_detail.html', context)
 
@@ -235,3 +247,42 @@ def delete_comment(request, comment_id):
         messages.error(request, "You don't have permission to delete this comment.")
     
     return redirect('blog:post_detail', slug=post_slug)
+
+
+@login_required
+def toggle_like(request, slug):
+    post = get_object_or_404(BlogPost, slug=slug)
+    if post.privacy == 'private' and post.author != request.user:
+        raise Http404("Post not found")
+    if request.method == 'POST':
+        like, created = PostLike.objects.get_or_create(post=post, user=request.user)
+        if not created:
+            like.delete()
+        elif post.author != request.user:
+            Notification.objects.create(
+                recipient=post.author,
+                actor=request.user,
+                verb=f'liked your post "{post.title}"',
+            )
+    return redirect('blog:post_detail', slug=post.slug)
+
+
+@login_required
+def toggle_save(request, slug):
+    post = get_object_or_404(BlogPost, slug=slug)
+    if post.privacy == 'private' and post.author != request.user:
+        raise Http404("Post not found")
+    if request.method == 'POST':
+        saved, created = SavedPost.objects.get_or_create(post=post, user=request.user)
+        if not created:
+            saved.delete()
+            messages.info(request, "Removed from Saved Posts.")
+        else:
+            messages.success(request, "Post saved to your bookmarks!")
+    return redirect('blog:post_detail', slug=post.slug)
+
+
+@login_required
+def saved_posts(request):
+    items = SavedPost.objects.filter(user=request.user).select_related('post', 'post__author')
+    return render(request, 'blog/saved_posts.html', {'saved_items': items})

@@ -63,8 +63,10 @@
                         </svg>
                         {% endif %}
                     </a>
-                    <ul class="absolute right-0 mt-2 w-48 bg-[#0c111d]/95 backdrop-blur-2xl border border-white/20 rounded-2xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[1100] overflow-hidden">
+                    <ul class="absolute right-0 mt-2 w-52 bg-[#0c111d]/95 backdrop-blur-2xl border border-white/20 rounded-2xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[1100] overflow-hidden">
                         <li><a class="block px-4 py-2 text-white hover:bg-dark-hover rounded-t-md" href="{% url 'accounts:profile' %}">Profile</a></li>
+                        <li><a class="flex items-center justify-between px-4 py-2 text-white hover:bg-dark-hover" href="{% url 'accounts:notifications' %}"><span>Notifications</span>{% if unread_notifications_count %}<span class="px-2 py-0.5 text-xs rounded-full bg-sky-500 text-black font-bold">{{ unread_notifications_count }}</span>{% endif %}</a></li>
+                        <li><a class="block px-4 py-2 text-white hover:bg-dark-hover" href="{% url 'blog:saved_posts' %}">Saved Posts</a></li>
                         <li><a class="block px-4 py-2 text-white hover:bg-dark-hover" href="{% url 'accounts:my_friends' %}">My Friends</a></li>
                         {% if user.is_staff %}
                         <li><hr class="my-1 border-dark-dropdown-border"></li>

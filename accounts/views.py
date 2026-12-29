@@ -12,7 +12,7 @@ import io
 import qrcode
 
 from .forms import CustomUserCreationForm, CustomAuthenticationForm, ProfileUpdateForm, UserSearchForm
-from .models import CustomUser, FriendRequest
+from .models import CustomUser, FriendRequest, Notification
 from blog.models import BlogPost
 
 def register(request):
@@ -275,6 +275,11 @@ def respond_to_friend_request(request, username, response):
         fr.status = 'accepted'
         fr.save()
         request.user.friends.add(sender)
+        Notification.objects.create(
+            recipient=sender,
+            actor=request.user,
+            verb='accepted your friend request',
+        )
         messages.success(request, f'You are now friends with {sender.username}!')
     elif response == 'reject':
         fr.status = 'rejected'
@@ -297,6 +302,20 @@ def remove_friend(request, username):
     else:
         messages.error(request, f'{target_user.username} is not in your friends list.')
     return redirect('accounts:my_friends')
+
+
+@login_required
+def notifications_view(request):
+    items = Notification.objects.filter(recipient=request.user).select_related('actor')[:50]
+    return render(request, 'accounts/notifications.html', {'notifications': items})
+
+
+@login_required
+def mark_all_notifications_read(request):
+    if request.method == 'POST':
+        Notification.objects.filter(recipient=request.user, is_read=False).update(is_read=True)
+        messages.success(request, 'All notifications marked as read.')
+    return redirect('accounts:notifications')
 
 def verify_otp(request, user_id, purpose):
     return HttpResponse(f"Verify OTP for user {user_id} for {purpose} (Placeholder)")

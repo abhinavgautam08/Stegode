@@ -21,6 +21,10 @@ urlpatterns = [
     path('respond-friend-request/<str:username>/<str:response>/', views.respond_to_friend_request, name='respond_to_friend_request'),
     path('remove-friend/<str:username>/', views.remove_friend, name='remove_friend'),
     
+    # Notifications
+    path('notifications/', views.notifications_view, name='notifications'),
+    path('notifications/read-all/', views.mark_all_notifications_read, name='mark_all_notifications_read'),
+    
     
     # OTP verification
     path('resend-otp/<int:user_id>/<str:purpose>/', views.resend_otp, name='resend_otp'),

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Saved Posts - Stegode{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-2 sm:px-4 py-4">
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+        <h1 class="text-3xl font-bold text-white pl-3 border-l-4 border-sky-300">Saved Posts</h1>
+        <a href="{% url 'blog:home' %}" class="lg-btn lg-btn-sm">
+            <i class="bi bi-arrow-left"></i> Back to Feed
+        </a>
+    </div>
+
+    {% if saved_items %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for item in saved_items %}
+        <article class="lg-surface lg-surface-interactive rounded-3xl overflow-hidden flex flex-col">
+            <div class="relative">
+                {% if item.post.image %}
+                <img src="{{ item.post.image.url }}" class="w-full h-44 object-cover" alt="{{ item.post.title }}" loading="lazy" decoding="async">
+                {% else %}
+                <div class="bg-white/5 py-12 text-center">
+                    <i class="bi bi-bookmark-fill text-sky-300 text-4xl"></i>
+                </div>
+                {% endif %}
+                <div class="absolute bottom-0 left-0 right-0 p-3.5 bg-black/65">
+                    <h3 class="text-white text-base font-semibold leading-snug">{{ item.post.title }}</h3>
+                </div>
+            </div>
+            <div class="p-4 flex-grow">
+                <p class="text-slate-200/85 text-sm leading-relaxed">{{ item.post.content|truncatechars:120 }}</p>
+            </div>
+            <div class="p-4 border-t border-white/10 space-y-3">
+                <div class="flex justify-between items-center text-xs text-slate-300/75">
+                    <span><i class="bi bi-person-circle"></i> {{ item.post.author.username }}</span>
+                    <span>Saved {{ item.created_at|date:"M d, Y" }}</span>
+                </div>
+                <div class="flex gap-2">
+                    <a href="{% url 'blog:post_detail' item.post.slug %}" class="lg-btn lg-btn-filled lg-btn-sm flex-1">Read</a>
+                    <form method="post" action="{% url 'blog:toggle_save' item.post.slug %}">
+                        {% csrf_token %}
+                        <button type="submit" class="lg-btn lg-btn-destructive lg-btn-sm" title="Remove bookmark">
+                            <i class="bi bi-bookmark-x"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="lg-surface rounded-3xl text-slate-300 px-6 py-10 text-center">
+        <i class="bi bi-bookmark text-4xl text-slate-400 mb-3 block"></i>
+        <p class="mb-4">You haven't saved any posts yet.</p>
+        <a href="{% url 'blog:home' %}" class="lg-btn lg-btn-filled lg-btn-sm">Explore Posts</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

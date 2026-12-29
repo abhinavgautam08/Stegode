@@ -45,7 +45,51 @@
         <div class="prose prose-invert max-w-none text-slate-200/95 leading-relaxed whitespace-pre-line">
             {{ post.content }}
         </div>
+
+        <!-- Social Actions: Like, Save, Share -->
+        <div class="mt-8 pt-5 border-t border-white/10 flex flex-wrap items-center gap-3">
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'blog:toggle_like' post.slug %}">
+                {% csrf_token %}
+                <button type="submit" class="lg-btn lg-btn-sm {% if is_liked %}lg-btn-filled{% endif %}">
+                    <i class="bi bi-heart{% if is_liked %}-fill{% endif %}"></i>
+                    <span>{{ likes_count }} Like{{ likes_count|pluralize }}</span>
+                </button>
+            </form>
+            <form method="post" action="{% url 'blog:toggle_save' post.slug %}">
+                {% csrf_token %}
+                <button type="submit" class="lg-btn lg-btn-sm {% if is_saved %}border-sky-300/70 text-sky-200{% endif %}">
+                    <i class="bi bi-bookmark{% if is_saved %}-fill{% endif %}"></i>
+                    <span>{% if is_saved %}Saved{% else %}Save{% endif %}</span>
+                </button>
+            </form>
+            {% else %}
+            <a href="{% url 'accounts:login' %}" class="lg-btn lg-btn-sm">
+                <i class="bi bi-heart"></i> {{ likes_count }} Like{{ likes_count|pluralize }}
+            </a>
+            {% endif %}
+            <button type="button" id="sharePostBtn" class="lg-btn lg-btn-sm">
+                <i class="bi bi-share"></i> <span>Share</span>
+            </button>
+        </div>
     </article>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const shareBtn = document.getElementById('sharePostBtn');
+            if (shareBtn) {
+                shareBtn.addEventListener('click', function() {
+                    const url = window.location.href;
+                    const label = shareBtn.querySelector('span');
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(url).then(function() {
+                            if (label) label.textContent = 'Link Copied!';
+                            setTimeout(function() { if (label) label.textContent = 'Share'; }, 2000);
+                        });
+                    }
+                });
+            }
+        });
+    </script>
 
     <!-- Comments Section -->
     <section>
