@@ -184,8 +184,10 @@
                         <li><a href="{% url 'blog:about' %}" class="hover:text-sky-300 transition">About</a></li>
                         <li><a href="{% url 'blog:contact' %}" class="hover:text-sky-300 transition">Contact</a></li>
                         {% if user.is_authenticated %}
-                        <li><a href="{% url 'blog:user_posts' %}" class="hover:text-sky-300 transition">My Posts</a></li>
-                        <li><a href="{% url 'blog:create_post' %}" class="hover:text-sky-300 transition">Create Post</a></li>
+                        <li><a href="{% url 'chat:inbox' %}" class="hover:text-sky-300 transition">Messages</a></li>
+                        <li><a href="{% url 'hub:index' %}" class="hover:text-sky-300 transition">Dev Hub</a></li>
+                        <li><a href="{% url 'meetings:index' %}" class="hover:text-sky-300 transition">Meetings</a></li>
+                        <li><a href="{% url 'blog:saved_posts' %}" class="hover:text-sky-300 transition">Saved Posts</a></li>
                         {% endif %}
                     </ul>
                 </div>

@@ -13,10 +13,11 @@ Stegode is a unified social, developer collaboration, media sharing, and video m
 
 | Pillar | Status | Highlights |
 | --- | --- | --- |
-| **Social Networking** | Live Core | User profiles, public profile URLs (`/<username>/`), friend requests & friends list, public/private blog posts, comments |
-| **Media & Story Sharing** | Growing | Fast image uploads with automatic WebP conversion; stories, reels & explore feed planned |
-| **Developer Collaboration** | Roadmap | Repositories, branches, commits, issues, pull requests, and code reviews |
-| **Video Meetings & Live Chat** | Roadmap | Audio/video calls, screen sharing, 1-to-1 & group chat, scheduling, and recordings |
+| **Social Networking** | Live | Profiles (`/<username>/`), friends, posts, comments, likes, saved bookmarks, share links, notifications |
+| **Messaging / Chat** | Live | 1-to-1 inbox, unread counts, instant AJAX messaging, 4s live polling |
+| **Developer Hub** | Live | Repositories (public/private), code file browser & editor, README previews, issues & labels |
+| **Video Meetings** | Live | Meeting rooms with unique codes, scheduling, camera/mic/screen-share preview, copy invite link |
+| **Media & Realtime** | Roadmap | Stories, short videos/reels, group chat, Git/PR integration, multi-user WebRTC signaling (Channels + Redis) |
 
 ---
 
