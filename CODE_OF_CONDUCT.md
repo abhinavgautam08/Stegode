@@ -1,78 +1,44 @@
-# Contributor Covenant Code of Conduct
+# Stegode Community Code of Conduct
 
 ## Our Pledge
 
-In the interest of fostering an open and welcoming environment, we as
-contributors and maintainers pledge to making participation in **Stegode** and
-our community a harassment-free experience for everyone, regardless of age, body
-size, disability, ethnicity, sex characteristics, gender identity and expression,
-level of experience, education, socio-economic status, nationality, personal
-appearance, race, religion, or sexual identity and orientation.
+Stegode is built as an open, collaborative workspace for developers, creators, and teams. As contributors and maintainers, we commit to keeping every interaction respectful, supportive, and free from harassment—regardless of a participant's background, skill level, age, disability, nationality, ethnicity, gender identity or expression, religion, personal appearance, or orientation.
 
 ## Our Standards
 
-Examples of behavior that contributes to creating a positive environment
-include:
+Actions that help Stegode stay a positive and productive community include:
 
-* Using welcoming and inclusive language
-* Being respectful of differing viewpoints and experiences
-* Gracefully accepting constructive criticism
-* Focusing on what is best for the community
-* Showing empathy towards other community members
+- Communicating clearly, kindly, and with empathy
+- Welcoming beginners and helping others learn the codebase
+- Offering constructive, actionable feedback during code reviews and discussions
+- Respecting differing ideas, tools, and approaches
+- Keeping decisions focused on what benefits the project and its users
 
-Examples of unacceptable behavior by participants include:
+Actions that are not acceptable in this community include:
 
-* The use of sexualized language or imagery and unwelcome sexual attention or
-  advances
-* Trolling, insulting/derogatory comments, and personal or political attacks
-* Public or private harassment
-* Publishing others' private information, such as a physical or electronic
-  address, without explicit permission
-* Other conduct which could reasonably be considered inappropriate in a
-  professional setting
+- Harassment, intimidation, bullying, or unwelcome sexual content or attention
+- Personal attacks, trolling, insults, or derogatory remarks
+- Sharing someone's private information (emails, phone numbers, credentials, or personal data) without explicit consent
+- Deliberately introducing spam, malicious code, or disruptive behavior
+- Any other conduct that would reasonably feel unsafe or unprofessional in a collaborative engineering space
 
 ## Our Responsibilities
 
-Project maintainers are responsible for clarifying the standards of acceptable
-behavior and are expected to take appropriate and fair corrective action in
-response to any instances of unacceptable behavior.
-
-Project maintainers have the right and responsibility to remove, edit, or
-reject comments, commits, code, wiki edits, issues, and other contributions
-that are not aligned to this Code of Conduct, or to ban temporarily or
-permanently any contributor for other behaviors that they deem inappropriate,
-threatening, offensive, or harmful.
+Maintainers are responsible for upholding these expectations fairly and transparently. When issues arise, maintainers may review, edit, hide, or reject comments, issues, pull requests, or commits that violate this Code of Conduct, and may temporarily or permanently restrict participation for repeated or severe violations.
 
 ## Scope
 
-This Code of Conduct applies both within project spaces and in public spaces
-when an individual is representing the project or its community. Examples of
-representing a project or community include using an official project e-mail
-address, posting via an official social media account, or acting as an appointed
-representative at an online or offline event. Representation of a project may be
-further defined and clarified by project maintainers.
+These standards apply across all Stegode spaces—including GitHub issues, pull requests, discussions, code reviews, chat rooms, and community channels—as well as public spaces when someone is officially representing Stegode (such as posting from an official account or speaking on behalf of the project).
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported by contacting the project maintainer (`@abhinavgautam08`) privately via
-GitHub. All complaints will be reviewed and investigated and will result in a
-response that is deemed necessary and appropriate to the circumstances. The
-project team is obligated to maintain confidentiality with regard to the reporter
-of an incident. Further details of specific enforcement policies may be posted
-separately.
+If you experience or notice behavior that goes against this Code of Conduct, please report it privately to the maintainer:
 
-Project maintainers who do not follow or enforce the Code of Conduct in good
-faith may face temporary or permanent repercussions as determined by other
-members of the project's leadership.
+- **GitHub:** `@abhinavgautam08` (use GitHub's private contact or report features, or reach out via the profile link on [Stegode](https://github.com/abhinavgautam08/Stegode))
+- **In-app:** Use the Contact page on Stegode for private messages
+
+Every report will be handled confidentially, reviewed thoughtfully, and addressed with fair and proportionate action. Maintainers who fail to uphold these standards in good faith are held to the same expectations.
 
 ## Attribution
 
-This Code of Conduct is adapted from the [Contributor Covenant][homepage],
-version 1.4, available at
-https://www.contributor-covenant.org/version/1/4/code-of-conduct.html
-
-[homepage]: https://www.contributor-covenant.org
-
-For answers to common questions about this code of conduct, see
-https://www.contributor-covenant.org/faq
+This Code of Conduct is inspired by the principles of the [Contributor Covenant](https://www.contributor-covenant.org/) and tailored specifically for the **Stegode** open-source community.
