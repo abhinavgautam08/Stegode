@@ -20,62 +20,52 @@
     <!-- ==================== ORIGINAL STEGODE HERO ==================== -->
     <section id="heroSection" class="text-center pt-10 sm:pt-14 pb-10">
         <span class="sg-tag mb-5">
-            <span class="w-1.5 h-1.5 rounded-full bg-sky-300"></span>
-            Stegode · Social, Code &amp; Meetings
+            <span class="w-1.5 h-1.5 rounded-full bg-orange-300"></span>
+            Social, Code &amp; Meetings
         </span>
 
-        <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-[1.12] max-w-4xl mx-auto mb-4">
-            Your community, code &amp; calls — <span class="text-sky-300">connected</span>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.15] max-w-5xl mx-auto mb-4 sm:whitespace-nowrap">
+            Build, share &amp; meet — <span class="edu-qld-hand-semibold font-semibold text-orange-300">connected</span>
         </h1>
 
-        <p class="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed mb-7">
+        <p class="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed mb-10">
             Share posts, chat 1-to-1, manage repositories &amp; issues, and spin up meeting rooms from one lightweight workspace.
         </p>
 
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-12">
-            <a href="{% url 'accounts:register' %}" class="sg-btn-primary w-full sm:w-auto">
-                Create free account <i class="bi bi-arrow-right"></i>
-            </a>
-            <a href="{% url 'accounts:login' %}" class="sg-btn-outline w-full sm:w-auto">
-                Sign in
-            </a>
-            <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="sg-btn-outline w-full sm:w-auto">
-                <i class="bi bi-github"></i> GitHub
-            </a>
-        </div>
+        <!-- Original Stegode Unified Launcher Panel with Architectural Frame Lines -->
+        <div class="sg-frame-band text-left">
+            <div class="sg-frame-inner">
+                <span class="sg-frame-tick sg-frame-tick-tl" aria-hidden="true"></span>
+                <span class="sg-frame-tick sg-frame-tick-tr" aria-hidden="true"></span>
+                <span class="sg-frame-tick sg-frame-tick-bl" aria-hidden="true"></span>
+                <span class="sg-frame-tick sg-frame-tick-br" aria-hidden="true"></span>
+                <div class="sg-hub-panel text-left">
+                    <form action="{% url 'blog:home' %}" method="get" class="sg-search-bar max-w-2xl mx-auto mb-6">
+                        <i class="bi bi-search text-slate-500"></i>
+                        <input type="search" name="q" placeholder="Search posts, people, or topics...">
+                        <button type="submit" class="sg-btn-primary !py-2 !px-4 text-xs">Search</button>
+                    </form>
 
-        <!-- Original Stegode Unified Launcher Panel -->
-        <div class="sg-hub-panel text-left max-w-4xl mx-auto">
-            <form action="{% url 'blog:home' %}" method="get" class="sg-search-bar mb-5">
-                <i class="bi bi-search text-slate-500"></i>
-                <input type="search" name="q" placeholder="Search posts, people, or topics across Stegode...">
-                <button type="submit" class="sg-btn-primary !py-2 !px-4 text-xs">Search</button>
-            </form>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <a href="#latest-posts" class="sg-tile block">
-                    <i class="bi bi-journal-richtext text-sky-300 text-xl mb-2 block"></i>
-                    <div class="text-sm font-bold text-white mb-0.5">Community Feed</div>
-                    <div class="text-xs text-slate-400">Posts, likes &amp; bookmarks</div>
-                </a>
-                <a href="{% url 'chat:inbox' %}" class="sg-tile block">
-                    <i class="bi bi-chat-dots text-sky-300 text-xl mb-2 block"></i>
-                    <div class="text-sm font-bold text-white mb-0.5">Direct Chat</div>
-                    <div class="text-xs text-slate-400">1-to-1 live messaging</div>
-                </a>
-                <a href="{% url 'hub:index' %}" class="sg-tile block">
-                    <i class="bi bi-code-slash text-sky-300 text-xl mb-2 block"></i>
-                    <div class="text-sm font-bold text-white mb-0.5">Dev Hub</div>
-                    <div class="text-xs text-slate-400">Repos, files &amp; issues</div>
-                </a>
-                <a href="{% url 'meetings:index' %}" class="sg-tile block">
-                    <i class="bi bi-camera-video text-sky-300 text-xl mb-2 block"></i>
-                    <div class="text-sm font-bold text-white mb-0.5">Meetings</div>
-                    <div class="text-xs text-slate-400">Rooms, audio &amp; screen</div>
-                </a>
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <a href="#latest-posts" class="sg-btn-outline !bg-[#0b0d12] !border-white/12 !px-4 !py-2 text-sm">
+                            <i class="bi bi-journal-richtext text-orange-300"></i> Community Feed
+                        </a>
+                        <a href="{% url 'chat:inbox' %}" class="sg-btn-outline !bg-[#0b0d12] !border-white/12 !px-4 !py-2 text-sm">
+                            <i class="bi bi-chat-dots text-orange-300"></i> Direct Chat
+                        </a>
+                        <a href="{% url 'hub:index' %}" class="sg-btn-outline !bg-[#0b0d12] !border-white/12 !px-4 !py-2 text-sm">
+                            <i class="bi bi-code-slash text-orange-300"></i> Dev Hub
+                        </a>
+                        <a href="{% url 'meetings:index' %}" class="sg-btn-outline !bg-[#0b0d12] !border-white/12 !px-4 !py-2 text-sm">
+                            <i class="bi bi-camera-video text-orange-300"></i> Meetings
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
+
+    <div class="sg-metallic-line mb-10"></div>
 
     <!-- ==================== STATS ROW ==================== -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
@@ -92,17 +82,177 @@
             <div class="text-xs text-slate-400 mt-1">Comments</div>
         </div>
         <div class="sg-card p-5 text-center">
-            <div class="text-3xl font-bold text-sky-300">4 Live</div>
+            <div class="text-3xl font-bold text-orange-300">4 Live</div>
             <div class="text-xs text-slate-400 mt-1">Unified Modules</div>
         </div>
     </section>
+
+    <!-- ==================== HOW DOES IT WORK? ==================== -->
+    <section id="how-it-works" class="mb-16">
+        <div class="mb-8">
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
+                How does it <span class="edu-qld-hand-semibold font-semibold text-orange-300">work?</span>
+            </h2>
+            <p class="text-sm sm:text-base text-slate-400 max-w-xl leading-relaxed">
+                One lightweight account connects your community posts, repositories, chats, and video meetings.
+            </p>
+        </div>
+
+        <!-- Step 01 -->
+        <div class="sg-frame-band">
+            <div class="sg-frame-inner">
+                <span class="sg-frame-tick sg-frame-tick-tl" aria-hidden="true"></span>
+                <span class="sg-frame-tick sg-frame-tick-tr" aria-hidden="true"></span>
+                <span class="sg-frame-tick sg-frame-tick-bl" aria-hidden="true"></span>
+                <span class="sg-frame-tick sg-frame-tick-br" aria-hidden="true"></span>
+                <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+                    <div class="sg-how-visual p-6 sm:p-10 flex items-center justify-center relative overflow-hidden min-h-[260px]">
+                        <div class="flex items-center gap-4 w-full max-w-md relative z-10">
+                            <div class="flex flex-col gap-2.5 flex-shrink-0">
+                                <span class="w-9 h-9 rounded-md bg-[#0b0d12] border border-white/15 flex items-center justify-center text-orange-300"><i class="bi bi-journal-richtext"></i></span>
+                                <span class="w-9 h-9 rounded-md bg-[#0b0d12] border border-white/15 flex items-center justify-center text-orange-300"><i class="bi bi-chat-dots"></i></span>
+                                <span class="w-9 h-9 rounded-md bg-[#0b0d12] border border-white/15 flex items-center justify-center text-orange-300"><i class="bi bi-code-slash"></i></span>
+                                <span class="w-9 h-9 rounded-md bg-[#0b0d12] border border-white/15 flex items-center justify-center text-orange-300"><i class="bi bi-camera-video"></i></span>
+                            </div>
+                            <div class="w-12 h-12 rounded-lg bg-[#3b1c08] border border-orange-300/45 flex items-center justify-center flex-shrink-0 shadow-lg">
+                                <span class="zeyada-regular text-xl text-orange-200 leading-none">S</span>
+                            </div>
+                            <pre class="sg-how-code p-3.5 text-[11px] leading-relaxed text-slate-300 flex-1 overflow-x-auto"><code>{
+  <span class="text-orange-300">"user"</span>: <span class="text-slate-100">"@you"</span>,
+  <span class="text-orange-300">"security"</span>: <span class="text-slate-100">"2FA ready"</span>,
+  <span class="text-orange-300">"modules"</span>: [
+    <span class="text-orange-200">"feed"</span>, <span class="text-orange-200">"chat"</span>,
+    <span class="text-orange-200">"hub"</span>, <span class="text-orange-200">"meetings"</span>
+  ]
+}</code></pre>
+                        </div>
+                    </div>
+                    <div class="p-6 sm:p-10 flex flex-col justify-center">
+                        <span class="text-xs font-bold uppercase tracking-widest text-orange-300 mb-3">01. Create One Account</span>
+                        <p class="text-base text-slate-200 leading-relaxed mb-3">
+                            Sign up once to unlock your personal profile, friend connections, and optional TOTP two-factor security.
+                        </p>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            No juggling separate logins for blogs, chats, code repositories, or meeting links.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 02 -->
+        <div class="sg-frame-band -mt-px">
+            <div class="sg-frame-inner">
+                <span class="sg-frame-tick sg-frame-tick-bl" aria-hidden="true"></span>
+                <span class="sg-frame-tick sg-frame-tick-br" aria-hidden="true"></span>
+                <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+                    <div class="p-6 sm:p-10 flex flex-col justify-center order-2 lg:order-1">
+                        <span class="text-xs font-bold uppercase tracking-widest text-orange-300 mb-3">02. Share &amp; Engage</span>
+                        <p class="text-base text-slate-200 leading-relaxed mb-3">
+                            Publish posts, tutorials, and updates with automatic WebP image optimization and privacy controls.
+                        </p>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Members can like, comment, bookmark posts to Saved, and get real-time notifications.
+                        </p>
+                    </div>
+                    <div class="sg-how-visual p-6 sm:p-10 flex items-center justify-center order-1 lg:order-2 min-h-[240px]">
+                        <div class="w-full max-w-sm sg-how-code p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-white">Shipping our new feature</span>
+                                <span class="sg-tag !py-0.5 !px-2 text-[10px]">Public</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed font-sans">Share ideas, code notes, and progress updates with your community in seconds.</p>
+                            <div class="flex items-center gap-4 pt-2 border-t border-white/10 text-xs text-slate-300 font-sans">
+                                <span><i class="bi bi-heart-fill text-orange-300 mr-1"></i>24</span>
+                                <span><i class="bi bi-chat text-orange-300 mr-1"></i>6</span>
+                                <span><i class="bi bi-bookmark-fill text-orange-300 mr-1"></i>Saved</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 03 -->
+        <div class="sg-frame-band -mt-px">
+            <div class="sg-frame-inner">
+                <span class="sg-frame-tick sg-frame-tick-bl" aria-hidden="true"></span>
+                <span class="sg-frame-tick sg-frame-tick-br" aria-hidden="true"></span>
+                <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+                    <div class="sg-how-visual p-6 sm:p-10 flex items-center justify-center min-h-[240px]">
+                        <div class="w-full max-w-sm sg-how-code p-4 space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                                <span class="text-orange-300 font-semibold"><i class="bi bi-folder2-open mr-1"></i>stegode / core</span>
+                                <span class="text-slate-400">3 files</span>
+                            </div>
+                            <div class="flex items-center justify-between text-slate-300">
+                                <span><i class="bi bi-file-earmark-code text-slate-500 mr-1.5"></i>README.md</span>
+                                <span class="text-orange-200">Issue #2</span>
+                            </div>
+                            <div class="pt-2 border-t border-white/10 flex flex-col gap-1.5 font-sans">
+                                <div class="self-start bg-white/10 text-slate-200 px-3 py-1.5 rounded-md">Pushed the UI update!</div>
+                                <div class="self-end bg-[#3b1c08] border border-orange-300/40 text-orange-100 px-3 py-1.5 rounded-md">Looks clean — checking it now.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 sm:p-10 flex flex-col justify-center">
+                        <span class="text-xs font-bold uppercase tracking-widest text-orange-300 mb-3">03. Build &amp; Chat Together</span>
+                        <p class="text-base text-slate-200 leading-relaxed mb-3">
+                            Create repositories, add and view source files, and track open or closed issues inside Dev Hub.
+                        </p>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Jump straight into 1-to-1 live Direct Chat with friends right from their profile or inbox.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 04 -->
+        <div class="sg-frame-band -mt-px">
+            <div class="sg-frame-inner">
+                <span class="sg-frame-tick sg-frame-tick-bl" aria-hidden="true"></span>
+                <span class="sg-frame-tick sg-frame-tick-br" aria-hidden="true"></span>
+                <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+                    <div class="p-6 sm:p-10 flex flex-col justify-center order-2 lg:order-1">
+                        <span class="text-xs font-bold uppercase tracking-widest text-orange-300 mb-3">04. Meet in One Click</span>
+                        <p class="text-base text-slate-200 leading-relaxed mb-3">
+                            Spin up a meeting room with a shareable code, camera/mic preview, and browser screen sharing.
+                        </p>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Copy the invite link and start collaborating live — no extra downloads required.
+                        </p>
+                    </div>
+                    <div class="sg-how-visual p-6 sm:p-10 flex items-center justify-center order-1 lg:order-2 min-h-[240px]">
+                        <div class="w-full max-w-sm sg-how-code p-4 space-y-3 font-sans">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-white font-semibold">Room: <span class="text-orange-300 font-mono">STG-402</span></span>
+                                <span class="sg-tag !py-0.5 !px-2 text-[10px]">Live</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="h-16 rounded-md bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-500 text-xs">You</div>
+                                <div class="h-16 rounded-md bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-500 text-xs">Teammate</div>
+                            </div>
+                            <div class="flex items-center justify-center gap-2.5 pt-1">
+                                <span class="w-8 h-8 rounded-md bg-[#1a1b22] border border-white/15 flex items-center justify-center text-slate-200 text-xs"><i class="bi bi-mic"></i></span>
+                                <span class="w-8 h-8 rounded-md bg-[#1a1b22] border border-white/15 flex items-center justify-center text-slate-200 text-xs"><i class="bi bi-camera-video"></i></span>
+                                <span class="w-8 h-8 rounded-md bg-[#3b1c08] border border-orange-300/45 flex items-center justify-center text-orange-200 text-xs"><i class="bi bi-display"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
     {% endif %}
+
+    <div class="sg-metallic-line mb-12"></div>
 
     <!-- ==================== SEARCH RESULTS / LATEST POSTS ==================== -->
     <section id="latest-posts" class="mb-16">
         {% if query %}
         <div class="mb-6">
-            <h2 class="text-2xl sm:text-3xl font-bold mb-2 pl-3 border-l-4 border-sky-300 text-left">
+            <h2 class="text-2xl sm:text-3xl font-bold mb-2 pl-3 border-l-4 border-orange-300 text-left">
                 Search Results for "{{ query }}"
             </h2>
             {% if page_obj.paginator.count > 0 %}
@@ -117,7 +267,7 @@
                     <div>
                         <p class="text-white font-semibold">{{ user_result.full_name }}</p>
                         <small class="text-slate-400">@{{ user_result.username }}</small>
-                        <a href="{% url 'user_profile_by_username' user_result.username %}" class="block text-sky-300 hover:underline text-sm">View Profile</a>
+                        <a href="{% url 'user_profile_by_username' user_result.username %}" class="block text-orange-300 hover:underline text-sm">View Profile</a>
                         {% if user.is_authenticated and user_result != request.user %}
                             <div class="mt-2">
                                 {% if user_result.friend_request_sent %}
@@ -138,8 +288,8 @@
         {% else %}
         <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3">
             <div>
-                <h2 class="text-2xl sm:text-3xl font-bold pl-3 border-l-4 border-sky-300 text-left">Latest Posts from the Community</h2>
-                <p class="text-slate-400 text-sm mt-1 pl-4">Read what members are sharing right now on Stegode.</p>
+                <h2 class="text-2xl sm:text-3xl font-bold pl-3 border-l-4 border-orange-300 text-left">Latest Posts from the <span class="edu-qld-hand-semibold text-orange-300">Community</span></h2>
+                <p class="text-slate-400 text-sm mt-1 pl-4">Read what members are sharing right now.</p>
             </div>
             {% if user.is_authenticated %}
             <a href="{% url 'blog:create_post' %}" class="sg-btn-primary !py-2 !px-4 text-sm">
@@ -221,34 +371,109 @@
     </section>
 
     {% if not query and not user.is_authenticated %}
-    <!-- ==================== OPEN SOURCE CTA ==================== -->
-    <section class="sg-card p-8 sm:p-10 mb-10 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div class="max-w-xl text-center md:text-left">
-            <span class="sg-tag mb-3"><i class="bi bi-github"></i> Open Source · MIT</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">Help shape Stegode</h2>
-            <p class="text-sm text-slate-400 leading-relaxed">
-                Explore starter issues, read our quick architecture map, and ship your first pull request with automatic CI checks.
-            </p>
+    <div class="sg-metallic-line mb-12"></div>
+
+    <!-- ==================== OPEN SOURCE CTA & CONTRIBUTORS ==================== -->
+    <section class="sg-card p-8 sm:p-10 mb-10">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="max-w-xl text-center md:text-left">
+                <span class="sg-tag mb-3"><i class="bi bi-github"></i> Open Source · MIT</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">Help shape <span class="edu-qld-hand-semibold text-orange-300">Stegode</span></h2>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    Explore starter issues, read our quick architecture map, and ship your first pull request with automatic CI checks.
+                </p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3 flex-shrink-0">
+                <a href="https://github.com/abhinavgautam08/Stegode/issues" target="_blank" rel="noopener" class="sg-btn-primary">
+                    Good First Issues
+                </a>
+                <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="sg-btn-outline">
+                    <i class="bi bi-github"></i> View Repo
+                </a>
+            </div>
         </div>
-        <div class="flex flex-wrap justify-center gap-3 flex-shrink-0">
-            <a href="https://github.com/abhinavgautam08/Stegode/issues" target="_blank" rel="noopener" class="sg-btn-primary">
-                Good First Issues
-            </a>
-            <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="sg-btn-outline">
-                <i class="bi bi-github"></i> View Repo
-            </a>
+
+        <div class="sg-metallic-line my-6"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <a href="{% url 'blog:contributors' %}" class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-orange-300 underline decoration-orange-300/40 underline-offset-4 mb-1">
+                    Contributors <span id="contributorsCount" class="text-slate-400 font-normal"></span> <i class="bi bi-arrow-right"></i>
+                </a>
+                <p class="text-xs text-slate-400">
+                    Anyone who contributes on GitHub appears here automatically.
+                </p>
+            </div>
+            <div id="contributorsList" class="flex flex-wrap items-center gap-2">
+                <a href="https://github.com/abhinavgautam08" target="_blank" rel="noopener" title="@abhinavgautam08" class="block w-10 h-10 rounded-md overflow-hidden border border-white/15 bg-[#0b0d12]">
+                    <img src="https://github.com/abhinavgautam08.png?size=88" alt="abhinavgautam08" class="w-full h-full object-cover" loading="lazy">
+                </a>
+            </div>
         </div>
     </section>
+
+    <script>
+        (function() {
+            const listEl = document.getElementById('contributorsList');
+            const countEl = document.getElementById('contributorsCount');
+            if (!listEl) return;
+
+            const cacheKey = 'stegode_gh_contributors_v1';
+            const cacheTtl = 30 * 60 * 1000; // 30 min
+
+            function render(contributors) {
+                if (!Array.isArray(contributors) || !contributors.length) return;
+                if (countEl) countEl.textContent = '(' + contributors.length + ')';
+                listEl.innerHTML = '';
+                contributors.forEach(function(person) {
+                    if (!person || !person.login || !person.avatar_url) return;
+                    const link = document.createElement('a');
+                    link.href = person.html_url || ('https://github.com/' + person.login);
+                    link.target = '_blank';
+                    link.rel = 'noopener';
+                    link.title = '@' + person.login + (person.contributions ? ' (' + person.contributions + ' commits)' : '');
+                    link.className = 'block w-10 h-10 rounded-md overflow-hidden border border-white/15 bg-[#0b0d12]';
+
+                    const img = document.createElement('img');
+                    img.src = person.avatar_url + (person.avatar_url.includes('?') ? '&' : '?') + 's=88';
+                    img.alt = person.login;
+                    img.loading = 'lazy';
+                    img.className = 'w-full h-full object-cover';
+                    link.appendChild(img);
+                    listEl.appendChild(link);
+                });
+            }
+
+            try {
+                const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+                if (cached && Date.now() - cached.ts < cacheTtl && Array.isArray(cached.data)) {
+                    render(cached.data);
+                    return;
+                }
+            } catch (e) {}
+
+            fetch('https://api.github.com/repos/abhinavgautam08/Stegode/contributors?per_page=18')
+                .then(function(res) { return res.ok ? res.json() : null; })
+                .then(function(data) {
+                    if (!Array.isArray(data) || !data.length) return;
+                    render(data);
+                    try {
+                        sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: data }));
+                    } catch (e) {}
+                })
+                .catch(function() {});
+        })();
+    </script>
     {% endif %}
 </div>
 {% endblock %}
 
 {% block floating_button %}
 {% if user.is_authenticated %}
-<a href="{% url 'blog:user_posts' %}" title="My Posts" class="lg-lens fixed bottom-20 right-5 sm:bottom-24 sm:right-8 text-sky-300 hover:text-white hover:border-sky-300/60 w-12 h-12 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center transform hover:-translate-y-0.5 transition-all duration-200 z-[900]">
+<a href="{% url 'blog:user_posts' %}" title="My Posts" class="lg-lens fixed bottom-20 right-5 sm:bottom-24 sm:right-8 text-orange-300 w-12 h-12 rounded-lg flex items-center justify-center z-[900]">
     <i class="bi bi-stickies text-lg"></i>
 </a>
-<a href="{% url 'blog:create_post' %}" id="createPostBtn" title="Create Post" class="fixed bottom-5 right-5 sm:bottom-8 sm:right-8 text-sky-200 bg-[#0b2d47] hover:bg-[#103d5e] border border-sky-300/45 w-12 h-12 sm:w-12 sm:h-12 rounded-lg shadow-xl flex items-center justify-center transform hover:-translate-y-0.5 transition-all duration-200 z-[900]">
+<a href="{% url 'blog:create_post' %}" id="createPostBtn" title="Create Post" class="fixed bottom-5 right-5 sm:bottom-8 sm:right-8 text-orange-200 bg-[#3b1c08] border border-orange-300/45 w-12 h-12 rounded-lg shadow-xl flex items-center justify-center z-[900]">
     <i class="bi bi-pencil-square text-lg"></i>
 </a>
 {% endif %}
