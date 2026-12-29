@@ -4,39 +4,39 @@
 
 {% block content %}
 <div class="max-w-md mx-auto px-2 py-8">
-    <div class="lg-surface rounded-lg p-6 sm:p-10">
-        <div class="text-center mb-6">
-            <div class="lg-lens w-12 h-12 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <i class="bi bi-phone-vibrate text-2xl text-sky-300"></i>
-            </div>
-            <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">Two-Factor Authentication</h2>
-            <p class="text-sm text-slate-300/80">Enter the 6-digit code from your authenticator app for <strong class="text-white">{{ username }}</strong>.</p>
-        </div>
+ <div class="p-6 sm:p-10">
+ <div class="text-center mb-6">
+ <div class="lg-lens w-12 h-12 rounded-lg flex items-center justify-center mx-auto mb-4">
+ <i class="bi bi-phone-vibrate text-2xl text-orange-300"></i>
+ </div>
+ <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">Two-Factor <span class="edu-qld-hand-semibold text-orange-300">Authentication</span></h2>
+ <p class="text-sm text-slate-300/80">Enter the 6-digit code from your authenticator app for <strong class="text-white">{{ username }}</strong>.</p>
+ </div>
 
-        {% if messages %}
-            <div class="mb-4 space-y-2">
-                {% for message in messages %}
-                    <div class="p-3 rounded-md text-sm {% if message.tags == 'success' %}bg-emerald-500/20 border border-emerald-400/40 text-emerald-100{% elif message.tags == 'error' %}bg-red-500/20 border border-red-400/40 text-red-100{% else %}bg-sky-500/20 border border-sky-400/40 text-sky-100{% endif %}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            </div>
-        {% endif %}
+ {% if messages %}
+ <div class="mb-4 space-y-2">
+ {% for message in messages %}
+ <div class="p-3 rounded-md text-sm {% if message.tags == 'success' %}bg-emerald-500/20 border border-emerald-400/40 text-emerald-100{% elif message.tags == 'error' %}bg-red-500/20 border text-red-100{% else %}bg-orange-500/20 border border-orange-400/40 text-orange-100{% endif %}">
+ {{ message }}
+ </div>
+ {% endfor %}
+ </div>
+ {% endif %}
 
-        <form method="post" action="{% url 'accounts:verify_totp' %}">
-            {% csrf_token %}
-            <div class="mb-5">
-                <label for="otp_code" class="block text-sm font-medium text-slate-200 mb-1.5">OTP Code</label>
-                <input type="text" id="otp_code" name="otp_code" class="lg-input text-center tracking-widest text-lg" placeholder="123456" required maxlength="6">
-            </div>
-            <button type="submit" class="lg-btn lg-btn-filled w-full">
-                <i class="bi bi-shield-check"></i> Verify OTP
-            </button>
-        </form>
+ <form method="post" action="{% url 'accounts:verify_totp' %}">
+ {% csrf_token %}
+ <div class="mb-5">
+ <label for="otp_code" class="block text-sm font-medium text-slate-200 mb-1.5">OTP Code</label>
+ <input type="text" id="otp_code" name="otp_code" class="lg-input text-center tracking-widest text-lg" placeholder="123456" required maxlength="6">
+ </div>
+ <button type="submit" class="lg-btn lg-btn-filled w-full">
+ <i class="bi bi-shield-check"></i> Verify OTP
+ </button>
+ </form>
 
-        <div class="mt-6 text-center">
-            <a href="{% url 'accounts:login' %}" class="text-sm text-sky-300 hover:underline">Back to Login</a>
-        </div>
-    </div>
+ <div class="mt-6 text-center">
+ <a href="{% url 'accounts:login' %}" class="text-sm text-orange-300 hover:underline">Back to Login</a>
+ </div>
+ </div>
 </div>
 {% endblock %}

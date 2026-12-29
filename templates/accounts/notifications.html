@@ -5,7 +5,7 @@
 {% block content %}
 <div class="max-w-3xl mx-auto px-2 sm:px-4 py-4">
     <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
-        <h1 class="text-3xl font-bold text-white pl-3 border-l-4 border-sky-300">Notifications</h1>
+        <h1 class="text-3xl font-bold text-white pl-3 border-l-4 border-orange-300"><span class="edu-qld-hand-semibold text-orange-300">Notifications</span></h1>
         {% if unread_notifications_count > 0 %}
         <form method="post" action="{% url 'accounts:mark_all_notifications_read' %}">
             {% csrf_token %}
@@ -19,15 +19,15 @@
     {% if notifications %}
     <div class="space-y-3">
         {% for note in notifications %}
-        <div class="lg-surface rounded-lg p-4 sm:p-5 flex items-start justify-between gap-4 {% if not note.is_read %}border-sky-300/60{% endif %}">
+        <div class="lg-surface rounded-lg p-4 sm:p-5 flex items-start justify-between gap-4 {% if not note.is_read %}border-orange-300/60{% endif %}">
             <div class="flex items-start gap-3 min-w-0">
                 <div class="lg-lens w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0">
-                    <i class="bi bi-bell{% if not note.is_read %}-fill text-sky-300{% else %} text-slate-400{% endif %}"></i>
+                    <i class="bi bi-bell{% if not note.is_read %}-fill text-orange-300{% else %} text-slate-400{% endif %}"></i>
                 </div>
                 <div class="min-w-0">
                     <p class="text-sm text-slate-100 leading-snug">
                         {% if note.actor %}
-                        <a href="/{{ note.actor.username }}/" class="font-semibold text-sky-300 hover:underline">@{{ note.actor.username }}</a>
+                        <a href="/{{ note.actor.username }}/" class="font-semibold text-orange-300 hover:underline">@{{ note.actor.username }}</a>
                         {% endif %}
                         {{ note.verb }}
                     </p>
@@ -35,7 +35,7 @@
                 </div>
             </div>
             {% if not note.is_read %}
-            <span class="w-2.5 h-2.5 rounded-full bg-sky-300 flex-shrink-0 mt-1.5" aria-label="Unread"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-orange-300 flex-shrink-0 mt-1.5" aria-label="Unread"></span>
             {% endif %}
         </div>
         {% endfor %}

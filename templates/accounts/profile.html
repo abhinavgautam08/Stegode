@@ -21,12 +21,12 @@
             </div>
             <div class="flex-grow text-center md:text-left">
                 <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 mb-1">
-                    <h2 class="text-2xl sm:text-3xl font-bold text-white">{{ user.full_name }}</h2>
+                    <h2 class="edu-qld-hand-semibold text-2xl sm:text-3xl font-semibold text-white">{{ user.full_name }}</h2>
                     {% if user.is_staff %}
                     <span class="lg-badge lg-badge-live">Admin</span>
                     {% endif %}
                 </div>
-                <p class="text-sky-300 text-lg mb-3">@{{ user.username }}</p>
+                <p class="text-orange-300 text-lg mb-3">@{{ user.username }}</p>
                 <div class="space-y-1 text-sm text-slate-200/90">
                     <p><strong class="text-white">Email:</strong> {{ user.email }}</p>
                     {% if not user.phone_privacy %}
@@ -69,7 +69,7 @@
     </div>
 
     <div class="mt-8">
-        <h3 class="text-2xl font-bold mb-5 pl-3 border-l-4 border-sky-300 text-left text-white">Recent Activity</h3>
+        <h3 class="text-2xl font-bold mb-5 pl-3 border-l-4 border-orange-300 text-left text-white">Recent Activity</h3>
 
         {% with has_posts=user.blog_posts.exists %}
         {% if has_posts %}
@@ -135,7 +135,7 @@
                     <input type="text" class="lg-input !py-2 !px-3 text-sm {% if not user.can_change_phone %}opacity-60 cursor-not-allowed{% endif %}" id="id_phone" name="phone" value="{{ user.phone }}" {% if not user.can_change_phone %}disabled{% endif %}>
                 </div>
                 <div class="sm:col-span-2 flex items-center gap-2 pt-0.5">
-                    <input type="checkbox" class="h-4 w-4 text-sky-400 rounded border-white/30 bg-white/10" id="id_phone_privacy" name="phone_privacy" {% if user.phone_privacy %}checked{% endif %}>
+                    <input type="checkbox" class="h-4 w-4 text-orange-400 rounded border-white/30 bg-white/10" id="id_phone_privacy" name="phone_privacy" {% if user.phone_privacy %}checked{% endif %}>
                     <label class="text-xs text-slate-200" for="id_phone_privacy">Make phone number private</label>
                 </div>
                 <div class="sm:col-span-2">

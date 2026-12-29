@@ -5,7 +5,7 @@
 {% block content %}
 <div class="max-w-5xl mx-auto px-2 sm:px-4 py-4">
     <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
-        <h1 class="text-3xl font-bold text-white pl-3 border-l-4 border-sky-300">Friend Requests</h1>
+        <h1 class="text-3xl font-bold text-white pl-3 border-l-4 border-orange-300">Friend <span class="edu-qld-hand-semibold text-orange-300">Requests</span></h1>
         <div class="lg-segmented" id="friendRequestsTabs" role="tablist">
             <button class="lg-segmented-item is-active" id="received-tab" data-state="active" data-target="#received" type="button" role="tab" aria-controls="received" aria-selected="true">
                 Received
@@ -16,7 +16,7 @@
             <button class="lg-segmented-item" id="sent-tab" data-state="inactive" data-target="#sent" type="button" role="tab" aria-controls="sent" aria-selected="false">
                 Sent
                 {% if sent_requests %}
-                <span class="ml-1.5 px-2 py-0.5 bg-sky-500/80 text-white rounded-full text-xs">{{ sent_requests|length }}</span>
+                <span class="ml-1.5 px-2 py-0.5 bg-orange-500/80 text-white rounded-full text-xs">{{ sent_requests|length }}</span>
                 {% endif %}
             </button>
         </div>
@@ -39,7 +39,7 @@
                         </div>
                         <div class="min-w-0">
                             <h5 class="text-lg font-semibold text-white truncate">{{ request.sender.full_name }}</h5>
-                            <p class="text-sky-300 text-sm truncate">@{{ request.sender.username }}</p>
+                            <p class="text-orange-300 text-sm truncate">@{{ request.sender.username }}</p>
                             <small class="text-slate-400 text-xs">Sent {{ request.created_at|timesince }} ago</small>
                         </div>
                     </div>
@@ -81,7 +81,7 @@
                         </div>
                         <div class="min-w-0">
                             <h5 class="text-lg font-semibold text-white truncate">{{ request.receiver.full_name }}</h5>
-                            <p class="text-sky-300 text-sm truncate">@{{ request.receiver.username }}</p>
+                            <p class="text-orange-300 text-sm truncate">@{{ request.receiver.username }}</p>
                             <small class="text-slate-400 text-xs">Sent {{ request.created_at|timesince }} ago</small>
                         </div>
                     </div>
