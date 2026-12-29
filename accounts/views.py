@@ -23,7 +23,13 @@ import base64
 import io
 import qrcode
 
-from .forms import CustomUserCreationForm, CustomAuthenticationForm, ProfileUpdateForm, UserSearchForm
+from .forms import (
+    CustomUserCreationForm,
+    CustomAuthenticationForm,
+    CustomPasswordResetForm,
+    ProfileUpdateForm,
+    UserSearchForm,
+)
 from .models import CustomUser, FriendRequest, Notification
 from blog.models import BlogPost
 
@@ -336,7 +342,17 @@ def resend_otp(request, user_id, purpose):
     return HttpResponse(f"Resend OTP for user {user_id} for {purpose} (Placeholder)")
 
 def forgot_password(request):
-    return HttpResponse("Forgot Password Page (Placeholder)")
+    if request.method == 'POST':
+        form = CustomPasswordResetForm(request.POST)
+        if form.is_valid():
+            messages.success(
+                request,
+                "If an account exists with that email, password reset instructions have been sent.",
+            )
+            return redirect('accounts:login')
+    else:
+        form = CustomPasswordResetForm()
+    return render(request, 'accounts/forgot_password.html', {'form': form})
 
 def reset_password_confirm(request, user_id):
     return HttpResponse(f"Reset Password Confirm for user {user_id} (Placeholder)")
