@@ -113,20 +113,35 @@ def profile(request):
             issuer_name="Stegode"
         )
         
-        img = qrcode.make(totp_uri)
+        # Generate white QR code with transparent background for dark modal
+        qr = qrcode.QRCode(version=1, box_size=8, border=1)
+        qr.add_data(totp_uri)
+        qr.make(fit=True)
+        img = qr.make_image(fill_color="#f8fafc", back_color="transparent").convert("RGBA")
         buffer = io.BytesIO()
         img.save(buffer, format="PNG")
         qr_code_svg = base64.b64encode(buffer.getvalue()).decode('utf-8')
-        request.session['qr_code_svg'] = qr_code_svg # Store in session for retries
+        request.session['qr_code_svg'] = qr_code_svg
 
     gh_login_for_badge = request.session.get('github_login') or user.username
     contributor_info = _get_github_contributor_info(gh_login_for_badge)
+
+    # Count other active sessions (streamed in chunks for O(1) RAM)
+    current_key = request.session.session_key
+    user_id_str = str(user.pk)
+    other_sessions_count = 0
+    for session in Session.objects.filter(expire_date__gt=timezone.now()).iterator(chunk_size=200):
+        if session.session_key == current_key:
+            continue
+        if str(session.get_decoded().get('_auth_user_id')) == user_id_str:
+            other_sessions_count += 1
 
     context = {
         'qr_code_svg': qr_code_svg,
         'totp_secret': totp_secret,
         'is_contributor': bool(contributor_info),
         'contributor_commits': contributor_info.get('contributions', 0) if contributor_info else 0,
+        'other_sessions_count': other_sessions_count,
     }
     return render(request, 'accounts/profile.html', context)
 

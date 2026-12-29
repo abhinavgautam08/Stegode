@@ -8,4 +8,5 @@ urlpatterns = [
     path('new/', views.create_meeting, name='create'),
     path('<str:code>/', views.room, name='room'),
     path('<str:code>/toggle/', views.toggle_meeting, name='toggle'),
+    path('<str:code>/delete/', views.delete_meeting, name='delete'),
 ]

@@ -70,12 +70,23 @@ class SecurityAndRoleTests(TestCase):
         req_admin.user = self.admin
         self.assertFalse(model_admin.has_change_permission(req_admin))
 
-    def test_guests_redirected_from_protected_pages(self):
-        """Logged-out visitors are sent to login for posts, Hub, and profiles."""
-        protected_urls = [
+    def test_guests_allowed_on_public_pages_and_blocked_on_private(self):
+        """Public pages open without login; private/action pages require login."""
+        public_urls = [
             reverse('blog:post_detail', kwargs={'slug': self.post.slug}),
             reverse('hub:index'),
             reverse('user_profile_by_username', kwargs={'username': self.member.username}),
+        ]
+        for url in public_urls:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200, f'Expected 200 for public page {url}')
+
+        protected_urls = [
+            reverse('blog:create_post'),
+            reverse('blog:saved_posts'),
+            reverse('chat:inbox'),
+            reverse('meetings:index'),
+            reverse('accounts:profile'),
         ]
         for url in protected_urls:
             resp = self.client.get(url)

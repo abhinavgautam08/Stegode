@@ -102,7 +102,6 @@ def home(request):
         'total_comments': total_comments,
     })
 
-@login_required
 def post_detail(request, slug):
     post = get_object_or_404(BlogPost.objects.select_related('author'), slug=slug)
     

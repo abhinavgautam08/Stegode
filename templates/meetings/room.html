@@ -3,60 +3,58 @@
 {% block title %}{{ meeting.title }} - Stegode Meeting{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl mx-auto px-2 sm:px-4 py-3">
-    <div class="lg-surface rounded-lg p-4 sm:p-6 mb-5 flex flex-wrap items-center justify-between gap-3">
+<div class="max-w-5xl mx-auto px-2 sm:px-4 py-2">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
-            <div class="flex flex-wrap items-center gap-2 mb-1">
-                <h1 class="edu-qld-hand-semibold text-xl sm:text-2xl font-semibold text-white">{{ meeting.title }}</h1>
-                <span class="lg-badge {% if meeting.is_active %}lg-badge-live{% else %}text-slate-400{% endif %}">
-                    {% if meeting.is_active %}Live Room{% else %}Ended{% endif %}
+            <div class="flex flex-wrap items-center gap-2.5 mb-1">
+                <h1 class="edu-qld-hand-semibold text-2xl sm:text-3xl font-semibold text-white">{{ meeting.title }}</h1>
+                <span class="text-xs font-semibold {% if meeting.is_active %}text-orange-300{% else %}text-slate-400{% endif %}">
+                    {% if meeting.is_active %}· Live Room{% else %}· Ended{% endif %}
                 </span>
             </div>
-            <p class="text-xs text-slate-300/80">
-                Host: @{{ meeting.host.username }} • Room code: <span class="font-mono text-orange-300">{{ meeting.code }}</span>
+            <p class="text-xs text-slate-400">
+                Host: @{{ meeting.host.username }} &middot; Room code: <span class="font-mono text-orange-300">{{ meeting.code }}</span>
             </p>
         </div>
-        <button type="button" id="copyInviteBtn" class="lg-btn lg-btn-sm">
-            <i class="bi bi-link-45deg"></i> <span>Copy Invite Link</span>
+        <button type="button" id="copyInviteBtn" class="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-300 hover:underline cursor-pointer">
+            <i class="bi bi-link-45deg text-base"></i> <span>Copy Invite Link</span>
         </button>
     </div>
 
-    <!-- Video Preview Stage -->
-    <div class="lg-surface rounded-lg overflow-hidden mb-5">
-        <div class="relative bg-black/70 aspect-video flex items-center justify-center">
-            <video id="localVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
-            <div id="videoPlaceholder" class="text-center p-6">
-                <div class="flex items-center justify-center mx-auto mb-3">
-                    <i class="bi bi-person-video text-4xl text-orange-300"></i>
-                </div>
-                <p id="mediaStatus" class="text-sm text-slate-300">Click <strong>Start Camera</strong> to preview your video and mic.</p>
-            </div>
-        </div>
-
-        <!-- Controls Toolbar -->
-        <div class="p-4 border-t border-white/10 flex flex-wrap items-center justify-center gap-3">
-            <button type="button" id="startMediaBtn" class="lg-btn lg-btn-filled lg-btn-sm">
-                <i class="bi bi-camera-video"></i> <span>Start Camera</span>
-            </button>
-            <button type="button" id="toggleMicBtn" class="lg-btn lg-btn-sm hidden">
-                <i class="bi bi-mic-fill"></i> <span>Mute</span>
-            </button>
-            <button type="button" id="toggleCamBtn" class="lg-btn lg-btn-sm hidden">
-                <i class="bi bi-camera-video-fill"></i> <span>Stop Video</span>
-            </button>
-            <button type="button" id="shareScreenBtn" class="lg-btn lg-btn-sm">
-                <i class="bi bi-display"></i> <span>Share Screen</span>
-            </button>
-            <a href="{% url 'meetings:index' %}" class="lg-btn lg-btn-destructive lg-btn-sm">
-                <i class="bi bi-telephone-x"></i> Leave
-            </a>
+    <!-- Video stage -->
+    <div class="relative bg-black/50 aspect-video rounded-lg overflow-hidden flex items-center justify-center mb-5">
+        <video id="localVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+        <div id="videoPlaceholder" class="text-center p-6">
+            <i class="bi bi-person-video text-4xl text-orange-300 mb-3 inline-block"></i>
+            <p id="mediaStatus" class="text-sm text-slate-300">Click <strong class="text-white">Start Camera</strong> to preview your video and mic.</p>
         </div>
     </div>
 
-    <div class="lg-surface rounded-lg p-4 text-xs text-slate-300/80 text-center">
+    <!-- Controls (flat, no boxes) -->
+    <div class="flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-sm font-medium mb-6">
+        <button type="button" id="startMediaBtn" class="inline-flex items-center gap-2 text-orange-300 hover:text-white transition-colors cursor-pointer">
+            <i class="bi bi-camera-video text-base"></i> <span>Start Camera</span>
+        </button>
+        <button type="button" id="toggleMicBtn" class="hidden inline-flex items-center gap-2 text-slate-200 hover:text-orange-300 transition-colors cursor-pointer">
+            <i class="bi bi-mic-fill text-base"></i> <span>Mute</span>
+        </button>
+        <button type="button" id="toggleCamBtn" class="hidden inline-flex items-center gap-2 text-slate-200 hover:text-orange-300 transition-colors cursor-pointer">
+            <i class="bi bi-camera-video-fill text-base"></i> <span>Stop Video</span>
+        </button>
+        <button type="button" id="shareScreenBtn" class="inline-flex items-center gap-2 text-slate-200 hover:text-orange-300 transition-colors cursor-pointer">
+            <i class="bi bi-display text-base"></i> <span>Share Screen</span>
+        </button>
+        <a href="{% url 'meetings:index' %}" class="inline-flex items-center gap-2 text-red-400 hover:text-red-300 transition-colors">
+            <i class="bi bi-telephone-x text-base"></i> <span>Leave</span>
+        </a>
+    </div>
+
+    <!-- Note (plain text, no container) -->
+    <p class="text-xs text-slate-400 text-center">
         <i class="bi bi-info-circle text-orange-300 mr-1"></i>
         Local camera, mic, and screen-share preview runs directly in your browser. Multi-participant peer signaling (WebSocket/TURN server) is next for group calls.
-    </div>
+    </p>
 </div>
 {% endblock %}
 
@@ -107,7 +105,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!tracks.length) return;
         tracks[0].enabled = !tracks[0].enabled;
         micBtn.querySelector('span').textContent = tracks[0].enabled ? 'Mute' : 'Unmute';
-        micBtn.querySelector('i').className = tracks[0].enabled ? 'bi bi-mic-fill' : 'bi bi-mic-mute-fill text-red-400';
+        micBtn.querySelector('i').className = tracks[0].enabled ? 'bi bi-mic-fill text-base' : 'bi bi-mic-mute-fill text-red-400 text-base';
     });
 
     camBtn.addEventListener('click', function() {
@@ -116,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!tracks.length) return;
         tracks[0].enabled = !tracks[0].enabled;
         camBtn.querySelector('span').textContent = tracks[0].enabled ? 'Stop Video' : 'Start Video';
-        camBtn.querySelector('i').className = tracks[0].enabled ? 'bi bi-camera-video-fill' : 'bi bi-camera-video-off-fill text-red-400';
+        camBtn.querySelector('i').className = tracks[0].enabled ? 'bi bi-camera-video-fill text-base' : 'bi bi-camera-video-off-fill text-red-400 text-base';
     });
 
     screenBtn.addEventListener('click', async function() {

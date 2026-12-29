@@ -6,6 +6,7 @@ Routes (see meetings/urls.py):
 - /meetings/new/           -> Create and optionally schedule a meeting room
 - /meetings/<code>/        -> Meeting room with browser camera/mic/screen preview
 - /meetings/<code>/toggle/ -> End or reopen a meeting room (host/staff only)
+- /meetings/<code>/delete/ -> Delete a meeting from history (host/staff only)
 """
 
 from django.shortcuts import render, redirect, get_object_or_404
@@ -65,4 +66,15 @@ def toggle_meeting(request, code):
         meeting.is_active = not meeting.is_active
         meeting.save(update_fields=['is_active'])
         messages.info(request, f'Meeting marked as {"active" if meeting.is_active else "ended"}.')
+    return redirect('meetings:index')
+
+
+@login_required
+def delete_meeting(request, code):
+    """Remove a hosted meeting from history (host or staff only)."""
+    meeting = get_object_or_404(Meeting, code=code)
+    if request.method == 'POST' and (request.user == meeting.host or request.user.is_staff):
+        title = meeting.title
+        meeting.delete()
+        messages.success(request, f'Deleted meeting "{title}".')
     return redirect('meetings:index')

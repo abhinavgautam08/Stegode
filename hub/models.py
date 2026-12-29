@@ -73,3 +73,42 @@ class Issue(models.Model):
 
     def __str__(self):
         return f"[{self.status}] {self.title}"
+
+
+class PullRequest(models.Model):
+    """Propose a file addition or edit inside a repo with diff review & merge."""
+    STATUS_CHOICES = (
+        ('open', 'Open'),
+        ('merged', 'Merged'),
+        ('closed', 'Closed'),
+    )
+
+    repo = models.ForeignKey(Repository, on_delete=models.CASCADE, related_name='pull_requests')
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='hub_pull_requests')
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    file_path = models.CharField(max_length=255)
+    proposed_content = models.TextField()
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='open')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"PR #{self.pk} [{self.status}] {self.title}"
+
+
+class PRComment(models.Model):
+    """Review comment left on a Pull Request."""
+    pull_request = models.ForeignKey(PullRequest, on_delete=models.CASCADE, related_name='comments')
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='pr_comments')
+    body = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"{self.author.username} on PR #{self.pull_request_id}"

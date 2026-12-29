@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}New Pull Request — {{ repo.owner.username }}/{{ repo.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-2 sm:px-4 py-2">
+    <div class="mb-5">
+        <a href="{% url 'hub:repo_detail' repo.owner.username repo.slug %}?tab=pulls" class="text-xs text-slate-400 hover:text-orange-300">
+            <i class="bi bi-arrow-left mr-1"></i>Back to {{ repo.name }}
+        </a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white mt-2">
+            Open <span class="edu-qld-hand-semibold text-orange-300">Pull Request</span>
+        </h1>
+        <p class="text-xs text-slate-400 mt-1">Propose a new file or code change with an automatic diff preview.</p>
+    </div>
+
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <div>
+            <label for="title" class="block text-xs font-medium text-slate-300 mb-1">Title</label>
+            <input id="title" name="title" type="text" required maxlength="200" placeholder="e.g. Improve README setup steps" class="lg-input">
+        </div>
+        <div>
+            <label for="file_path" class="block text-xs font-medium text-slate-300 mb-1">File Path</label>
+            <input id="file_path" name="file_path" type="text" required maxlength="255" value="{{ initial_path }}" placeholder="e.g. main.py or README.md" class="lg-input font-mono text-sm">
+        </div>
+        <div>
+            <label for="description" class="block text-xs font-medium text-slate-300 mb-1">Description (optional)</label>
+            <textarea id="description" name="description" rows="2" placeholder="Briefly explain what changed and why..." class="lg-input text-sm"></textarea>
+        </div>
+        <div>
+            <label for="proposed_content" class="block text-xs font-medium text-slate-300 mb-1">Proposed File Content</label>
+            <textarea id="proposed_content" name="proposed_content" rows="12" required placeholder="Paste the full updated file content..." class="lg-input font-mono text-xs sm:text-sm leading-relaxed">{{ initial_content }}</textarea>
+        </div>
+        <div class="flex items-center gap-4 pt-2">
+            <button type="submit" class="lg-btn lg-btn-filled">
+                <i class="bi bi-git"></i> Create Pull Request
+            </button>
+            <a href="{% url 'hub:repo_detail' repo.owner.username repo.slug %}?tab=pulls" class="text-xs text-slate-400 hover:text-white">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

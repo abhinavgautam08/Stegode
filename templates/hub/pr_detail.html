@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}PR #{{ pr.pk }}: {{ pr.title }} — {{ repo.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-2 sm:px-4 py-2">
+    <a href="{% url 'hub:repo_detail' repo.owner.username repo.slug %}?tab=pulls" class="text-xs text-slate-400 hover:text-orange-300">
+        <i class="bi bi-arrow-left mr-1"></i>Back to {{ repo.owner.username }}/{{ repo.name }}
+    </a>
+
+    <!-- Header -->
+    <div class="flex flex-wrap items-start justify-between gap-4 mt-3 mb-5">
+        <div>
+            <div class="flex flex-wrap items-center gap-2.5 mb-1">
+                <h1 class="text-2xl sm:text-3xl font-bold text-white">{{ pr.title }} <span class="text-slate-500 font-normal">#{{ pr.pk }}</span></h1>
+                <span class="text-xs font-semibold uppercase" style="color: {% if pr.status == 'merged' %}#a78bfa{% elif pr.status == 'open' %}#4ade80{% else %}#f87171{% endif %};">
+                    {{ pr.status }}
+                </span>
+            </div>
+            <p class="text-xs text-slate-400">
+                @{{ pr.author.username }} proposed changes to <code class="text-orange-300 font-mono">{{ pr.file_path }}</code>
+                &middot; <span style="color:#4ade80;">+{{ additions }}</span>
+                <span style="color:#f87171;" class="ml-1">-{{ deletions }}</span>
+            </p>
+        </div>
+
+        <div class="flex items-center gap-4 text-xs font-semibold">
+            {% if pr.status == 'open' and user == repo.owner or pr.status == 'open' and user.is_staff %}
+            <form method="post" action="{% url 'hub:merge_pr' repo.owner.username repo.slug pr.pk %}" onsubmit="return confirm('Merge PR #{{ pr.pk }} into {{ pr.file_path|escapejs }}?');">
+                {% csrf_token %}
+                <button type="submit" class="lg-btn lg-btn-filled lg-btn-sm">
+                    <i class="bi bi-check2-circle"></i> Merge PR
+                </button>
+            </form>
+            {% endif %}
+            {% if pr.status != 'merged' %}
+                {% if user == repo.owner or user == pr.author or user.is_staff %}
+                <form method="post" action="{% url 'hub:close_pr' repo.owner.username repo.slug pr.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="text-slate-300 hover:text-white cursor-pointer">
+                        {% if pr.status == 'open' %}Close{% else %}Reopen{% endif %}
+                    </button>
+                </form>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    {% if pr.description %}
+    <p class="text-sm text-slate-300 leading-relaxed mb-5">{{ pr.description }}</p>
+    {% endif %}
+
+    <!-- Code diff -->
+    <div class="rounded-md overflow-hidden bg-[#0b0d12] mb-8">
+        <div class="px-4 py-2 text-xs font-mono text-slate-400 border-b border-white/10">
+            {{ pr.file_path }}
+        </div>
+        {% if diff_lines %}
+        <div class="overflow-x-auto text-xs font-mono leading-relaxed py-2">
+            {% for line in diff_lines %}
+            <div class="px-4 whitespace-pre" style="{% if line.kind == 'add' %}background: rgba(74, 222, 128, 0.12); color: #86efac;{% elif line.kind == 'del' %}background: rgba(248, 113, 113, 0.12); color: #fca5a5;{% elif line.kind == 'hunk' %}color: #fb923c;{% else %}color: #cbd5e1;{% endif %}">{{ line.text }}</div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="p-4 text-xs text-slate-400">No changes detected compared to the current file.</p>
+        {% endif %}
+    </div>
+
+    <!-- Review comments -->
+    <h2 class="text-lg font-bold text-white mb-3">
+        Review Comments <span class="text-sm text-orange-300 font-semibold">({{ comments.count }})</span>
+    </h2>
+
+    <div class="space-y-4 mb-6">
+        {% for c in comments %}
+        <div>
+            <p class="text-xs text-slate-400 mb-1">
+                <strong class="text-white">@{{ c.author.username }}</strong> &middot; {{ c.created_at|timesince }} ago
+            </p>
+            <p class="text-sm text-slate-200 whitespace-pre-wrap">{{ c.body }}</p>
+        </div>
+        {% empty %}
+        <p class="text-xs text-slate-500">No review comments yet.</p>
+        {% endfor %}
+    </div>
+
+    {% if user.is_authenticated %}
+    <form method="post" class="space-y-3">
+        {% csrf_token %}
+        <textarea name="body" rows="3" required maxlength="2000" placeholder="Leave code review feedback..." class="lg-input text-sm"></textarea>
+        <button type="submit" class="lg-btn lg-btn-filled lg-btn-sm">
+            <i class="bi bi-chat-left-text"></i> Post Review Comment
+        </button>
+    </form>
+    {% else %}
+    <p class="text-xs text-slate-400">
+        Please <a href="{% url 'accounts:login' %}" class="text-orange-300 underline">sign in</a> to leave a review comment.
+    </p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -3,40 +3,30 @@
 {% block title %}Two-Factor Authentication - Stegode{% endblock %}
 
 {% block content %}
-<div class="max-w-md mx-auto px-2 py-8">
- <div class="p-6 sm:p-10">
- <div class="text-center mb-6">
- <div class="flex items-center justify-center mx-auto mb-4">
- <i class="bi bi-phone-vibrate text-2xl text-orange-300"></i>
- </div>
- <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">Two-Factor <span class="edu-qld-hand-semibold text-orange-300">Authentication</span></h2>
- <p class="text-sm text-slate-300/80">Enter the 6-digit code from your authenticator app for <strong class="text-white">{{ username }}</strong>.</p>
- </div>
+<div class="max-w-sm mx-auto px-2 py-10">
+    <div class="text-center mb-6">
+        <i class="bi bi-shield-lock text-3xl text-orange-300 mb-3 inline-block"></i>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">
+            Two-Factor <span class="edu-qld-hand-semibold text-orange-300">Auth</span>
+        </h2>
+        <p class="text-xs text-slate-400">
+            Enter the 6-digit code from your authenticator app for <strong class="text-white">{{ username }}</strong>.
+        </p>
+    </div>
 
- {% if messages %}
- <div class="mb-4 space-y-2">
- {% for message in messages %}
- <div class="p-3 rounded-md text-sm {% if message.tags == 'success' %}bg-emerald-500/20 border border-emerald-400/40 text-emerald-100{% elif message.tags == 'error' %}bg-red-500/20 border text-red-100{% else %}bg-orange-500/20 border border-orange-400/40 text-orange-100{% endif %}">
- {{ message }}
- </div>
- {% endfor %}
- </div>
- {% endif %}
+    <form method="post" action="{% url 'accounts:verify_totp' %}" class="space-y-4">
+        {% csrf_token %}
+        <div>
+            <label for="otp_code" class="sr-only">6-digit code</label>
+            <input type="text" id="otp_code" name="otp_code" inputmode="numeric" autocomplete="one-time-code" autofocus class="lg-input text-center font-mono tracking-[0.45em] text-xl !py-3" placeholder="000000" required maxlength="6">
+        </div>
+        <button type="submit" class="lg-btn lg-btn-filled w-full !py-2.5">
+            <i class="bi bi-shield-check"></i> Verify Code
+        </button>
+    </form>
 
- <form method="post" action="{% url 'accounts:verify_totp' %}">
- {% csrf_token %}
- <div class="mb-5">
- <label for="otp_code" class="block text-sm font-medium text-slate-200 mb-1.5">OTP Code</label>
- <input type="text" id="otp_code" name="otp_code" class="lg-input text-center tracking-widest text-lg" placeholder="123456" required maxlength="6">
- </div>
- <button type="submit" class="lg-btn lg-btn-filled w-full">
- <i class="bi bi-shield-check"></i> Verify OTP
- </button>
- </form>
-
- <div class="mt-6 text-center">
- <a href="{% url 'accounts:login' %}" class="text-sm text-orange-300 hover:underline">Back to Login</a>
- </div>
- </div>
+    <div class="mt-6 text-center">
+        <a href="{% url 'accounts:login' %}" class="text-xs text-orange-300 hover:underline">Back to Login</a>
+    </div>
 </div>
 {% endblock %}

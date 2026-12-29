@@ -18,17 +18,46 @@
                 <p class="text-sm text-slate-300/85">{{ repo.description|default:"No description provided." }}</p>
             </div>
             <div class="lg-segmented" role="tablist">
-                <a href="?tab=files" class="lg-segmented-item {% if tab != 'issues' %}is-active{% endif %}">
+                <a href="?tab=files" class="lg-segmented-item {% if tab != 'issues' and tab != 'pulls' %}is-active{% endif %}">
                     <i class="bi bi-file-earmark-code"></i> Files ({{ files.count }})
                 </a>
                 <a href="?tab=issues" class="lg-segmented-item {% if tab == 'issues' %}is-active{% endif %}">
                     <i class="bi bi-exclamation-circle"></i> Issues ({{ issues.count }})
                 </a>
+                <a href="?tab=pulls" class="lg-segmented-item {% if tab == 'pulls' %}is-active{% endif %}">
+                    <i class="bi bi-git"></i> PRs ({{ pull_requests.count }})
+                </a>
             </div>
         </div>
     </div>
 
-    {% if tab == 'issues' %}
+    {% if tab == 'pulls' %}
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-white">Pull Requests</h2>
+            {% if user.is_authenticated %}
+            <a href="{% url 'hub:create_pr' repo.owner.username repo.slug %}" class="lg-btn lg-btn-filled lg-btn-sm">
+                <i class="bi bi-git"></i> New PR
+            </a>
+            {% endif %}
+        </div>
+        {% if pull_requests %}
+        <div class="space-y-3">
+            {% for pr in pull_requests %}
+            <a href="{% url 'hub:pr_detail' repo.owner.username repo.slug pr.pk %}" class="block border-b border-white/10 py-3.5 hover:bg-white/[0.02] transition">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="text-xs font-semibold uppercase" style="color: {% if pr.status == 'merged' %}#a78bfa{% elif pr.status == 'open' %}#4ade80{% else %}#f87171{% endif %};">{{ pr.status }}</span>
+                    <h3 class="font-semibold text-white">{{ pr.title }} <span class="text-slate-500 font-normal">#{{ pr.pk }}</span></h3>
+                </div>
+                <small class="text-xs text-slate-400">
+                    <code class="font-mono text-orange-300">{{ pr.file_path }}</code> &middot; Opened by @{{ pr.author.username }} &middot; {{ pr.created_at|timesince }} ago
+                </small>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-slate-400 py-8 text-center text-sm">No pull requests yet.</div>
+        {% endif %}
+    {% elif tab == 'issues' %}
         <div class="flex justify-between items-center mb-4">
             <h2 class="text-xl font-bold text-white">Issues</h2>
             {% if user.is_authenticated %}

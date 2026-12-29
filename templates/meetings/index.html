@@ -35,14 +35,20 @@
                 <p class="text-xs text-slate-400 mt-1"><i class="bi bi-calendar-event mr-1"></i>{{ m.scheduled_for|date:"M d, Y H:i" }}</p>
                 {% endif %}
             </div>
-            <div class="flex flex-wrap gap-2">
-                <a href="{% url 'meetings:room' m.code %}" class="lg-btn lg-btn-filled lg-btn-sm flex-1">
+            <div class="flex flex-wrap items-center gap-4 text-xs font-medium">
+                <a href="{% url 'meetings:room' m.code %}" class="inline-flex items-center gap-1.5 text-orange-300 hover:underline">
                     <i class="bi bi-camera-video-fill"></i> Enter Room
                 </a>
-                <form method="post" action="{% url 'meetings:toggle' m.code %}">
+                <form method="post" action="{% url 'meetings:toggle' m.code %}" class="inline">
                     {% csrf_token %}
-                    <button type="submit" class="lg-btn lg-btn-sm">
+                    <button type="submit" class="text-slate-300 hover:text-white transition-colors cursor-pointer">
                         {% if m.is_active %}End{% else %}Reopen{% endif %}
+                    </button>
+                </form>
+                <form method="post" action="{% url 'meetings:delete' m.code %}" class="inline" onsubmit="return confirm('Delete meeting &quot;{{ m.title|escapejs }}&quot; from your history?');">
+                    {% csrf_token %}
+                    <button type="submit" class="inline-flex items-center gap-1 text-red-400 hover:text-red-300 transition-colors cursor-pointer">
+                        <i class="bi bi-trash"></i> Delete
                     </button>
                 </form>
             </div>
