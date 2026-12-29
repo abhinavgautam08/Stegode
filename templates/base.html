@@ -1,643 +1,1215 @@
+base.html
+
 <!DOCTYPE html>
+
 <html lang="en" class="dark">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>{% block title %}Stegode{% endblock %}</title>
+
     {% load static %}
+
     {% block favicon %}
+
     <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+
     {% endblock %}
+
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
+
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=Edu+QLD+Hand:wght@400..700&family=Zeyada&display=swap" rel="stylesheet">
+
     <!-- Tailwind CSS -->
+
     <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
+
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
     <link rel="stylesheet" href="{% static 'css/liquid-glass.css' %}">
+
     {% if site_settings %}
+
     <style id="sg-dynamic-theme">
+
         :root, [data-theme="dark"] {
+
             --lg-accent: {{ site_settings.accent_color }};
+
             --lg-accent-strong: {{ site_settings.accent_strong_color }};
+
             --lg-bg: {{ site_settings.bg_color }};
+
             --lg-glass: {{ site_settings.surface_color }};
+
             --lg-fill: color-mix(in srgb, {{ site_settings.accent_strong_color }} 24%, {{ site_settings.bg_color }});
+
             --lg-fill-border: color-mix(in srgb, {{ site_settings.accent_color }} 45%, transparent);
+
             --lg-rim-border-strong: color-mix(in srgb, {{ site_settings.accent_color }} 48%, transparent);
+
         }
+
         html, body, .dot-grid-bg, .sg-arch-door { background-color: {{ site_settings.bg_color }} !important; }
+
         .sg-card, .lg-surface, .lg-surface-clear { background-color: {{ site_settings.surface_color }}; }
 
         /* Override every orange text/accent/border/bg class dynamically */
+
         .text-orange-100, .text-orange-200, .text-orange-300, .text-orange-400, .text-orange-500,
+
         .hover\:text-orange-300:hover, .hover\:text-orange-200:hover,
+
         .sg-btn-primary, .lg-btn-filled, .sg-tag, .lg-badge-live, .lg-badge-growing,
+
         .edu-qld-hand-semibold, .zeyada-regular {
+
             color: {{ site_settings.accent_color }} !important;
+
         }
+
         .bg-orange-300, .bg-orange-400, .bg-orange-500 {
+
             background-color: {{ site_settings.accent_color }} !important;
+
         }
+
         [class*="bg-[#3b1c08]"] {
+
             background-color: color-mix(in srgb, {{ site_settings.accent_strong_color }} 26%, {{ site_settings.bg_color }}) !important;
+
         }
+
         .border-orange-300, .border-orange-400,
+
         [class*="border-orange-300/"], [class*="border-orange-400/"],
+
         .focus\:border-orange-300\/60:focus, .sg-search-bar:focus-within {
+
             border-color: color-mix(in srgb, {{ site_settings.accent_color }} 55%, transparent) !important;
+
         }
+
         .accent-orange-400 { accent-color: {{ site_settings.accent_color }} !important; }
+
         .lg-badge-live, .lg-badge-growing {
+
             background: color-mix(in srgb, {{ site_settings.accent_color }} 12%, transparent) !important;
+
             border-color: color-mix(in srgb, {{ site_settings.accent_color }} 32%, transparent) !important;
+
         }
 
         /* Metallic dividers & card top-edge sheen */
+
         .sg-metallic-line,
+
         .sg-metallic-top::before,
+
         .lg-surface::before,
+
         .sg-card::before,
+
         .sg-hub-panel::before,
+
         .sg-footer-wordmark-wrap::before {
+
             background: linear-gradient(
+
                 90deg,
+
                 rgba(255, 255, 255, 0) 0%,
+
                 rgba(203, 213, 225, 0.24) 22%,
+
                 {{ site_settings.accent_color }} 50%,
+
                 rgba(203, 213, 225, 0.24) 78%,
+
                 rgba(255, 255, 255, 0) 100%
+
             ) !important;
+
         }
 
         /* Halftone spotlight panels & drifting warm tiles */
+
         .sg-hub-panel, .sg-how-visual {
+
             background-color: color-mix(in srgb, {{ site_settings.accent_strong_color }} 14%, {{ site_settings.bg_color }}) !important;
+
             background-image:
+
                 radial-gradient(circle at 50% 0%, color-mix(in srgb, {{ site_settings.accent_strong_color }} 28%, transparent), transparent 65%),
+
                 radial-gradient(color-mix(in srgb, {{ site_settings.accent_color }} 18%, transparent) 1px, transparent 1px) !important;
+
         }
+
         .sg-drift-tile-warm {
+
             background:
+
                 radial-gradient(circle at 30% 25%, color-mix(in srgb, {{ site_settings.accent_strong_color }} 26%, transparent), transparent 65%),
+
                 color-mix(in srgb, {{ site_settings.accent_strong_color }} 10%, {{ site_settings.surface_color }}) !important;
+
             border-color: color-mix(in srgb, {{ site_settings.accent_color }} 26%, transparent) !important;
+
         }
 
         /* Giant footer brand wordmark */
+
         .sg-footer-wordmark {
+
             background-image:
+
                 radial-gradient(circle at 50% 62%, color-mix(in srgb, {{ site_settings.accent_color }} 45%, transparent) 0%, color-mix(in srgb, {{ site_settings.accent_strong_color }} 22%, transparent) 38%, transparent 65%),
+
                 linear-gradient(
+
                     180deg,
+
                     color-mix(in srgb, {{ site_settings.accent_color }} 34%, transparent) 0%,
+
                     color-mix(in srgb, {{ site_settings.accent_color }} 20%, transparent) 48%,
+
                     rgba(255, 255, 255, 0.08) 49%,
+
                     color-mix(in srgb, {{ site_settings.accent_color }} 44%, transparent) 51%,
+
                     color-mix(in srgb, {{ site_settings.accent_strong_color }} 20%, transparent) 78%,
+
                     rgba(17, 17, 21, 0.08) 100%
+
                 ) !important;
+
         }
 
         /* Dynamic Signal Type neon glow */
+
         @keyframes sgSignalType {
+
             0% { opacity: 0.12; text-shadow: none; }
+
             12% { opacity: 0.95; text-shadow: 0 0 10px color-mix(in srgb, {{ site_settings.accent_color }} 75%, transparent); }
+
             18% { opacity: 0.18; text-shadow: none; }
+
             30% { opacity: 1; text-shadow: 0 0 14px color-mix(in srgb, {{ site_settings.accent_color }} 85%, transparent), 0 0 28px color-mix(in srgb, {{ site_settings.accent_strong_color }} 50%, transparent); }
+
             42% { opacity: 0.45; text-shadow: none; }
+
             62%, 100% { opacity: 1; text-shadow: 0 0 10px color-mix(in srgb, {{ site_settings.accent_color }} 42%, transparent), 0 0 20px color-mix(in srgb, {{ site_settings.accent_strong_color }} 22%, transparent); }
+
         }
+
         @keyframes sgMetalToOrange {
+
             0% { background-color: #1c1f24; filter: saturate(0) brightness(1.06); }
+
             100% { background-color: color-mix(in srgb, {{ site_settings.accent_strong_color }} 14%, {{ site_settings.bg_color }}); filter: saturate(1) brightness(1); }
+
         }
+
     </style>
+
     {% endif %}
+
     {% block extra_css %}
+
 <style>
+
     .dot-grid-bg {
+
         background-color: #111115;
+
     }
+
     #navbarNav.is-open,
+
     #mobileSearchContainer.is-open {
+
         opacity: 1;
+
         transform: translateY(0);
+
         pointer-events: auto;
+
     }
+
 </style>
+
 {% endblock %}
+
 </head>
+
 <body data-theme="dark" style="background-color: #111115;" class="bg-dark text-white min-h-screen flex flex-col dot-grid-bg {% if request.resolver_match.url_name == 'home' %}home-page{% endif %}">
+
     <!-- Navigation (sticky top, floats cleanly while scrolling) -->
+
     <nav class="sticky top-0 z-[1000] w-full py-2 lg-toolbar">
+
         <div class="w-11/12 max-w-6xl mx-auto flex items-center justify-between px-4">
+
             <div class="flex items-center gap-6">
+
                 <a class="zeyada-regular text-2xl leading-none font-normal tracking-wide py-0.5 px-2 rounded-md text-orange-300" href="{% url 'blog:home' %}">Stegode</a>
 
                 <!-- Desktop Navigation Links -->
+
                 <div class="hidden lg:flex items-center gap-5 text-sm text-slate-300">
+
                     <a href="{% url 'blog:about' %}" class="transition-colors {% if request.resolver_match.url_name == 'about' %}text-orange-300 font-semibold border-b-2 border-orange-300 pb-0.5{% else %}hover:text-white{% endif %}">About</a>
+
                     <a href="{% url 'blog:contact' %}" class="transition-colors {% if request.resolver_match.url_name == 'contact' %}text-orange-300 font-semibold border-b-2 border-orange-300 pb-0.5{% else %}hover:text-white{% endif %}">Contact</a>
+
+                    {% if request.resolver_match.url_name != 'contributors' %}
+
                     <span class="h-4 w-px bg-white/15"></span>
+
                     <div class="inline-flex items-center gap-1.5">
+
                         <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub Repository" class="inline-flex items-center text-slate-300 hover:text-white transition-colors">
+
                             <i class="bi bi-github text-lg"></i>
+
                         </a>
-                        <a href="{% url 'blog:contributors' %}" id="navContributorCount" title="View Contributors" class="text-xs font-semibold {% if request.resolver_match.url_name == 'contributors' %}text-orange-200 underline underline-offset-4{% else %}text-orange-300{% endif %}">1</a>
+
+                        <a href="{% url 'blog:contributors' %}" id="navContributorCount" title="View Contributors" class="text-xs font-semibold text-orange-300">1</a>
+
                     </div>
-                    {% if user.is_authenticated %}
-                    <span class="h-4 w-px bg-white/15"></span>
-                    <a href="{% url 'chat:inbox' %}" class="transition-colors {% if request.resolver_match.app_name == 'chat' %}text-orange-300 font-semibold border-b-2 border-orange-300 pb-0.5{% else %}hover:text-white{% endif %}">Chat</a>
-                    <a href="{% url 'hub:index' %}" class="transition-colors {% if request.resolver_match.app_name == 'hub' %}text-orange-300 font-semibold border-b-2 border-orange-300 pb-0.5{% else %}hover:text-white{% endif %}">Dev Hub</a>
-                    <a href="{% url 'meetings:index' %}" class="transition-colors {% if request.resolver_match.app_name == 'meetings' %}text-orange-300 font-semibold border-b-2 border-orange-300 pb-0.5{% else %}hover:text-white{% endif %}">Meetings</a>
+
                     {% endif %}
+
+                    {% if user.is_authenticated %}
+
+                    <span class="h-4 w-px bg-white/15"></span>
+
+                    <a href="{% url 'chat:inbox' %}" class="transition-colors {% if request.resolver_match.app_name == 'chat' %}text-orange-300 font-semibold border-b-2 border-orange-300 pb-0.5{% else %}hover:text-white{% endif %}">Chat</a>
+
+                    <a href="{% url 'hub:index' %}" class="transition-colors {% if request.resolver_match.app_name == 'hub' %}text-orange-300 font-semibold border-b-2 border-orange-300 pb-0.5{% else %}hover:text-white{% endif %}">Dev Hub</a>
+
+                    <a href="{% url 'meetings:index' %}" class="transition-colors {% if request.resolver_match.app_name == 'meetings' %}text-orange-300 font-semibold border-b-2 border-orange-300 pb-0.5{% else %}hover:text-white{% endif %}">Meetings</a>
+
+                    {% endif %}
+
                 </div>
+
             </div>
 
             <!-- Desktop Search and Auth Links -->
+
             <div class="hidden lg:flex items-center gap-3">
+
                 {% if user.is_authenticated or request.resolver_match.url_name == 'contributors' %}
+
                 <form class="flex" id="headerSearchForm" action="{% if request.resolver_match.app_name == 'hub' %}{% url 'hub:index' %}{% elif request.resolver_match.app_name == 'meetings' %}{% url 'meetings:index' %}{% elif request.resolver_match.url_name == 'contributors' %}{% url 'blog:contributors' %}{% else %}{% url 'blog:home' %}{% endif %}" method="{% if request.resolver_match.app_name == 'meetings' %}post{% else %}get{% endif %}">
+
                     {% if request.resolver_match.app_name == 'meetings' %}{% csrf_token %}{% endif %}
+
                     <div class="relative flex items-center flex-grow">
+
                         {% if request.resolver_match.app_name == 'hub' %}
+
                         <span class="text-[10px] font-semibold uppercase tracking-wide text-orange-300 mr-2 flex-shrink-0">Repos</span>
+
                         {% elif request.resolver_match.app_name == 'meetings' %}
+
                         <span class="text-[10px] font-semibold uppercase tracking-wide text-orange-300 mr-2 flex-shrink-0">Code</span>
+
                         {% elif request.resolver_match.url_name == 'contributors' %}
+
                         <span class="text-[10px] font-semibold uppercase tracking-wide text-orange-300 mr-2 flex-shrink-0">GitHub</span>
+
                         {% endif %}
+
                         <input class="w-48 px-3.5 py-1.5 pr-9 text-sm rounded-md border border-white/15 bg-[#0b0d12] text-white placeholder-slate-500 focus:outline-none focus:border-orange-300/60 {% if request.resolver_match.app_name == 'meetings' %}font-mono{% endif %}" type="{% if request.resolver_match.app_name == 'meetings' %}text{% else %}search{% endif %}" name="{% if request.resolver_match.app_name == 'meetings' %}code{% else %}q{% endif %}" value="{% if request.resolver_match.app_name == 'hub' %}{{ q }}{% elif request.resolver_match.url_name == 'contributors' %}{{ request.GET.q }}{% endif %}" placeholder="{% if request.resolver_match.app_name == 'hub' %}Search repos (Ctrl + K){% elif request.resolver_match.app_name == 'meetings' %}Join room code (Ctrl + K){% elif request.resolver_match.url_name == 'contributors' %}GitHub username...{% else %}Search (Ctrl + K){% endif %}" aria-label="Search" id="desktopSearchInput">
+
                         <button class="absolute right-0 top-0 h-full px-2.5 text-slate-400 rounded-r-md bg-transparent focus:outline-none" type="submit">
+
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+
                             </svg>
+
                         </button>
+
                     </div>
+
                 </form>
+
                 {% endif %}
+
                 {% block navbar_auth_links %}
+
                 {% if user.is_authenticated %}
+
                 <div class="relative group">
+
                     <a class="flex items-center px-3 py-1 text-white hover:text-primary transition-colors duration-200 rounded-md cursor-pointer" id="navbarDropdown" role="button" title="{{ user.username }}">
+
                         {% if user.profile_picture %}
+
                         <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}" class="w-8 h-8 rounded-full object-cover border-2 border-gray-700 shadow-md" loading="lazy">
+
                         {% else %}
+
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+
                             <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+
                         </svg>
+
                         {% endif %}
+
                     </a>
+
                     <ul class="absolute right-0 mt-2 w-56 bg-[#141418] rounded-md shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-[1100] py-1 text-sm">
+
                         <li class="px-3.5 py-2 border-b border-white/10 mb-1">
+
                             <div class="font-semibold text-white truncate">{{ user.full_name|default:user.username }}</div>
+
                             <div class="text-xs text-slate-400 truncate">@{{ user.username }}</div>
+
                         </li>
+
                         <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:profile' %}"><i class="bi bi-person text-orange-300 w-4 text-center"></i>Profile</a></li>
+
                         <li><a class="flex items-center justify-between px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:notifications' %}"><span class="flex items-center gap-2.5"><i class="bi bi-bell text-orange-300 w-4 text-center"></i>Notifications</span>{% if unread_notifications_count %}<span class="text-[11px] text-orange-300 font-bold">{{ unread_notifications_count }}</span>{% endif %}</a></li>
+
                         <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'blog:saved_posts' %}"><i class="bi bi-bookmark text-orange-300 w-4 text-center"></i>Saved Posts</a></li>
+
                         <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:my_friends' %}"><i class="bi bi-people text-orange-300 w-4 text-center"></i>My Friends</a></li>
+
                         {% if user.is_staff %}
+
                         <li class="my-1 border-t border-white/10"></li>
+
                         <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock text-orange-300 w-4 text-center"></i>Admin Panel</a></li>
+
                         {% endif %}
+
                         <li class="my-1 border-t border-white/10"></li>
+
                         <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-red-400 hover:bg-white/5" href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-right w-4 text-center"></i>Logout</a></li>
+
                     </ul>
+
                 </div>
+
                 {% else %}
+
                 <a href="{% url 'accounts:login' %}" class="sg-btn-outline !py-1.5 !px-4 text-sm">Sign in</a>
+
                 <a href="{% url 'accounts:register' %}" class="sg-btn-primary !py-1.5 !px-4 text-sm">Sign up for free</a>
+
                 {% endif %}
+
                 {% endblock %}
+
             </div>
 
             <!-- Mobile Hamburger and Search Icons -->
+
             <div class="flex lg:hidden items-center space-x-2">
+
                 <button class="text-white p-2 focus:outline-none" id="mobileSearchToggle">
+
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+
                         <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+
                     </svg>
+
                 </button>
+
                 <button class="text-white p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-white" type="button" id="navbarToggle">
+
                     <span class="block h-0.5 w-6 bg-white mb-1"></span>
+
                     <span class="block h-0.5 w-6 bg-white mb-1"></span>
+
                     <span class="block h-0.5 w-6 bg-white"></span>
+
                 </button>
+
             </div>
+
         </div>
 
         <!-- Mobile Menu (Hidden by default) -->
+
         <div id="navbarNav" class="absolute top-full left-0 w-full bg-[#141418] border-b border-white/12 z-[1100] py-3 px-4 lg:hidden shadow-2xl transition-all duration-200 ease-in-out opacity-0 -translate-y-2 pointer-events-none">
+
             <ul class="flex flex-col space-y-0.5 text-sm">
+
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'blog:home' %}"><i class="bi bi-house text-orange-300 w-4 text-center"></i>Home</a></li>
+
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'blog:about' %}"><i class="bi bi-info-circle text-orange-300 w-4 text-center"></i>About</a></li>
+
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'blog:contact' %}"><i class="bi bi-envelope text-orange-300 w-4 text-center"></i>Contact</a></li>
+
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'blog:contributors' %}"><i class="bi bi-github text-orange-300 w-4 text-center"></i>Contributors</a></li>
+
                 {% if user.is_authenticated %}
+
                 <li class="my-1 border-t border-white/10"></li>
+
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'accounts:profile' %}"><i class="bi bi-person text-orange-300 w-4 text-center"></i>Profile</a></li>
+
                 <li><a class="flex items-center justify-between px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'accounts:notifications' %}"><span class="flex items-center gap-2.5"><i class="bi bi-bell text-orange-300 w-4 text-center"></i>Notifications</span>{% if unread_notifications_count %}<span class="text-xs text-orange-300 font-bold">{{ unread_notifications_count }}</span>{% endif %}</a></li>
+
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'chat:inbox' %}"><i class="bi bi-chat-dots text-orange-300 w-4 text-center"></i>Messages</a></li>
+
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'hub:index' %}"><i class="bi bi-code-slash text-orange-300 w-4 text-center"></i>Dev Hub</a></li>
+
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'meetings:index' %}"><i class="bi bi-camera-video text-orange-300 w-4 text-center"></i>Meetings</a></li>
+
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'blog:saved_posts' %}"><i class="bi bi-bookmark text-orange-300 w-4 text-center"></i>Saved Posts</a></li>
+
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'accounts:my_friends' %}"><i class="bi bi-people text-orange-300 w-4 text-center"></i>My Friends</a></li>
+
                 {% if user.is_staff %}
+
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock text-orange-300 w-4 text-center"></i>Admin Panel</a></li>
+
                 {% endif %}
+
                 <li class="my-1 border-t border-white/10"></li>
+
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-red-400 hover:bg-white/5 rounded-md w-full" href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-right w-4 text-center"></i>Logout</a></li>
+
                 {% else %}
+
                 <li class="my-1 border-t border-white/10"></li>
+
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'accounts:login' %}"><i class="bi bi-box-arrow-in-right text-orange-300 w-4 text-center"></i>Sign in</a></li>
+
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-orange-300 font-semibold hover:bg-white/5 rounded-md w-full" href="{% url 'accounts:register' %}"><i class="bi bi-person-plus w-4 text-center"></i>Sign up for free</a></li>
+
                 {% endif %}
+
             </ul>
+
         </div>
 
         <!-- Mobile Search Box (Hidden by default) -->
+
         <div id="mobileSearchContainer" class="absolute top-full left-0 w-full mt-2 bg-[#141418] border border-white/15 z-[1100] p-4 lg:hidden rounded-lg shadow-2xl transition-all duration-300 ease-in-out opacity-0 -translate-y-4 pointer-events-none">
+
             <form class="flex" action="{% if request.resolver_match.app_name == 'hub' %}{% url 'hub:index' %}{% elif request.resolver_match.app_name == 'meetings' %}{% url 'meetings:index' %}{% elif request.resolver_match.url_name == 'contributors' %}{% url 'blog:contributors' %}{% else %}{% url 'blog:home' %}{% endif %}" method="{% if request.resolver_match.app_name == 'meetings' %}post{% else %}get{% endif %}">
+
                 {% if request.resolver_match.app_name == 'meetings' %}{% csrf_token %}{% endif %}
+
                 <div class="relative flex-grow">
+
                     <input class="w-full px-3.5 py-2 pr-10 text-sm rounded-md border border-white/15 bg-[#0b0d12] text-white placeholder-slate-500 focus:outline-none focus:border-orange-300/60 {% if request.resolver_match.app_name == 'meetings' %}font-mono{% endif %}" type="{% if request.resolver_match.app_name == 'meetings' %}text{% else %}search{% endif %}" name="{% if request.resolver_match.app_name == 'meetings' %}code{% else %}q{% endif %}" value="{% if request.resolver_match.app_name == 'hub' %}{{ q }}{% elif request.resolver_match.url_name == 'contributors' %}{{ request.GET.q }}{% endif %}" placeholder="{% if request.resolver_match.app_name == 'hub' %}Search repos...{% elif request.resolver_match.app_name == 'meetings' %}Join room code...{% elif request.resolver_match.url_name == 'contributors' %}GitHub username...{% else %}Search...{% endif %}" aria-label="Search">
+
                     <button class="absolute right-0 top-0 h-full px-3 text-slate-400 hover:text-orange-300 rounded-r-md bg-transparent focus:outline-none" type="submit">
+
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+
                             <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+
                         </svg>
+
                     </button>
+
                 </div>
+
             </form>
+
         </div>
+
     </nav>
 
     <!-- Messages -->
+
     {% if messages %}
+
     <div class="w-11/12 max-w-6xl mx-auto mt-2 px-4">
+
         {% for message in messages %}
+
         <div class="message-alert relative flex items-center gap-2 px-3 py-2 text-sm border-l-2 {% if message.tags == 'success' %}border-orange-300 text-orange-200{% elif message.tags == 'error' %}border-red-400 text-red-300{% elif message.tags == 'warning' %}border-amber-300 text-amber-200{% else %}border-orange-300 text-slate-200{% endif %}" role="alert">
+
             <i class="bi {% if message.tags == 'success' %}bi-check-circle text-orange-300{% elif message.tags == 'error' %}bi-exclamation-circle text-red-400{% elif message.tags == 'warning' %}bi-exclamation-triangle text-amber-300{% else %}bi-info-circle text-orange-300{% endif %}"></i>
+
             <span>{{ message }}</span>
+
         </div>
+
         {% endfor %}
+
     </div>
+
     <script>
+
         document.addEventListener('DOMContentLoaded', function() {
+
             const messageAlerts = document.querySelectorAll('.message-alert');
+
             messageAlerts.forEach(function(alert) {
+
                 setTimeout(function() {
+
                     alert.style.transition = 'opacity 0.5s ease-out';
+
                     alert.style.opacity = '0';
+
                     setTimeout(function() {
+
                         alert.style.display = 'none';
+
                     }, 500); // Wait for fade out to complete
+
                 }, 2000); // 2 seconds
+
             });
+
         });
+
     </script>
+
     {% endif %}
 
     <!-- Main content -->
+
     <main class="sg-frame-band flex-grow lg-layer">
+
         <div class="sg-frame-inner py-6 sm:py-8">
+
             <span class="sg-frame-tick sg-frame-tick-tl" aria-hidden="true"></span>
+
             <span class="sg-frame-tick sg-frame-tick-tr" aria-hidden="true"></span>
+
             <span class="sg-frame-tick sg-frame-tick-bl" aria-hidden="true"></span>
+
             <span class="sg-frame-tick sg-frame-tick-br" aria-hidden="true"></span>
+
             {% block content %}{% endblock %}
+
         </div>
+
     </main>
 
     <!-- Footer -->
+
     <footer class="lg-layer mt-auto relative overflow-hidden {% if user.is_authenticated %}py-3{% else %}pt-4 pb-4{% endif %}">
+
         {% if not user.is_authenticated %}
+
         <div class="sg-footer-wordmark-wrap" aria-hidden="true">
+
             <span class="sg-footer-wordmark">Stegode</span>
+
         </div>
+
         {% endif %}
+
         <div class="relative z-10 w-11/12 max-w-6xl mx-auto px-4 text-white">
+
             {% if not user.is_authenticated %}
+
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
                 <!-- Brand -->
+
                 <div>
+
                     <a href="{% url 'blog:home' %}" class="zeyada-regular inline-block text-3xl leading-none font-normal tracking-wide text-orange-300 mb-2">
+
                         Stegode
+
                     </a>
+
                     <p class="text-sm text-slate-300/80 leading-relaxed">
+
                         Code, share, connect, and meet — all in one workspace.
+
                     </p>
+
                 </div>
 
                 <!-- Quick links -->
+
                 <div>
+
                     <h5 class="text-xs font-semibold uppercase tracking-wider text-white mb-2.5">Quick Links</h5>
+
                     <ul class="space-y-1.5 text-sm text-slate-300/80">
+
                         <li><a href="{% url 'accounts:forgot_password' %}" class="hover:text-orange-300 transition">Reset Password</a></li>
+
                         <li><a href="{% url 'accounts:qr_login' %}" class="hover:text-orange-300 transition">QR Login</a></li>
+
                         <li><a href="https://github.com/abhinavgautam08/Stegode/issues" target="_blank" rel="noopener" class="hover:text-orange-300 transition">Issues</a></li>
+
                     </ul>
+
                 </div>
 
                 <!-- Social links (from Admin -> Site Settings) -->
+
                 <div>
+
                     <h5 class="text-xs font-semibold uppercase tracking-wider text-white mb-2.5">Connect</h5>
+
                     <div class="flex flex-wrap items-center gap-3.5">
+
                         {% for social in site_settings.social_links %}
+
                         <a href="{{ social.url }}" target="_blank" rel="noopener" aria-label="{{ social.name }}" title="{{ social.name }}" class="flex items-center justify-center text-slate-200 hover:text-orange-300 transition-colors">
+
                             <i class="bi {{ social.icon }} text-lg"></i>
+
                         </a>
+
                         {% empty %}
+
                         <span class="text-xs text-slate-500">Configure links in Admin → Site Settings.</span>
+
                         {% endfor %}
+
                     </div>
+
                     {% if request.resolver_match.url_name != 'contributors' %}
+
                     <div class="flex flex-wrap items-center gap-2 mt-3 text-xs">
+
                         <a href="{% url 'blog:contributors' %}" class="text-orange-300 font-semibold whitespace-nowrap hover:underline">
+
                             Contributors <span id="footerContributorsCount" class="text-slate-400 font-normal">(1)</span>
+
                         </a>
+
                         <div id="footerContributorsList" class="flex items-center gap-1.5">
+
                             <a href="https://github.com/abhinavgautam08" target="_blank" rel="noopener" title="@abhinavgautam08" class="block w-5 h-5 rounded overflow-hidden border border-white/15 bg-[#0b0d12]">
+
                                 <img src="https://github.com/abhinavgautam08.png?size=64" alt="abhinavgautam08" class="w-full h-full object-cover" loading="lazy">
+
                             </a>
+
                         </div>
+
                     </div>
+
                     {% endif %}
+
                     <p class="text-xs text-slate-400 mt-2">
+
                         Tip: Press <kbd class="px-1.5 py-0.5 text-[11px] bg-white/10 border border-white/20 rounded">Ctrl+K</kbd> anytime to search.
+
                     </p>
+
                 </div>
+
             </div>
+
             {% endif %}
+
             <div class="flex flex-col md:flex-row items-center justify-between gap-y-2 gap-x-6 text-xs text-slate-400 {% if not user.is_authenticated %}mt-6{% endif %}">
+
                 <div class="flex items-center gap-2 whitespace-nowrap">
+
                     <span>&copy; {% now "Y" %} Stegode. All rights reserved.</span>
+
                     <span class="text-slate-600" aria-hidden="true">&middot;</span>
+
                     <a href="https://github.com/abhinavgautam08/Stegode/blob/main/LICENSE" target="_blank" rel="noopener" class="text-slate-300 hover:text-orange-300 hover:underline transition">License</a>
+
                 </div>
+
                 <div class="flex items-center gap-2 whitespace-nowrap">
+
                     <span>Built for developers, creators &amp; teams.</span>
+
                     <span class="text-slate-600" aria-hidden="true">&middot;</span>
+
                     <span>
+
                         With love by
+
                         <a href="https://x.com/abhinavgautam08" target="_blank" rel="noopener" class="text-orange-300 font-medium hover:underline">@abhinavgautam08</a>
+
                     </span>
+
                 </div>
+
             </div>
+
         </div>
+
     </footer>
 
     <!-- Custom JavaScript -->
+
     <script>
+
         document.addEventListener('DOMContentLoaded', function() {
+
             // Mobile search toggle functionality
+
             const searchToggle = document.getElementById('mobileSearchToggle');
+
             const mobileSearchContainer = document.getElementById('mobileSearchContainer');
+
             const navbarNav = document.getElementById('navbarNav'); // Get navbarNav here
 
             if (searchToggle && mobileSearchContainer && navbarNav) {
+
                 searchToggle.addEventListener('click', function() {
+
                     // If navbarNav is open, close it first
+
                     if (navbarNav.classList.contains('is-open')) {
+
                         navbarNav.classList.remove('is-open');
+
                     }
+
                     mobileSearchContainer.classList.toggle('is-open');
+
                     if (mobileSearchContainer.classList.contains('is-open')) {
+
                         mobileSearchContainer.querySelector('input').focus();
+
                     }
+
                 });
+
             }
 
             // Navbar toggle functionality
+
             const navbarToggle = document.getElementById('navbarToggle');
+
             // navbarNav is already defined above
 
             if (navbarToggle && navbarNav && mobileSearchContainer) { // Ensure mobileSearchContainer is also available
+
                 navbarToggle.addEventListener('click', function() {
+
                     // If mobileSearchContainer is open, close it first
+
                     if (mobileSearchContainer.classList.contains('is-open')) {
+
                         mobileSearchContainer.classList.remove('is-open');
+
                     }
+
                     navbarNav.classList.toggle('is-open');
+
                 });
+
             }
 
             // Active link effect for mobile menu
+
             const currentPath = window.location.pathname;
+
             const mobileNavLinks = document.querySelectorAll('#navbarNav a');
 
             mobileNavLinks.forEach(link => {
+
                 if (link.getAttribute('href') === currentPath) {
+
                     link.classList.add('text-active-link');
+
                 }
+
             });
 
             // Ctrl+K shortcut for search
+
             document.addEventListener('keydown', function(event) {
+
                 if (event.ctrlKey && event.key === 'k') {
+
                     event.preventDefault(); // Prevent default browser behavior (e.g., opening search bar)
+
                     const desktopSearchInput = document.getElementById('desktopSearchInput');
+
                     if (desktopSearchInput) {
+
                         desktopSearchInput.focus();
+
                     }
+
                 }
+
             });
 
             // Live GitHub contributor count badge next to navbar GitHub icon & compact footer strip
+
             const navCountEl = document.getElementById('navContributorCount');
+
             const footerCountEl = document.getElementById('footerContributorsCount');
+
             const footerListEl = document.getElementById('footerContributorsList');
+
             if (navCountEl || footerListEl) {
+
                 const key = 'stegode_gh_contributors_all_v1';
+
                 const ttl = 30 * 60 * 1000;
 
                 function applyContributors(data) {
+
                     if (!Array.isArray(data) || !data.length) return;
+
                     if (navCountEl) navCountEl.textContent = data.length;
+
                     if (footerCountEl) footerCountEl.textContent = '(' + data.length + ')';
+
                     if (footerListEl) {
+
                         footerListEl.innerHTML = '';
+
                         data.slice(0, 8).forEach(function(person) {
+
                             if (!person || !person.login || !person.avatar_url) return;
+
                             const link = document.createElement('a');
+
                             link.href = person.html_url || ('https://github.com/' + person.login);
+
                             link.target = '_blank';
+
                             link.rel = 'noopener';
+
                             link.title = '@' + person.login + (person.contributions ? ' (' + person.contributions + ' commits)' : '');
+
                             link.className = 'block w-6 h-6 rounded overflow-hidden border border-white/15 bg-[#0b0d12]';
+
                             const img = document.createElement('img');
+
                             img.src = person.avatar_url + (person.avatar_url.includes('?') ? '&' : '?') + 's=64';
+
                             img.alt = person.login;
+
                             img.loading = 'lazy';
+
                             img.className = 'w-full h-full object-cover';
+
                             link.appendChild(img);
+
                             footerListEl.appendChild(link);
+
                         });
+
                     }
+
                 }
 
                 let applied = false;
+
                 try {
+
                     const cached = JSON.parse(sessionStorage.getItem(key) || 'null');
+
                     if (cached && Date.now() - cached.ts < ttl && Array.isArray(cached.data) && cached.data.length) {
+
                         applyContributors(cached.data);
+
                         applied = true;
+
                     }
+
                 } catch (e) {}
+
                 if (!applied) {
+
                     fetch('https://api.github.com/repos/abhinavgautam08/Stegode/contributors?per_page=100')
+
                         .then(function(res) { return res.ok ? res.json() : null; })
+
                         .then(function(data) {
+
                             if (!Array.isArray(data) || !data.length) return;
+
                             applyContributors(data);
+
                             try {
+
                                 sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data: data }));
+
                             } catch (e) {}
+
                         })
+
                         .catch(function() {});
+
                 }
+
             }
 
             // Password show/hide eye toggle for all password fields
+
             document.querySelectorAll('input[type="password"]').forEach(function(input) {
+
                 if (input.dataset.toggleAttached) return;
+
                 input.dataset.toggleAttached = '1';
 
                 const wrapper = document.createElement('div');
+
                 wrapper.className = 'relative flex items-center';
+
                 input.parentNode.insertBefore(wrapper, input);
+
                 wrapper.appendChild(input);
+
                 input.classList.add('pr-10');
 
                 const btn = document.createElement('button');
+
                 btn.type = 'button';
+
                 btn.setAttribute('aria-label', 'Show password');
+
                 btn.className = 'absolute right-3 text-slate-400 hover:text-orange-300 focus:outline-none transition-colors';
+
                 btn.innerHTML = '<i class="bi bi-eye text-base"></i>';
 
                 btn.addEventListener('click', function() {
+
                     const isHidden = input.type === 'password';
+
                     input.type = isHidden ? 'text' : 'password';
+
                     btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+
                     btn.innerHTML = isHidden
+
                         ? '<i class="bi bi-eye-slash text-base"></i>'
+
                         : '<i class="bi bi-eye text-base"></i>';
+
                 });
 
                 wrapper.appendChild(btn);
+
             });
+
         });
+
     </script>
+
     {% block extra_js %}{% endblock %}
+
 {% block floating_button %}{% endblock %}
 
     <!-- Command palette (Ctrl+K) -->
+
     <div id="cmdPalette" class="fixed inset-0 z-[1400] hidden items-start justify-center pt-[12vh] px-4" style="background: rgba(8, 9, 12, 0.78);" role="dialog" aria-modal="true" aria-label="Quick navigation">
+
         <div class="w-full max-w-lg rounded-lg border border-white/15 bg-[#16171d] shadow-2xl overflow-hidden">
+
             <form id="cmdSearchForm" action="{% url 'blog:home' %}" method="get" class="flex items-center gap-2 px-4 py-3 border-b border-white/10">
+
                 <i class="bi bi-search text-orange-300 text-sm"></i>
+
                 <input id="cmdPaletteInput" type="text" name="q" autocomplete="off" placeholder="Jump to a page or press Enter to search..." class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none">
+
                 <kbd class="px-1.5 py-0.5 text-[10px] text-slate-400 bg-white/5 border border-white/10 rounded">ESC</kbd>
+
             </form>
+
             <ul id="cmdPaletteList" class="max-h-72 overflow-y-auto py-2 text-sm">
+
                 <li><a href="{% url 'blog:home' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-house text-orange-300 w-4 text-center"></i><span>Home Feed</span></a></li>
+
                 <li><a href="{% url 'hub:index' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-code-square text-orange-300 w-4 text-center"></i><span>Developer Hub</span></a></li>
+
                 <li><a href="{% url 'chat:inbox' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-chat-dots text-orange-300 w-4 text-center"></i><span>Messages</span></a></li>
+
                 <li><a href="{% url 'meetings:index' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-camera-video text-orange-300 w-4 text-center"></i><span>Video Meetings</span></a></li>
+
                 <li><a href="{% url 'blog:contributors' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-people text-orange-300 w-4 text-center"></i><span>Contributors</span></a></li>
+
                 {% if user.is_authenticated %}
+
                 <li><a href="{% url 'blog:create_post' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-plus-circle text-orange-300 w-4 text-center"></i><span>Create Post</span></a></li>
+
                 <li><a href="{% url 'blog:user_posts' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-stickies text-orange-300 w-4 text-center"></i><span>My Posts</span></a></li>
+
                 <li><a href="{% url 'blog:saved_posts' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-bookmark text-orange-300 w-4 text-center"></i><span>Saved Posts</span></a></li>
+
                 <li><a href="{% url 'accounts:profile' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-person-circle text-orange-300 w-4 text-center"></i><span>My Profile</span></a></li>
+
                 <li><a href="{% url 'accounts:friend_requests' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-person-plus text-orange-300 w-4 text-center"></i><span>Friend Requests</span></a></li>
+
                 <li><a href="{% url 'accounts:notifications' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-bell text-orange-300 w-4 text-center"></i><span>Notifications</span></a></li>
+
                 {% if user.is_staff %}
+
                 <li><a href="{% url 'admin:index' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-shield-lock text-orange-300 w-4 text-center"></i><span>Admin Panel</span></a></li>
+
                 {% endif %}
+
                 {% else %}
+
                 <li><a href="{% url 'accounts:login' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-box-arrow-in-right text-orange-300 w-4 text-center"></i><span>Sign In</span></a></li>
+
                 <li><a href="{% url 'accounts:register' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-person-plus text-orange-300 w-4 text-center"></i><span>Create Account</span></a></li>
+
                 <li><a href="{% url 'accounts:qr_login' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-qr-code text-orange-300 w-4 text-center"></i><span>QR Login</span></a></li>
+
                 {% endif %}
+
             </ul>
+
         </div>
+
     </div>
+
     <script>
+
         (function() {
+
             const modal = document.getElementById('cmdPalette');
+
             const input = document.getElementById('cmdPaletteInput');
+
             const items = Array.from(document.querySelectorAll('#cmdPaletteList .cmd-item'));
+
             if (!modal || !input) return;
 
             let activeIndex = -1;
+
             const visibleItems = () => items.filter(el => el.parentElement.style.display !== 'none');
 
             function updateHighlight() {
+
                 const list = visibleItems();
+
                 items.forEach(el => el.classList.remove('bg-white/10'));
+
                 if (activeIndex >= 0 && list[activeIndex]) {
+
                     list[activeIndex].classList.add('bg-white/10');
+
                     list[activeIndex].scrollIntoView({ block: 'nearest' });
+
                 }
+
             }
 
             function openPalette() {
+
                 modal.classList.remove('hidden');
+
                 modal.classList.add('flex');
+
                 input.value = '';
+
                 items.forEach(el => { el.parentElement.style.display = ''; });
+
                 activeIndex = -1;
+
                 updateHighlight();
+
                 setTimeout(() => input.focus(), 10);
+
             }
 
             function closePalette() {
+
                 modal.classList.add('hidden');
+
                 modal.classList.remove('flex');
+
             }
 
             document.addEventListener('keydown', function(e) {
+
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+
                     e.preventDefault();
+
                     modal.classList.contains('hidden') ? openPalette() : closePalette();
+
                 } else if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+
                     closePalette();
+
                 }
+
             });
 
             modal.addEventListener('click', function(e) {
+
                 if (e.target === modal) closePalette();
+
             });
 
             input.addEventListener('input', function() {
+
                 const q = input.value.trim().toLowerCase();
+
                 items.forEach(el => {
+
                     el.parentElement.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none';
+
                 });
+
                 activeIndex = -1;
+
                 updateHighlight();
+
             });
 
             input.addEventListener('keydown', function(e) {
+
                 const list = visibleItems();
+
                 if (!list.length) return;
+
                 if (e.key === 'ArrowDown') {
+
                     e.preventDefault();
+
                     activeIndex = (activeIndex + 1) % list.length;
+
                     updateHighlight();
+
                 } else if (e.key === 'ArrowUp') {
+
                     e.preventDefault();
+
                     activeIndex = (activeIndex - 1 + list.length) % list.length;
+
                     updateHighlight();
+
                 } else if (e.key === 'Enter' && activeIndex >= 0 && list[activeIndex]) {
+
                     e.preventDefault();
+
                     window.location.href = list[activeIndex].href;
+
                 }
+
             });
+
         })();
+
     </script>
+
 </body>
+
 </html>
+
+Displaying base.html.
