@@ -4,48 +4,48 @@
 
 {% block content %}
 <div class="max-w-3xl mx-auto px-2 py-2 sm:py-3">
-    <div class="lg-surface rounded-lg p-5 sm:p-7">
-        <div class="flex items-center justify-center gap-3 mb-4">
-            <div class="lg-lens w-10 h-10 rounded-md flex items-center justify-center flex-shrink-0">
-                <i class="bi bi-pencil-square text-xl text-sky-300"></i>
-            </div>
-            <h1 class="text-2xl font-bold text-white">Create Blog Post</h1>
-        </div>
+ <div class="p-5 sm:p-7">
+ <div class="flex items-center justify-center gap-3 mb-4">
+ <div class="lg-lens w-10 h-10 rounded-md flex items-center justify-center flex-shrink-0">
+ <i class="bi bi-pencil-square text-xl text-orange-300"></i>
+ </div>
+ <h1 class="text-2xl font-bold text-white">Create <span class="edu-qld-hand-semibold text-orange-300">Blog Post</span></h1>
+ </div>
 
-        <form method="post" enctype="multipart/form-data" action="/post/create/">
-            {% csrf_token %}
+ <form method="post" enctype="multipart/form-data" action="/post/create/">
+ {% csrf_token %}
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-                <div class="sm:col-span-2">
-                    <label for="title" class="block text-xs font-medium text-slate-200 mb-1">Title</label>
-                    <input type="text" class="lg-input !py-2 !px-3 text-sm" id="title" name="title" placeholder="Give your post a clear title" required>
-                </div>
-                <div>
-                    <label for="privacy" class="block text-xs font-medium text-slate-200 mb-1">Post Privacy</label>
-                    <select class="lg-input !py-2 !px-3 text-sm bg-[#0b0d12]" id="privacy" name="privacy">
-                        <option value="public" selected>Public</option>
-                        <option value="private">Private</option>
-                    </select>
-                </div>
-            </div>
+ <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+ <div class="sm:col-span-2">
+ <label for="title" class="block text-xs font-medium text-slate-200 mb-1">Title</label>
+ <input type="text" class="lg-input !py-2 !px-3 text-sm" id="title" name="title" placeholder="Give your post a clear title" required>
+ </div>
+ <div>
+ <label for="privacy" class="block text-xs font-medium text-slate-200 mb-1">Post Privacy</label>
+ <select class="lg-input !py-2 !px-3 text-sm bg-[#0b0d12]" id="privacy" name="privacy">
+ <option value="public" selected>Public</option>
+ <option value="private">Private</option>
+ </select>
+ </div>
+ </div>
 
-            <div class="mb-3">
-                <label for="content" class="block text-xs font-medium text-slate-200 mb-1">Content</label>
-                <textarea class="lg-input !py-2 !px-3 text-sm h-32 resize-y" id="content" name="content" rows="6" placeholder="Write your story, guide, or idea..." required></textarea>
-            </div>
+ <div class="mb-3">
+ <label for="content" class="block text-xs font-medium text-slate-200 mb-1">Content</label>
+ <textarea class="lg-input !py-2 !px-3 text-sm h-32 resize-y" id="content" name="content" rows="6" placeholder="Write your story, guide, or idea..." required></textarea>
+ </div>
 
-            <div class="mb-4">
-                <label for="image" class="block text-xs font-medium text-slate-200 mb-1">Featured Image</label>
-                <input type="file" class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border file:border-white/25 file:text-xs file:font-semibold file:bg-white/10 file:text-white hover:file:bg-white/20 transition" id="image" name="image" accept="image/*">
-            </div>
+ <div class="mb-4">
+ <label for="image" class="block text-xs font-medium text-slate-200 mb-1">Featured Image</label>
+ <input type="file" class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border file:border-white/25 file:text-xs file:font-semibold file:bg-white/10 file:text-white hover:file:bg-white/20 transition" id="image" name="image" accept="image/*">
+ </div>
 
-            <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-2.5 pt-2">
-                <a href="/" class="lg-btn lg-btn-sm w-full sm:w-auto">Cancel</a>
-                <button type="submit" class="lg-btn lg-btn-filled lg-btn-sm w-full sm:w-auto">
-                    <i class="bi bi-send"></i> Create Post
-                </button>
-            </div>
-        </form>
-    </div>
+ <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-2.5 pt-2">
+ <a href="/" class="lg-btn lg-btn-sm w-full sm:w-auto">Cancel</a>
+ <button type="submit" class="lg-btn lg-btn-filled lg-btn-sm w-full sm:w-auto">
+ <i class="bi bi-send"></i> Create Post
+ </button>
+ </div>
+ </form>
+ </div>
 </div>
 {% endblock %}
