@@ -87,7 +87,7 @@
             </span>
 
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.15] mx-auto mb-3">
-                Build, share &amp; meet — <span class="edu-qld-hand-semibold font-semibold text-orange-300">connected</span>
+                Build, share &amp; meet — <span class="edu-qld-hand-semibold font-semibold text-orange-300 sg-signal-type">connected</span>
             </h1>
 
             <p class="text-sm sm:text-base text-slate-400 max-w-md mx-auto leading-relaxed">
@@ -444,102 +444,6 @@
         </div>
         {% endif %}
     </section>
-
-    {% if not query and not user.is_authenticated %}
-    <div class="sg-metallic-line mb-12"></div>
-
-    <!-- ==================== OPEN SOURCE CTA & CONTRIBUTORS ==================== -->
-    <section class="py-4 mb-6">
-        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div class="max-w-xl text-center md:text-left">
-                <span class="sg-tag mb-2"><i class="bi bi-github"></i> Open Source · MIT</span>
-                <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">Help shape <span class="edu-qld-hand-semibold text-orange-300">Stegode</span></h2>
-                <p class="text-sm text-slate-400 leading-relaxed">
-                    Explore starter issues, read our quick architecture map, and ship your first pull request with automatic CI checks.
-                </p>
-            </div>
-            <div class="flex flex-wrap justify-center gap-5 flex-shrink-0">
-                <a href="https://github.com/abhinavgautam08/Stegode/issues" target="_blank" rel="noopener" class="sg-btn-primary">
-                    Good First Issues <i class="bi bi-arrow-right"></i>
-                </a>
-                <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="sg-btn-outline">
-                    <i class="bi bi-github"></i> View Repo
-                </a>
-            </div>
-        </div>
-
-        <div class="sg-metallic-line my-5"></div>
-
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <a href="{% url 'blog:contributors' %}" class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-orange-300 underline decoration-orange-300/40 underline-offset-4 mb-1">
-                    Contributors <span id="contributorsCount" class="text-slate-400 font-normal"></span> <i class="bi bi-arrow-right"></i>
-                </a>
-                <p class="text-xs text-slate-400">
-                    Anyone who contributes on GitHub appears here automatically.
-                </p>
-            </div>
-            <div id="contributorsList" class="flex flex-wrap items-center gap-2">
-                <a href="https://github.com/abhinavgautam08" target="_blank" rel="noopener" title="@abhinavgautam08" class="block w-10 h-10 rounded-md overflow-hidden border border-white/15 bg-[#0b0d12]">
-                    <img src="https://github.com/abhinavgautam08.png?size=88" alt="abhinavgautam08" class="w-full h-full object-cover" loading="lazy">
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <script>
-        (function() {
-            const listEl = document.getElementById('contributorsList');
-            const countEl = document.getElementById('contributorsCount');
-            if (!listEl) return;
-
-            const cacheKey = 'stegode_gh_contributors_v1';
-            const cacheTtl = 30 * 60 * 1000; // 30 min
-
-            function render(contributors) {
-                if (!Array.isArray(contributors) || !contributors.length) return;
-                if (countEl) countEl.textContent = '(' + contributors.length + ')';
-                listEl.innerHTML = '';
-                contributors.forEach(function(person) {
-                    if (!person || !person.login || !person.avatar_url) return;
-                    const link = document.createElement('a');
-                    link.href = person.html_url || ('https://github.com/' + person.login);
-                    link.target = '_blank';
-                    link.rel = 'noopener';
-                    link.title = '@' + person.login + (person.contributions ? ' (' + person.contributions + ' commits)' : '');
-                    link.className = 'block w-10 h-10 rounded-md overflow-hidden border border-white/15 bg-[#0b0d12]';
-
-                    const img = document.createElement('img');
-                    img.src = person.avatar_url + (person.avatar_url.includes('?') ? '&' : '?') + 's=88';
-                    img.alt = person.login;
-                    img.loading = 'lazy';
-                    img.className = 'w-full h-full object-cover';
-                    link.appendChild(img);
-                    listEl.appendChild(link);
-                });
-            }
-
-            try {
-                const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
-                if (cached && Date.now() - cached.ts < cacheTtl && Array.isArray(cached.data)) {
-                    render(cached.data);
-                    return;
-                }
-            } catch (e) {}
-
-            fetch('https://api.github.com/repos/abhinavgautam08/Stegode/contributors?per_page=18')
-                .then(function(res) { return res.ok ? res.json() : null; })
-                .then(function(data) {
-                    if (!Array.isArray(data) || !data.length) return;
-                    render(data);
-                    try {
-                        sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: data }));
-                    } catch (e) {}
-                })
-                .catch(function() {});
-        })();
-    </script>
-    {% endif %}
 </div>
 {% endblock %}
 
