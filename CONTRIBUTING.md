@@ -48,6 +48,19 @@ Make sure:
 
 ## Finding Something to Work On
 
-Look for issues labeled **`good first issue`** or **`help wanted`** in the [Issues tab](https://github.com/abhinavgautam08/Stegode/issues).
+- New to the codebase? Read [ARCHITECTURE.md](ARCHITECTURE.md) first (2-minute overview of every app, URL prefix, and template folder).
+- Look for issues labeled **`good first issue`** or **`help wanted`** in the [Issues tab](https://github.com/abhinavgautam08/Stegode/issues).
+
+### Where to Look for Common Tasks
+
+| Task | Files |
+| --- | --- |
+| Edit main site theme / glass styles | `static/css/liquid-glass.css`, `templates/base.html` |
+| Edit Django Admin theme / dashboard | `static/css/admin-northern-lights.css`, `templates/admin/` |
+| Add a social/blog feature | `blog/models.py`, `blog/views.py`, `blog/urls.py`, `templates/blog/` |
+| Add a messaging feature | `chat/models.py`, `chat/views.py`, `templates/chat/` |
+| Add a Developer Hub feature | `hub/models.py`, `hub/views.py`, `templates/hub/` |
+| Add a Video Meetings feature | `meetings/models.py`, `meetings/views.py`, `templates/meetings/` |
+| Add tests | `<app>/tests.py` (see `utils/tests.py` for an example) |
 
 By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE).

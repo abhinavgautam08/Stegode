@@ -60,23 +60,52 @@ Stegode is a unified social, developer collaboration, media sharing, and video m
 
 ---
 
+## Quick Route Map
+
+| Route | What It Shows |
+| --- | --- |
+| `/` | Full landing page (guests) or clean community feed (logged in) |
+| `/about/` · `/contact/` | About page and contact form |
+| `/saved/` | Bookmarked posts |
+| `/accounts/login/` · `/accounts/register/` | Auth with show/hide password toggle |
+| `/accounts/profile/` · `/<username>/` | Personal profile (with 2FA modal) and public profile |
+| `/accounts/my-friends/` · `/accounts/friend-requests/` | Friends list and Received/Sent request tabs |
+| `/accounts/notifications/` | Real notifications feed with unread badge |
+| `/chat/` | 1-to-1 Messaging inbox with live polling |
+| `/hub/` | Developer Hub (repositories, code files, issues) |
+| `/meetings/` | Video Meetings (create, schedule, join codes, camera/screen preview) |
+| `/admin/` | Modern Northern Lights **Stegode Admin** dashboard |
+| `/ql` | Admin-only GraphQL explorer |
+
 ## Project Structure
 
 ```text
 Stegode/
-├── accounts/                  # CustomUser, OTP, TOTP 2FA, FriendRequest, profiles, middleware
-├── blog/                      # BlogPost, Comment, home feed, search, signals
-├── blog_project/              # Settings, URLs, WSGI/ASGI, GraphQL schema
-├── static/css/liquid-glass.css# Liquid Glass design system (--lg-* tokens)
-├── templates/                 # Base, blog, and accounts HTML templates
-├── utils/                     # WebP image conversion utility & tests
-├── .env.example               # Environment variables template
-├── Procfile                   # PaaS process definition (runs start.sh)
-├── start.sh                   # Container startup script (DATA_DIR, migrations, Gunicorn)
-├── Dockerfile                 # Optional container build
-├── runtime.txt                # Pinned Python 3.12.16 runtime
-├── requirements.txt           # Python dependencies
-└── manage.py                  # Django management entrypoint
+├── accounts/                        # CustomUser, OTP, TOTP 2FA, FriendRequest, Notification, middleware
+├── blog/                            # BlogPost, Comment, PostLike, SavedPost, feed, search, signals
+├── chat/                            # Conversation, Message, 1-to-1 inbox & polling API
+├── hub/                             # Repository, RepoFile, Issue (Developer Hub)
+├── meetings/                        # Meeting rooms, join codes & scheduling
+├── blog_project/                    # Settings, root URLs, WSGI/ASGI, GraphQL schema
+├── static/css/
+│   ├── liquid-glass.css             # Main site Liquid Glass design system (--lg-* tokens)
+│   └── admin-northern-lights.css    # Django Admin Northern Lights OKLCH theme
+├── templates/
+│   ├── base.html                    # Navbar, footer, search shortcut (Ctrl+K), password eye toggle
+│   ├── admin/                       # Custom modern Northern Lights admin dashboard
+│   ├── accounts/ · blog/            # Auth, profiles, posts, saved, notifications
+│   ├── chat/ · hub/ · meetings/     # Messaging, Developer Hub & Video Meetings UI
+├── utils/                           # WebP image conversion utility & tests
+├── .github/
+│   ├── ISSUE_TEMPLATE/ · PULL_REQUEST_TEMPLATE.md
+│   └── workflows/                   # ci.yml (PR checks) & deploy-embarko.yml (auto-deploy)
+├── ARCHITECTURE.md                  # Quick map for contributors
+├── CONTRIBUTING.md                  # Setup & PR guide
+├── CODE_OF_CONDUCT.md               # Community rules
+├── LICENSE                          # MIT License
+├── Procfile · start.sh · Dockerfile # Deployment configuration
+├── .env.example                     # Safe environment variables template
+└── requirements.txt                 # Python dependencies
 ```
 
 ---
