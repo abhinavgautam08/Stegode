@@ -191,3 +191,87 @@ class Notification(models.Model):
         if self.actor:
             return f'{self.actor.username} {self.verb} {self.recipient.username}'
         return f'{self.verb} {self.recipient.username}'
+
+
+class SiteSettings(models.Model):
+    """Singleton settings editable from Django Admin (UI colors & social links)."""
+    accent_color = models.CharField(
+        max_length=7,
+        default='#fb923c',
+        help_text='Primary accent color hex (e.g. #fb923c orange, #7dd3fc blue, #34d399 green).',
+    )
+    accent_strong_color = models.CharField(
+        max_length=7,
+        default='#f97316',
+        help_text='Stronger accent color hex for glows & highlights (e.g. #f97316).',
+    )
+    bg_color = models.CharField(
+        max_length=7,
+        default='#111115',
+        help_text='Main page background color hex (default #111115).',
+    )
+    surface_color = models.CharField(
+        max_length=7,
+        default='#16171d',
+        help_text='Card & panel surface color hex (default #16171d).',
+    )
+
+    # Social connect links — leave blank to hide a button from the site footer
+    github_url = models.URLField(blank=True, default='https://github.com/abhinavgautam08/Stegode')
+    discord_url = models.URLField(blank=True, default='')
+    linkedin_url = models.URLField(blank=True, default='')
+    facebook_url = models.URLField(blank=True, default='')
+    twitter_url = models.URLField(blank=True, default='')
+    youtube_url = models.URLField(blank=True, default='')
+    instagram_url = models.URLField(blank=True, default='')
+    website_url = models.URLField(blank=True, default='')
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    CACHE_KEY = 'stegode_site_settings_v1'
+
+    class Meta:
+        verbose_name = 'Site Settings'
+        verbose_name_plural = 'Site Settings'
+
+    def __str__(self):
+        return 'Site Settings (Theme & Social Links)'
+
+    def save(self, *args, **kwargs):
+        from django.core.cache import cache
+        self.pk = 1
+        super().save(*args, **kwargs)
+        cache.delete(self.CACHE_KEY)
+
+    def delete(self, *args, **kwargs):
+        return None  # Singleton cannot be deleted
+
+    @classmethod
+    def load(cls):
+        from django.core.cache import cache
+        from django.db.utils import OperationalError, ProgrammingError
+
+        cached = cache.get(cls.CACHE_KEY)
+        if cached is not None:
+            return cached
+        try:
+            obj, _ = cls.objects.get_or_create(pk=1)
+            cache.set(cls.CACHE_KEY, obj, timeout=300)
+            return obj
+        except (OperationalError, ProgrammingError):
+            # Safe default before migrations are applied
+            return cls(pk=1)
+
+    def social_links(self):
+        """Return only the social buttons configured by the admin."""
+        items = [
+            ('GitHub', 'bi-github', self.github_url),
+            ('Discord', 'bi-discord', self.discord_url),
+            ('LinkedIn', 'bi-linkedin', self.linkedin_url),
+            ('Facebook', 'bi-facebook', self.facebook_url),
+            ('X / Twitter', 'bi-twitter-x', self.twitter_url),
+            ('YouTube', 'bi-youtube', self.youtube_url),
+            ('Instagram', 'bi-instagram', self.instagram_url),
+            ('Website', 'bi-globe2', self.website_url),
+        ]
+        return [{'name': name, 'icon': icon, 'url': url} for name, icon, url in items if url]

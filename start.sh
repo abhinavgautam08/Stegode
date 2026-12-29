@@ -3,6 +3,8 @@
 APP_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$APP_DIR"
 export PYTHONPATH="$APP_DIR"
+export MALLOC_ARENA_MAX=2
+export PYTHONDONTWRITEBYTECODE=1
 
 if [ -x /app/.venv/bin/python ]; then
     PY=/app/.venv/bin/python
@@ -25,6 +27,9 @@ exec "$GUNICORN" blog_project.wsgi:application \
     --chdir "$APP_DIR" \
     --bind "0.0.0.0:${PORT:-8000}" \
     --workers 1 \
-    --timeout 120 \
+    --threads 2 \
+    --timeout 60 \
+    --max-requests 500 \
+    --max-requests-jitter 50 \
     --access-logfile - \
     --error-logfile -

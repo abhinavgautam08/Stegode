@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirm QR Login - Stegode{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-2 py-8">
+    <div class="p-6 sm:p-8 text-center">
+        <div class="flex items-center justify-center mx-auto mb-3">
+            <i class="bi bi-shield-check text-2xl text-orange-300"></i>
+        </div>
+        <h1 class="text-3xl font-bold text-white mb-2">
+            Confirm <span class="edu-qld-hand-semibold text-orange-300">Login</span>
+        </h1>
+
+        {% if expired %}
+        <p class="text-sm text-slate-400 mb-6">
+            This QR code has expired or was already used. Generate a new QR code on your other device and scan again.
+        </p>
+        <a href="{% url 'blog:home' %}" class="lg-btn lg-btn-filled">
+            <i class="bi bi-house"></i> Back to Home
+        </a>
+        {% else %}
+        <p class="text-sm text-slate-300 mb-2">
+            Sign in to another browser session as <strong class="text-orange-300">@{{ user.username }}</strong>?
+        </p>
+        <p class="text-xs text-slate-400 mb-6">
+            Only approve this if you just scanned the QR code yourself.
+        </p>
+
+        <form method="post" class="flex items-center justify-center gap-6">
+            {% csrf_token %}
+            <button type="submit" name="action" value="deny" class="lg-btn lg-btn-destructive">
+                <i class="bi bi-x-lg"></i> Deny
+            </button>
+            <button type="submit" name="action" value="approve" class="lg-btn lg-btn-filled">
+                <i class="bi bi-check-lg"></i> Approve Login
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}

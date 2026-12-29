@@ -29,22 +29,20 @@ from django.utils import timezone
 import datetime
 
 def home(request):
-    # Show public posts or all posts for the logged-in user (select_related avoids N+1 author queries)
+    # Show public posts or all posts for the logged-in user (select_related + .only() avoids N+1 and heavy columns)
     if request.user.is_authenticated:
         posts = BlogPost.objects.select_related('author').filter(
             Q(privacy='public') | Q(author=request.user)
+        ).only(
+            'id', 'title', 'slug', 'content', 'image', 'privacy', 'created_at',
+            'author__id', 'author__username',
         )
-        last_shown = request.session.get('hero_section_shown')
-        now = timezone.now()
-        show_hero_section = True
-        if last_shown:
-            last_shown_time = timezone.datetime.fromtimestamp(float(last_shown), tz=datetime.timezone.utc)
-            if now - last_shown_time < timezone.timedelta(days=1):
-                show_hero_section = False
-        if show_hero_section:
-            request.session['hero_section_shown'] = now.timestamp()
+        show_hero_section = False
     else:
-        posts = BlogPost.objects.select_related('author').filter(privacy='public')
+        posts = BlogPost.objects.select_related('author').filter(privacy='public').only(
+            'id', 'title', 'slug', 'content', 'image', 'privacy', 'created_at',
+            'author__id', 'author__username',
+        )
         show_hero_section = True
 
     # Search functionality
@@ -88,7 +86,7 @@ def home(request):
                 CustomUser.objects.count(),
                 Comment.objects.count(),
             )
-            cache.set('landing_stats', stats, 60)  # Cache 60s
+            cache.set('landing_stats', stats, 300)  # Cache 5 min to reduce DB load
         total_posts, total_users, total_comments = stats
 
     return render(request, 'blog/home.html', {

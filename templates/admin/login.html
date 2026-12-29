@@ -1,0 +1,316 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block bodyclass %}{{ block.super }} sg-admin-login-page{% endblock %}
+{% block header %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  body.sg-admin-login-page {
+    background: #111115 !important;
+    color: #f8fafc !important;
+    min-height: 100vh !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  }
+
+  body.sg-admin-login-page #container,
+  body.sg-admin-login-page #main,
+  body.sg-admin-login-page #content,
+  body.sg-admin-login-page .content {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .sg-al-band {
+    width: 100%;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .sg-al-frame {
+    position: relative;
+    width: min(92%, 28rem);
+    margin: 0 auto;
+    padding: 2.5rem 2rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .sg-al-tick {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    pointer-events: none;
+  }
+  .sg-al-tick::before,
+  .sg-al-tick::after {
+    content: "";
+    position: absolute;
+    background: rgba(255, 255, 255, 0.42);
+  }
+  .sg-al-tick::before { width: 11px; height: 1px; top: 5px; left: 0; }
+  .sg-al-tick::after { width: 1px; height: 11px; top: 0; left: 5px; }
+  .sg-al-tick-tl { top: -6px; left: -6px; }
+  .sg-al-tick-tr { top: -6px; right: -6px; }
+  .sg-al-tick-bl { bottom: -6px; left: -6px; }
+  .sg-al-tick-br { bottom: -6px; right: -6px; }
+
+  .sg-al-head {
+    text-align: center;
+    margin-bottom: 1.75rem;
+  }
+
+  .sg-al-brand {
+    display: inline-block;
+    font-family: "Zeyada", cursive !important;
+    font-size: 2rem;
+    line-height: 1;
+    color: #fb923c !important;
+    text-decoration: none !important;
+    margin-bottom: 0.5rem;
+  }
+
+  .sg-al-title {
+    margin: 0 0 0.3rem;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.2;
+  }
+
+  @keyframes sgAdminSignal {
+    0% { opacity: 0.14; text-shadow: none; }
+    10% { opacity: 0.95; text-shadow: 0 0 12px rgba(251, 146, 60, 0.75); }
+    16% { opacity: 0.2; text-shadow: none; }
+    26% { opacity: 1; text-shadow: 0 0 14px rgba(251, 146, 60, 0.8), 0 0 28px rgba(249, 115, 22, 0.45); }
+    38% { opacity: 0.5; text-shadow: none; }
+    52%, 100% { opacity: 1; text-shadow: 0 0 10px rgba(251, 146, 60, 0.42); }
+  }
+
+  .sg-al-accent {
+    font-family: "Edu QLD Hand", cursive;
+    font-weight: 600;
+    color: #fb923c;
+    display: inline-block;
+    animation: sgAdminSignal 1.8s linear 0.1s 1 both;
+  }
+
+  .sg-al-sub {
+    margin: 0;
+    font-size: 0.86rem;
+    color: #94a3b8;
+  }
+
+  .sg-al-error {
+    border-left: 2px solid #f87171;
+    color: #fca5a5;
+    font-size: 0.82rem;
+    padding: 0.45rem 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .sg-al-field {
+    margin-bottom: 1rem;
+  }
+
+  .sg-al-field label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #e2e8f0 !important;
+    margin-bottom: 0.4rem;
+  }
+
+  .sg-al-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .sg-al-field input[type="text"],
+  .sg-al-field input[type="password"] {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 0.6rem 0.85rem !important;
+    background: #0b0d12 !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 6px !important;
+    color: #f8fafc !important;
+    font-size: 0.92rem !important;
+    outline: none !important;
+  }
+
+  .sg-al-field input[type="password"],
+  .sg-al-field input.sg-pw-open {
+    padding-right: 2.5rem !important;
+  }
+
+  .sg-al-field input:focus {
+    border-color: rgba(251, 146, 60, 0.65) !important;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14) !important;
+  }
+
+  .sg-al-eye {
+    position: absolute;
+    right: 0.7rem;
+    background: transparent !important;
+    border: none !important;
+    color: #94a3b8 !important;
+    font-size: 0.78rem;
+    cursor: pointer;
+    padding: 0.2rem;
+  }
+
+  .sg-al-submit {
+    width: 100% !important;
+    margin-top: 0.5rem !important;
+    padding: 0.65rem 1rem !important;
+    background: transparent !important;
+    border: none !important;
+    color: #fb923c !important;
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+  }
+
+  .sg-al-line {
+    height: 1px;
+    width: 100%;
+    margin: 1.5rem 0 1rem;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(203, 213, 225, 0.24) 22%,
+      rgba(251, 146, 60, 0.55) 50%,
+      rgba(203, 213, 225, 0.24) 78%,
+      rgba(255, 255, 255, 0) 100%
+    );
+  }
+
+  .sg-al-foot {
+    text-align: center;
+    font-size: 0.84rem;
+    color: #94a3b8;
+  }
+
+  .sg-al-foot a {
+    color: #fb923c !important;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  @media (max-width: 520px) {
+    .sg-al-frame {
+      border-left: none;
+      border-right: none;
+      padding: 2rem 1.25rem;
+    }
+    .sg-al-tick { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sg-al-accent { animation: none !important; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sg-al-band">
+  <div class="sg-al-frame">
+    <span class="sg-al-tick sg-al-tick-tl" aria-hidden="true"></span>
+    <span class="sg-al-tick sg-al-tick-tr" aria-hidden="true"></span>
+    <span class="sg-al-tick sg-al-tick-bl" aria-hidden="true"></span>
+    <span class="sg-al-tick sg-al-tick-br" aria-hidden="true"></span>
+
+    <div class="sg-al-head">
+      <a href="{% url 'blog:home' %}" class="sg-al-brand">Stegode</a>
+      <h1 class="sg-al-title">Admin <span class="sg-al-accent">Login</span></h1>
+      <p class="sg-al-sub">Sign in with a staff account to continue.</p>
+    </div>
+
+    {% if form.errors and not form.non_field_errors %}
+    <div class="sg-al-error">
+      {% translate "Please correct the error below." %}
+    </div>
+    {% endif %}
+
+    {% if form.non_field_errors %}
+    {% for error in form.non_field_errors %}
+    <div class="sg-al-error">{{ error }}</div>
+    {% endfor %}
+    {% endif %}
+
+    {% if user.is_authenticated %}
+    <div class="sg-al-error">
+      {% blocktranslate trimmed %}
+        You are authenticated as {{ username }}, but are not authorized to access this page.
+      {% endblocktranslate %}
+    </div>
+    {% endif %}
+
+    <form action="{{ app_path }}" method="post" id="login-form">
+      {% csrf_token %}
+
+      <div class="sg-al-field">
+        {{ form.username.label_tag }}
+        {{ form.username }}
+        {% if form.username.errors %}
+        <div class="sg-al-error" style="margin-top:0.35rem;margin-bottom:0;">{{ form.username.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="sg-al-field">
+        {{ form.password.label_tag }}
+        <div class="sg-al-input-wrap">
+          {{ form.password }}
+          <button type="button" class="sg-al-eye" id="sgAdminPwToggle" aria-label="Show password">Show</button>
+        </div>
+        {% if form.password.errors %}
+        <div class="sg-al-error" style="margin-top:0.35rem;margin-bottom:0;">{{ form.password.errors }}</div>
+        {% endif %}
+        <input type="hidden" name="next" value="{{ next }}">
+      </div>
+
+      <button type="submit" class="sg-al-submit">
+        &rarr; {% translate 'Log in' %}
+      </button>
+    </form>
+
+    <div class="sg-al-line"></div>
+    <p class="sg-al-foot" style="display:flex;align-items:center;justify-content:center;gap:0.9rem;flex-wrap:wrap;">
+      <a href="{% url 'accounts:qr_login' %}?next={{ next|default:'/admin/'|urlencode }}">Login with QR</a>
+      <span style="color:#475569;">·</span>
+      <a href="{% url 'blog:home' %}">Back to Stegode</a>
+    </p>
+  </div>
+</div>
+
+<script>
+  (function() {
+    var btn = document.getElementById('sgAdminPwToggle');
+    var input = document.getElementById('id_password');
+    if (!btn || !input) return;
+    btn.addEventListener('click', function() {
+      var hidden = input.type === 'password';
+      input.type = hidden ? 'text' : 'password';
+      input.classList.toggle('sg-pw-open', hidden);
+      btn.textContent = hidden ? 'Hide' : 'Show';
+      btn.setAttribute('aria-label', hidden ? 'Hide password' : 'Show password');
+    });
+  })();
+</script>
+{% endblock %}

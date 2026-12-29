@@ -1,7 +1,8 @@
+from django import forms
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import CustomUser, FriendRequest, OTP, FriendRequest, Notification
+from .models import CustomUser, FriendRequest, OTP, Notification, SiteSettings
 
 
 
@@ -65,6 +66,50 @@ class OTPAdmin(admin.ModelAdmin):
 
 admin.site.register(CustomUser, CustomUserAdmin)
 admin.site.register(OTP, OTPAdmin)
+
+
+class SiteSettingsForm(forms.ModelForm):
+    class Meta:
+        model = SiteSettings
+        fields = '__all__'
+        widgets = {
+            'accent_color': forms.TextInput(attrs={'type': 'color', 'style': 'height:38px;width:72px;padding:2px;cursor:pointer;'}),
+            'accent_strong_color': forms.TextInput(attrs={'type': 'color', 'style': 'height:38px;width:72px;padding:2px;cursor:pointer;'}),
+            'bg_color': forms.TextInput(attrs={'type': 'color', 'style': 'height:38px;width:72px;padding:2px;cursor:pointer;'}),
+            'surface_color': forms.TextInput(attrs={'type': 'color', 'style': 'height:38px;width:72px;padding:2px;cursor:pointer;'}),
+        }
+
+
+@admin.register(SiteSettings)
+class SiteSettingsAdmin(admin.ModelAdmin):
+    form = SiteSettingsForm
+    fieldsets = (
+        ('UI Theme Colors (live across entire site & admin)', {
+            'fields': ('accent_color', 'accent_strong_color', 'bg_color', 'surface_color'),
+        }),
+        ('Social Connect Buttons (leave blank to hide)', {
+            'fields': (
+                'github_url',
+                'discord_url',
+                'linkedin_url',
+                'facebook_url',
+                'twitter_url',
+                'youtube_url',
+                'instagram_url',
+                'website_url',
+            ),
+        }),
+    )
+
+    def has_add_permission(self, request):
+        from django.db.utils import OperationalError, ProgrammingError
+        try:
+            return not SiteSettings.objects.exists()
+        except (OperationalError, ProgrammingError):
+            return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 

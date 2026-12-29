@@ -2020,15 +2020,25 @@ table tbody td a {
   font-weight: 600 !important;
 }
 
-/* Unified modern styling for ALL inner Django Admin pages (changelists, forms, filters) */
-body:not(.cl-dash-page) #header {
-  background: #141418 !important;
+/* Unified open matte-charcoal & orange UI for ALL inner Django Admin pages */
+body:not(.cl-dash-page):not(.sg-admin-login-page) {
+  background: #111115 !important;
+  color: #f8fafc !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) #header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 100 !important;
+  background: rgba(17, 17, 21, 0.94) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
-  padding: 8px 20px !important;
+  padding: 8px 22px !important;
   box-shadow: none !important;
 }
 
-body:not(.cl-dash-page) #site-name a {
+body:not(.cl-dash-page):not(.sg-admin-login-page) #site-name a {
   font-family: "Zeyada", cursive !important;
   font-size: 28px !important;
   line-height: 1 !important;
@@ -2036,109 +2046,179 @@ body:not(.cl-dash-page) #site-name a {
   font-weight: 400 !important;
 }
 
-body:not(.cl-dash-page) div.breadcrumbs {
+body:not(.cl-dash-page):not(.sg-admin-login-page) #user-tools {
+  color: #94a3b8 !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) #user-tools a,
+body:not(.cl-dash-page):not(.sg-admin-login-page) #logout-form button {
+  background: transparent !important;
+  border: none !important;
+  color: #e2e8f0 !important;
+  padding: 3px 6px !important;
+  box-shadow: none !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) div.breadcrumbs {
   background: #111115 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  padding: 7px 20px !important;
+  padding: 7px 22px !important;
   font-size: 12px !important;
   color: #94a3b8 !important;
 }
 
-body:not(.cl-dash-page) div.breadcrumbs a {
+body:not(.cl-dash-page):not(.sg-admin-login-page) div.breadcrumbs a {
   color: #fb923c !important;
 }
 
-body:not(.cl-dash-page) #content {
-  padding: 14px 20px 24px !important;
+body:not(.cl-dash-page):not(.sg-admin-login-page) #content {
+  padding: 14px 22px 24px !important;
+  background: transparent !important;
 }
 
-body:not(.cl-dash-page) #content > h1 {
-  font-size: 20px !important;
-  font-weight: 700 !important;
-  color: #f8fafc !important;
+body:not(.cl-dash-page):not(.sg-admin-login-page) #content > h1 {
+  font-family: "Edu QLD Hand", cursive !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  color: #fb923c !important;
   margin-bottom: 12px !important;
+  display: inline-block !important;
 }
 
-/* Compact inner sidebar */
-body:not(.cl-dash-page) #nav-sidebar {
-  background: #141418 !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+/* Open, container-free sidebar */
+body:not(.cl-dash-page):not(.sg-admin-login-page) #nav-sidebar {
+  background: #111115 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.09) !important;
+  padding-top: 8px !important;
 }
 
-body:not(.cl-dash-page) #nav-sidebar .module th,
-body:not(.cl-dash-page) #nav-sidebar .module caption {
+body:not(.cl-dash-page):not(.sg-admin-login-page) #nav-sidebar .module {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) #nav-sidebar .module th,
+body:not(.cl-dash-page):not(.sg-admin-login-page) #nav-sidebar .module caption {
   background: transparent !important;
   color: #fb923c !important;
-  font-size: 11px !important;
-  letter-spacing: 0.06em !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
 
-body:not(.cl-dash-page) #nav-sidebar td a {
-  color: #e2e8f0 !important;
+body:not(.cl-dash-page):not(.sg-admin-login-page) #nav-sidebar td,
+body:not(.cl-dash-page):not(.sg-admin-login-page) #nav-sidebar th {
+  background: transparent !important;
+  border: none !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) #nav-sidebar td a {
+  color: #cbd5e1 !important;
   font-size: 12.5px !important;
 }
 
-body:not(.cl-dash-page) #nav-sidebar tr.current-model td a {
+body:not(.cl-dash-page):not(.sg-admin-login-page) #nav-sidebar tr.current-model td a {
   color: #fb923c !important;
   font-weight: 600 !important;
 }
 
-/* Inner changelist cards, toolbar, filters, table rows & forms */
-body:not(.cl-dash-page) #toolbar,
-body:not(.cl-dash-page) #changelist .actions,
-body:not(.cl-dash-page) #changelist-filter,
-body:not(.cl-dash-page) #changelist .results,
-body:not(.cl-dash-page) fieldset.module,
-body:not(.cl-dash-page) .submit-row {
-  background: #16171d !important;
-  border: 1px solid rgba(255, 255, 255, 0.09) !important;
-  border-radius: 6px !important;
+body:not(.cl-dash-page):not(.sg-admin-login-page) #nav-sidebar .addlink {
+  color: #fb923c !important;
+  background: transparent !important;
+}
+
+/* Open hairline changelist, toolbar, filters, results, forms & submit row */
+body:not(.cl-dash-page):not(.sg-admin-login-page) #toolbar,
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist .actions,
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist-filter,
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist .results,
+body:not(.cl-dash-page):not(.sg-admin-login-page) fieldset.module,
+body:not(.cl-dash-page):not(.sg-admin-login-page) .submit-row,
+body:not(.cl-dash-page):not(.sg-admin-login-page) .module {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
 }
 
-body:not(.cl-dash-page) #toolbar {
-  padding: 8px 12px !important;
-  margin-bottom: 10px !important;
+body:not(.cl-dash-page):not(.sg-admin-login-page) #toolbar {
+  padding: 6px 0 10px !important;
+  margin-bottom: 6px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
 }
 
-body:not(.cl-dash-page) #changelist .actions {
-  padding: 7px 12px !important;
-  margin-bottom: 10px !important;
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist .actions {
+  padding: 6px 0 10px !important;
+  margin-bottom: 6px !important;
   color: #cbd5e1 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
 }
 
-body:not(.cl-dash-page) #changelist table thead th {
-  background: #141418 !important;
-  color: #cbd5e1 !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
-  padding: 7px 10px !important;
-  font-size: 11.5px !important;
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist-filter {
+  border-left: 1px solid rgba(255, 255, 255, 0.09) !important;
+  padding-left: 14px !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist-filter h2 {
+  background: transparent !important;
+  color: #fb923c !important;
+  font-size: 11px !important;
+  letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
-  letter-spacing: 0.04em !important;
+  padding: 4px 0 6px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
-body:not(.cl-dash-page) #changelist table tbody td,
-body:not(.cl-dash-page) #changelist table tbody th {
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist-filter h3 {
+  color: #e2e8f0 !important;
+  font-size: 12px !important;
+  margin: 10px 0 4px !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist-filter li a {
+  color: #94a3b8 !important;
+  font-size: 12px !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist-filter li.selected a {
+  color: #fb923c !important;
+  font-weight: 600 !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist table thead th {
+  background: transparent !important;
+  color: #cbd5e1 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+  padding: 7px 10px !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist table tbody td,
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist table tbody th {
   padding: 7px 10px !important;
   font-size: 12.5px !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
   color: #e2e8f0 !important;
   background: transparent !important;
 }
 
-body:not(.cl-dash-page) #changelist table tbody tr:hover td,
-body:not(.cl-dash-page) #changelist table tbody tr:hover th {
-  background: rgba(249, 115, 22, 0.06) !important;
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist table tbody th a,
+body:not(.cl-dash-page):not(.sg-admin-login-page) #changelist table tbody td a {
+  color: #fb923c !important;
 }
 
-body:not(.cl-dash-page) input[type="text"],
-body:not(.cl-dash-page) input[type="email"],
-body:not(.cl-dash-page) input[type="password"],
-body:not(.cl-dash-page) input[type="number"],
-body:not(.cl-dash-page) input[type="url"],
-body:not(.cl-dash-page) input[type="search"],
-body:not(.cl-dash-page) select,
-body:not(.cl-dash-page) textarea {
+body:not(.cl-dash-page):not(.sg-admin-login-page) input[type="text"],
+body:not(.cl-dash-page):not(.sg-admin-login-page) input[type="email"],
+body:not(.cl-dash-page):not(.sg-admin-login-page) input[type="password"],
+body:not(.cl-dash-page):not(.sg-admin-login-page) input[type="number"],
+body:not(.cl-dash-page):not(.sg-admin-login-page) input[type="url"],
+body:not(.cl-dash-page):not(.sg-admin-login-page) input[type="search"],
+body:not(.cl-dash-page):not(.sg-admin-login-page) select,
+body:not(.cl-dash-page):not(.sg-admin-login-page) textarea {
   background: #0b0d12 !important;
   color: #f8fafc !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
@@ -2146,38 +2226,69 @@ body:not(.cl-dash-page) textarea {
   padding: 5px 9px !important;
 }
 
-body:not(.cl-dash-page) input:focus,
-body:not(.cl-dash-page) select:focus,
-body:not(.cl-dash-page) textarea:focus {
+body:not(.cl-dash-page):not(.sg-admin-login-page) input:focus,
+body:not(.cl-dash-page):not(.sg-admin-login-page) select:focus,
+body:not(.cl-dash-page):not(.sg-admin-login-page) textarea:focus {
   outline: none !important;
   border-color: rgba(251, 146, 60, 0.65) !important;
   box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.16) !important;
 }
 
-body:not(.cl-dash-page) .paginator {
+/* Container-free orange action buttons & links */
+body:not(.cl-dash-page):not(.sg-admin-login-page) .object-tools a,
+body:not(.cl-dash-page):not(.sg-admin-login-page) .object-tools a.addlink,
+body:not(.cl-dash-page):not(.sg-admin-login-page) input[type="submit"],
+body:not(.cl-dash-page):not(.sg-admin-login-page) .submit-row input,
+body:not(.cl-dash-page):not(.sg-admin-login-page) .button {
+  background: transparent !important;
+  border: none !important;
+  color: #fb923c !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  padding: 4px 8px !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) input[type="submit"].deletelink,
+body:not(.cl-dash-page):not(.sg-admin-login-page) a.deletelink,
+body:not(.cl-dash-page):not(.sg-admin-login-page) .deletelink-box a {
+  color: #f87171 !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) .paginator {
   background: transparent !important;
   border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-  padding: 8px 4px !important;
+  padding: 8px 0 !important;
   font-size: 12px !important;
+  color: #94a3b8 !important;
 }
 
-body:not(.cl-dash-page) fieldset.module h2 {
-  background: #141418 !important;
+body:not(.cl-dash-page):not(.sg-admin-login-page) fieldset.module h2 {
+  background: transparent !important;
   color: #fb923c !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  padding: 8px 14px !important;
-  font-size: 12px !important;
-  letter-spacing: 0.04em !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  padding: 8px 0 !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
 }
 
-body:not(.cl-dash-page) .form-row {
-  padding: 10px 14px !important;
+body:not(.cl-dash-page):not(.sg-admin-login-page) .form-row {
+  padding: 10px 0 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
 
-body:not(.cl-dash-page) .submit-row {
-  padding: 10px 14px !important;
-  margin-top: 12px !important;
+body:not(.cl-dash-page):not(.sg-admin-login-page) .submit-row {
+  padding: 12px 0 !important;
+  margin-top: 10px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+body:not(.cl-dash-page):not(.sg-admin-login-page) .toggle-nav-sidebar {
+  background: #111115 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #fb923c !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}QR Login - Stegode{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-2 py-8">
+    <div class="p-6 sm:p-8 text-center">
+        <div class="flex items-center justify-center mx-auto mb-3">
+            <i class="bi bi-qr-code-scan text-2xl text-orange-300"></i>
+        </div>
+        <h1 class="text-3xl font-bold text-white mb-1">
+            QR <span class="edu-qld-hand-semibold text-orange-300">Login</span>
+        </h1>
+        <p class="text-sm text-slate-400 mb-6">
+            Scan this code from a device where you're already signed in.
+        </p>
+
+        <div class="inline-block p-3 bg-[#f8fafc] rounded-lg border border-white/15 mb-5">
+            <img src="data:image/png;base64,{{ qr_code_b64 }}" alt="QR login code" class="w-52 h-52 block">
+        </div>
+
+        <div id="qrStatusText" class="text-sm text-slate-300 mb-2">
+            <i class="bi bi-hourglass-split text-orange-300 mr-1.5"></i>
+            Waiting for approval… (<span id="qrTimer">{{ ttl_seconds }}</span>s)
+        </div>
+
+        <div id="qrExpiredActions" class="hidden mt-4">
+            <a href="{% url 'accounts:qr_login' %}" class="lg-btn lg-btn-filled">
+                <i class="bi bi-arrow-clockwise"></i> Refresh QR Code
+            </a>
+        </div>
+
+        <div class="sg-metallic-line my-6"></div>
+
+        <div class="flex items-center justify-center gap-5 text-sm">
+            <a href="{% url 'accounts:login' %}" class="text-orange-300 font-semibold">
+                <i class="bi bi-arrow-left mr-1"></i> Password Login
+            </a>
+            <span class="text-slate-600">·</span>
+            <a href="{% url 'accounts:qr_login' %}" class="text-slate-300">
+                <i class="bi bi-arrow-clockwise mr-1"></i> New Code
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const statusUrl = "{% url 'accounts:qr_login_status' token %}?next={{ next_url|urlencode }}";
+    const statusEl = document.getElementById('qrStatusText');
+    const timerEl = document.getElementById('qrTimer');
+    const expiredActions = document.getElementById('qrExpiredActions');
+    let remaining = parseInt("{{ ttl_seconds }}", 10) || 180;
+    let stopped = false;
+
+    const countdown = setInterval(function() {
+        if (stopped) {
+            clearInterval(countdown);
+            return;
+        }
+        remaining -= 1;
+        if (timerEl) timerEl.textContent = Math.max(remaining, 0);
+        if (remaining <= 0) {
+            stopped = true;
+            clearInterval(countdown);
+            clearInterval(poller);
+            if (statusEl) statusEl.innerHTML = '<i class="bi bi-clock-history text-orange-300 mr-1.5"></i>QR code expired.';
+            if (expiredActions) expiredActions.classList.remove('hidden');
+        }
+    }, 1000);
+
+    const poller = setInterval(function() {
+        if (stopped || document.hidden) return;
+        fetch(statusUrl, { credentials: 'same-origin' })
+            .then(function(res) { return res.ok ? res.json() : null; })
+            .then(function(data) {
+                if (!data) return;
+                if (data.status === 'approved' && data.redirect) {
+                    stopped = true;
+                    clearInterval(countdown);
+                    clearInterval(poller);
+                    if (statusEl) statusEl.innerHTML = '<i class="bi bi-check-circle-fill text-orange-300 mr-1.5"></i>Approved! Signing you in…';
+                    window.location.href = data.redirect;
+                } else if (data.status === 'denied') {
+                    stopped = true;
+                    clearInterval(countdown);
+                    clearInterval(poller);
+                    if (statusEl) statusEl.innerHTML = '<i class="bi bi-x-circle text-red-400 mr-1.5"></i>Login request was denied.';
+                    if (expiredActions) expiredActions.classList.remove('hidden');
+                } else if (data.status === 'expired') {
+                    stopped = true;
+                    clearInterval(countdown);
+                    clearInterval(poller);
+                    if (statusEl) statusEl.innerHTML = '<i class="bi bi-clock-history text-orange-300 mr-1.5"></i>QR code expired.';
+                    if (expiredActions) expiredActions.classList.remove('hidden');
+                }
+            })
+            .catch(function() {});
+    }, 2500);
+})();
+</script>
+{% endblock %}

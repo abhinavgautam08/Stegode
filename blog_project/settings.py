@@ -164,6 +164,7 @@ try:
         'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
         'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
     }
+    WHITENOISE_MAX_AGE = 604800  # Cache static assets for 7 days in browsers
 except ImportError:
     pass
 

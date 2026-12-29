@@ -128,8 +128,6 @@
         </div>
     </div>
 
-    <div class="sg-metallic-line mb-10"></div>
-
     <!-- ==================== STATS ROW ==================== -->
     <section class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/10 py-4 mb-14 border-b border-white/10">
         <div class="py-3 px-4 text-center">
@@ -328,8 +326,6 @@
     </section>
     {% endif %}
 
-    <div class="sg-metallic-line mb-12"></div>
-
     <!-- ==================== SEARCH RESULTS / LATEST POSTS ==================== -->
     <section id="latest-posts" class="mb-16">
         {% if query %}
@@ -449,11 +445,13 @@
 
 {% block floating_button %}
 {% if user.is_authenticated %}
-<a href="{% url 'blog:user_posts' %}" title="My Posts" class="fixed bottom-20 right-5 sm:bottom-24 sm:right-8 text-orange-300 w-10 h-10 flex items-center justify-center z-[900]">
-    <i class="bi bi-stickies text-xl"></i>
-</a>
-<a href="{% url 'blog:create_post' %}" id="createPostBtn" title="Create Post" class="fixed bottom-5 right-5 sm:bottom-8 sm:right-8 text-orange-300 w-10 h-10 flex items-center justify-center z-[900]">
-    <i class="bi bi-pencil-square text-xl"></i>
-</a>
+<div class="fixed bottom-12 right-5 sm:bottom-12 sm:right-6 flex flex-col items-center gap-2 z-[900]">
+    <a href="{% url 'blog:user_posts' %}" title="My Posts" aria-label="My Posts" class="text-orange-300 w-10 h-10 flex items-center justify-center">
+        <i class="bi bi-stickies text-xl"></i>
+    </a>
+    <a href="{% url 'blog:create_post' %}" id="createPostBtn" title="Create Post" aria-label="Create Post" class="text-orange-300 w-10 h-10 flex items-center justify-center">
+        <i class="bi bi-pencil-square text-xl"></i>
+    </a>
+</div>
 {% endif %}
 {% endblock %}

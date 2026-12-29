@@ -10,8 +10,13 @@
  <div class="flex items-center justify-center mx-auto mb-4">
  <i class="bi bi-box-arrow-in-right text-2xl text-orange-300"></i>
  </div>
+ {% if is_returning_user %}
  <h2 class="text-3xl font-bold text-white mb-1">Welcome <span class="edu-qld-hand-semibold text-orange-300">Back</span></h2>
  <p class="text-sm text-slate-300/80">Sign in to continue to Stegode.</p>
+ {% else %}
+ <h2 class="text-3xl font-bold text-white mb-1"><span class="edu-qld-hand-semibold text-orange-300">Welcome</span></h2>
+ <p class="text-sm text-slate-300/80">Sign in to get started.</p>
+ {% endif %}
  </div>
 
  <form method="post" novalidate>
@@ -35,8 +40,12 @@
  <i class="bi bi-box-arrow-in-right"></i> Login
  </button>
 
- <div class="text-center mt-4">
- <a href="{% url 'accounts:forgot_password' %}" class="text-sm text-orange-300 hover:underline">Forgot Password?</a>
+ <div class="flex items-center justify-center gap-5 mt-4 text-sm">
+ <a href="{% url 'accounts:forgot_password' %}" class="text-orange-300 hover:underline">Forgot Password?</a>
+ <span class="text-slate-600">·</span>
+ <a href="{% url 'accounts:qr_login' %}" class="text-slate-300 hover:text-orange-300 inline-flex items-center gap-1.5">
+ <i class="bi bi-qr-code"></i> Login with QR
+ </a>
  </div>
  </form>
 

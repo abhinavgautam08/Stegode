@@ -1,6 +1,16 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}{{ user.username }} - Stegode{% endblock %}
+
+{% block favicon %}
+{% if user.profile_picture %}
+    <link rel="icon" href="{{ user.profile_picture.url }}">
+{% else %}
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    <link rel="alternate icon" type="image/png" href="{% static 'favicon.png' %}">
+{% endif %}
+{% endblock %}
 
 {% block content %}
 <div class="max-w-5xl mx-auto px-2 sm:px-4 py-4">

@@ -15,13 +15,16 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.views import View
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
+from django.core.cache import cache
+from django.urls import reverse
 from django.db.models import Q
 
 import pyotp
 import base64
 import io
 import qrcode
+import secrets
 
 from .forms import (
     CustomUserCreationForm,
@@ -58,17 +61,22 @@ def user_login(request):
                     return render(request, 'accounts/verify_totp.html', {'username': user.username})
                 else:
                     login(request, user)
-                    return redirect('blog:home') # Assuming 'home' is your main page
+                    response = redirect('blog:home')
+                    response.set_cookie('stegode_returning_user', '1', max_age=365 * 24 * 60 * 60, httponly=True, samesite='Lax')
+                    return response
             else:
                 messages.error(request, 'Invalid username or password.')
     else:
         form = CustomAuthenticationForm()
-    return render(request, 'accounts/login.html', {'form': form})
+    is_returning_user = request.COOKIES.get('stegode_returning_user') == '1'
+    return render(request, 'accounts/login.html', {'form': form, 'is_returning_user': is_returning_user})
 
 def user_logout(request):
     logout(request)
     messages.success(request, "You have been logged out.")
-    return redirect('accounts:login')
+    response = redirect('blog:home')
+    response.set_cookie('stegode_returning_user', '1', max_age=365 * 24 * 60 * 60, httponly=True, samesite='Lax')
+    return response
 
 @login_required
 def profile(request):
@@ -380,5 +388,107 @@ def user_profile_by_username(request, username):
         'posts': posts,
     }
     return render(request, 'accounts/public_profile.html', context)
+
+
+# ---------------------------------------------------------------------------
+# Session-based QR Login (Desktop shows QR -> Logged-in device approves POST)
+# ---------------------------------------------------------------------------
+QR_LOGIN_TTL = 180  # 3 minutes for pending QR code
+QR_APPROVED_TTL = 60  # 1 minute to claim after approval
+
+
+def _qr_cache_key(token):
+    return f'qr_login:{token}'
+
+
+def _make_qr_base64(url):
+    qr = qrcode.QRCode(version=1, box_size=8, border=2)
+    qr.add_data(url)
+    qr.make(fit=True)
+    img = qr.make_image(fill_color='#111115', back_color='#f8fafc')
+    buffer = io.BytesIO()
+    img.save(buffer, format='PNG')
+    return base64.b64encode(buffer.getvalue()).decode('utf-8')
+
+
+def qr_login(request):
+    """Display a short-lived QR code for signing into this browser session."""
+    if request.user.is_authenticated:
+        return redirect('blog:home')
+
+    token = secrets.token_urlsafe(32)
+    cache.set(_qr_cache_key(token), {'status': 'pending', 'user_id': None}, timeout=QR_LOGIN_TTL)
+
+    confirm_path = reverse('accounts:qr_login_confirm', kwargs={'token': token})
+    confirm_url = request.build_absolute_uri(confirm_path)
+    qr_code_b64 = _make_qr_base64(confirm_url)
+    next_url = _safe_next_url(request, reverse('blog:home'))
+
+    return render(request, 'accounts/qr_login.html', {
+        'token': token,
+        'confirm_url': confirm_url,
+        'qr_code_b64': qr_code_b64,
+        'ttl_seconds': QR_LOGIN_TTL,
+        'next_url': next_url,
+    })
+
+
+def qr_login_status(request, token):
+    """Polling endpoint for the waiting browser session to claim an approved login."""
+    next_url = _safe_next_url(request, reverse('blog:home'))
+    if request.user.is_authenticated:
+        return JsonResponse({'status': 'approved', 'redirect': next_url})
+
+    key = _qr_cache_key(token)
+    data = cache.get(key)
+    if not data:
+        return JsonResponse({'status': 'expired'})
+
+    if data.get('status') == 'approved' and data.get('user_id'):
+        user = CustomUser.objects.filter(pk=data['user_id'], is_active=True).first()
+        # One-time use: delete immediately before logging in
+        cache.delete(key)
+        if user:
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+            messages.success(request, f'Signed in via QR as {user.username}.')
+            redirect_to = next_url if (not next_url.startswith('/admin') or user.is_staff) else reverse('blog:home')
+            response = JsonResponse({'status': 'approved', 'redirect': redirect_to})
+            response.set_cookie('stegode_returning_user', '1', max_age=365 * 24 * 60 * 60, httponly=True, samesite='Lax')
+            return response
+        return JsonResponse({'status': 'expired'})
+
+    if data.get('status') == 'denied':
+        cache.delete(key)
+        return JsonResponse({'status': 'denied'})
+
+    return JsonResponse({'status': 'pending'})
+
+
+@login_required
+def qr_login_confirm(request, token):
+    """Opened on the already logged-in device after scanning the QR code."""
+    key = _qr_cache_key(token)
+    data = cache.get(key)
+
+    if not data or data.get('status') != 'pending':
+        return render(request, 'accounts/qr_login_confirm.html', {
+            'expired': True,
+            'token': token,
+        })
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        if action == 'approve':
+            cache.set(key, {'status': 'approved', 'user_id': request.user.pk}, timeout=QR_APPROVED_TTL)
+            messages.success(request, 'Login approved! Your other device will sign in shortly.')
+            return redirect('blog:home')
+        cache.set(key, {'status': 'denied', 'user_id': None}, timeout=QR_APPROVED_TTL)
+        messages.info(request, 'QR login request denied.')
+        return redirect('blog:home')
+
+    return render(request, 'accounts/qr_login_confirm.html', {
+        'expired': False,
+        'token': token,
+    })
 
 # Add other view functions below this line

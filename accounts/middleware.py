@@ -4,17 +4,33 @@ import requests
 from django.conf import settings
 from django.core.cache import cache
 
+SKIP_PREFIXES = (
+    '/static/',
+    '/media/',
+    '/favicon.ico',
+    '/accounts/qr-login/status/',
+)
+
+
 class IPTrackingMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
+        path = request.path
+        if path.startswith(SKIP_PREFIXES) or path.endswith('/messages/'):
+            request.client_ip = None
+            request.client_location = None
+            return self.get_response(request)
+
         # Process request: Get IP address
         client_ip, is_routable = get_client_ip(request)
         
         # Store IP in request for later use in views
         request.client_ip = client_ip
-        request.client_location = self.get_location(client_ip) if (client_ip and is_routable and not self._is_private_ip(client_ip)) else None
+        # Only call external geolocation API on account actions (login/register) to avoid blocking normal pages
+        needs_geo = path.startswith('/accounts/') and client_ip and is_routable and not self._is_private_ip(client_ip)
+        request.client_location = self.get_location(client_ip) if needs_geo else None
         
         # Continue processing
         response = self.get_response(request)

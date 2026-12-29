@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Stegode{% endblock %}</title>
     {% load static %}
-    <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
+    {% block favicon %}
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    <link rel="alternate icon" type="image/png" href="{% static 'favicon.png' %}">
+    {% endblock %}
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +18,41 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{% static 'css/liquid-glass.css' %}">
+    {% if site_settings %}
+    <style id="sg-dynamic-theme">
+        :root, [data-theme="dark"] {
+            --lg-accent: {{ site_settings.accent_color }};
+            --lg-bg: {{ site_settings.bg_color }};
+            --lg-glass: {{ site_settings.surface_color }};
+        }
+        html, body, .dot-grid-bg, .sg-arch-door { background-color: {{ site_settings.bg_color }} !important; }
+        .sg-card, .lg-surface, .lg-surface-clear { background-color: {{ site_settings.surface_color }}; }
+        .text-orange-300, .text-orange-200, .sg-btn-primary, .lg-btn-filled, .sg-tag {
+            color: {{ site_settings.accent_color }} !important;
+        }
+        .bg-orange-300, .bg-orange-400, .bg-orange-500 {
+            background-color: {{ site_settings.accent_color }} !important;
+        }
+        .border-orange-300, .border-orange-400 {
+            border-color: {{ site_settings.accent_color }} !important;
+        }
+        .sg-metallic-line {
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(203, 213, 225, 0.24) 22%,
+                {{ site_settings.accent_color }} 50%,
+                rgba(203, 213, 225, 0.24) 78%,
+                rgba(255, 255, 255, 0) 100%
+            ) !important;
+        }
+        .sg-hub-panel, .sg-how-visual {
+            background-image:
+                radial-gradient(circle at 50% 0%, color-mix(in srgb, {{ site_settings.accent_strong_color }} 28%, transparent), transparent 65%),
+                radial-gradient(color-mix(in srgb, {{ site_settings.accent_color }} 18%, transparent) 1px, transparent 1px) !important;
+        }
+    </style>
+    {% endif %}
     {% block extra_css %}
 <style>
     .dot-grid-bg {
@@ -90,7 +128,7 @@
                         </svg>
                         {% endif %}
                     </a>
-                    <ul class="absolute right-0 mt-2 w-56 bg-[#141418] border border-white/12 rounded-md shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-[1100] py-1 text-sm">
+                    <ul class="absolute right-0 mt-2 w-56 bg-[#141418] rounded-md shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-[1100] py-1 text-sm">
                         <li class="px-3.5 py-2 border-b border-white/10 mb-1">
                             <div class="font-semibold text-white truncate">{{ user.full_name|default:user.username }}</div>
                             <div class="text-xs text-slate-400 truncate">@{{ user.username }}</div>
@@ -265,19 +303,17 @@
                     </ul>
                 </div>
 
-                <!-- Social -->
+                <!-- Social (controlled from Django Admin -> Site Settings) -->
                 <div>
                     <h5 class="text-sm font-semibold uppercase tracking-wider text-white mb-3">Connect</h5>
-                    <div class="flex items-center gap-3">
-                        <a href="#" aria-label="Facebook" class="flex items-center justify-center text-slate-200">
-                            <i class="bi bi-facebook text-lg"></i>
+                    <div class="flex flex-wrap items-center gap-3.5">
+                        {% for social in site_settings.social_links %}
+                        <a href="{{ social.url }}" target="_blank" rel="noopener" aria-label="{{ social.name }}" title="{{ social.name }}" class="flex items-center justify-center text-slate-200 hover:text-orange-300 transition-colors">
+                            <i class="bi {{ social.icon }} text-lg"></i>
                         </a>
-                        <a href="#" aria-label="LinkedIn" class="flex items-center justify-center text-slate-200">
-                            <i class="bi bi-linkedin text-lg"></i>
-                        </a>
-                        <a href="#" aria-label="GitHub" class="flex items-center justify-center text-slate-200">
-                            <i class="bi bi-github text-lg"></i>
-                        </a>
+                        {% empty %}
+                        <span class="text-xs text-slate-500">Configure links in Admin → Site Settings.</span>
+                        {% endfor %}
                     </div>
                     <p class="text-xs text-slate-400 mt-4">
                         Tip: Press <kbd class="px-1.5 py-0.5 text-[11px] bg-white/10 border border-white/20 rounded">Ctrl+K</kbd> anytime to search.
