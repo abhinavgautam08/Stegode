@@ -10,9 +10,22 @@
             <span class="mx-1.5 text-slate-500">/</span>
             <span class="text-white font-mono">{{ repo_file.path }}</span>
         </div>
-        <a href="{% url 'hub:repo_detail' repo.owner.username repo.slug %}" class="lg-btn lg-btn-sm">
-            <i class="bi bi-arrow-left"></i> Back to Repo
-        </a>
+        <div class="flex flex-wrap items-center gap-4">
+            {% if user == repo.owner %}
+            <a href="{% url 'hub:edit_file' repo.owner.username repo.slug repo_file.id %}" class="lg-btn lg-btn-filled lg-btn-sm">
+                <i class="bi bi-pencil"></i> Edit
+            </a>
+            <form method="post" action="{% url 'hub:delete_file' repo.owner.username repo.slug repo_file.id %}" onsubmit="return confirm('Delete {{ repo_file.path }}?');">
+                {% csrf_token %}
+                <button type="submit" class="lg-btn lg-btn-destructive lg-btn-sm">
+                    <i class="bi bi-trash"></i> Delete
+                </button>
+            </form>
+            {% endif %}
+            <a href="{% url 'hub:repo_detail' repo.owner.username repo.slug %}" class="lg-btn lg-btn-sm">
+                <i class="bi bi-arrow-left"></i> Back to Repo
+            </a>
+        </div>
     </div>
 
     <div class="lg-surface rounded-lg overflow-hidden">

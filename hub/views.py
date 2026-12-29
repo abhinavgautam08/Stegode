@@ -7,6 +7,8 @@ Routes (see hub/urls.py):
 - /hub/<username>/<repo_slug>/                -> Repo overview (Files & Issues tabs)
 - /hub/<username>/<repo_slug>/file/new/       -> Add or update a file (owner only)
 - /hub/<username>/<repo_slug>/file/<id>/      -> View a single file
+- /hub/<username>/<repo_slug>/file/<id>/edit/ -> Edit a file (owner only)
+- /hub/<username>/<repo_slug>/file/<id>/delete/ -> Delete a file (owner only)
 - /hub/<username>/<repo_slug>/issues/new/     -> Open an issue
 - /hub/<username>/<repo_slug>/issues/<id>/toggle/ -> Close or reopen an issue
 """
@@ -131,6 +133,49 @@ def file_detail(request, username, repo_slug, file_id):
     repo = _get_repo_or_404(request, username, repo_slug)
     repo_file = get_object_or_404(RepoFile, pk=file_id, repo=repo)
     return render(request, 'hub/file_detail.html', {'repo': repo, 'repo_file': repo_file})
+
+
+@login_required
+def edit_file(request, username, repo_slug, file_id):
+    repo = _get_repo_or_404(request, username, repo_slug)
+    repo_file = get_object_or_404(RepoFile, pk=file_id, repo=repo)
+    if repo.owner != request.user:
+        messages.error(request, 'Only the repository owner can edit files.')
+        return redirect('hub:file_detail', username=username, repo_slug=repo_slug, file_id=file_id)
+
+    if request.method == 'POST':
+        path = request.POST.get('path', '').strip().lstrip('/')
+        content = request.POST.get('content', '')
+        if not path:
+            messages.error(request, 'File path is required (e.g. main.py).')
+        elif path != repo_file.path and RepoFile.objects.filter(repo=repo, path=path).exists():
+            messages.error(request, f'A file named "{path}" already exists in this repository.')
+        else:
+            repo_file.path = path
+            repo_file.content = content
+            repo_file.updated_by = request.user
+            repo_file.save(update_fields=['path', 'content', 'updated_by', 'updated_at'])
+            messages.success(request, f'Updated "{path}".')
+            return redirect('hub:file_detail', username=username, repo_slug=repo_slug, file_id=repo_file.id)
+
+    return render(request, 'hub/file_form.html', {'repo': repo, 'repo_file': repo_file, 'is_edit': True})
+
+
+@login_required
+def delete_file(request, username, repo_slug, file_id):
+    repo = _get_repo_or_404(request, username, repo_slug)
+    repo_file = get_object_or_404(RepoFile, pk=file_id, repo=repo)
+    if repo.owner != request.user:
+        messages.error(request, 'Only the repository owner can delete files.')
+        return redirect('hub:file_detail', username=username, repo_slug=repo_slug, file_id=file_id)
+
+    if request.method == 'POST':
+        deleted_path = repo_file.path
+        repo_file.delete()
+        messages.success(request, f'Deleted "{deleted_path}".')
+        return redirect('hub:repo_detail', username=username, repo_slug=repo_slug)
+
+    return redirect('hub:file_detail', username=username, repo_slug=repo_slug, file_id=file_id)
 
 
 @login_required
