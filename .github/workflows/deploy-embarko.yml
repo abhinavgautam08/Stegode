@@ -31,6 +31,16 @@ jobs:
           DEBUG: "False"
         run: python manage.py collectstatic --noinput
 
+      - name: Generate embarko.json from secret
+        env:
+          EMBARKO_APP_ID: ${{ secrets.EMBARKO_APP_ID }}
+        run: |
+          if [ -z "$EMBARKO_APP_ID" ]; then
+            echo "Error: EMBARKO_APP_ID GitHub secret is not set." >&2
+            exit 1
+          fi
+          printf '{\n  "appId": "%s"\n}\n' "$EMBARKO_APP_ID" > embarko.json
+
       - name: Ensure readable permissions and package app
         run: |
           chmod -R a+rX accounts blog blog_project utils templates static staticfiles manage.py requirements.txt Procfile start.sh runtime.txt embarko.json
