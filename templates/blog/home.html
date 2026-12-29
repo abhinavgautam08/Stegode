@@ -1,235 +1,241 @@
 {% extends 'base.html' %}
 
-{% block title %}Stegode — Code, Share, Connect &amp; Meet in One Platform{% endblock %}
+{% block title %}Stegode — Build, share &amp; meet in one open platform{% endblock %}
 
 {% block extra_css %}
 <style>
+    /* Exact Refine.dev matte charcoal-black canvas */
     .dot-grid-bg {
-        background-color: #090d16;
-        background-image:
-            linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-        background-size: 36px 36px;
+        background-color: #111115 !important;
+        background-image: none !important;
     }
+
+    /* Clean architectural top bar on the landing page */
+    body.home-page > nav {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        padding: 0.7rem 1.25rem !important;
+        background: #141418 !important;
+        border: none !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
     #navbarNav.is-open,
     #mobileSearchContainer.is-open {
         opacity: 1;
         transform: translateY(0);
         pointer-events: auto;
     }
-    .rf-card {
-        background: #0f1623;
-        border: 1px solid rgba(255, 255, 255, 0.09);
-        border-radius: 16px;
-        transition: border-color 0.2s ease, transform 0.2s ease;
+
+    /* Blueprint frame lines matching Refine's signature layout */
+    .rf2-frame {
+        position: relative;
+        max-width: 1080px;
+        margin: 0 auto;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        border-left: 1px solid rgba(255, 255, 255, 0.1);
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
     }
-    .rf-card:hover {
-        border-color: rgba(56, 189, 248, 0.45);
+
+    .rf2-corner {
+        position: absolute;
+        width: 9px;
+        height: 9px;
+        border-color: rgba(255, 255, 255, 0.35);
+        pointer-events: none;
     }
-    .rf-btn-primary {
-        background: #38bdf8;
-        color: #04111d;
-        font-weight: 700;
-        border-radius: 10px;
-        padding: 0.72rem 1.4rem;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        transition: background-color 0.15s ease, transform 0.15s ease;
+    .rf2-tl { top: -1px; left: -1px; border-top: 1px solid; border-left: 1px solid; }
+    .rf2-tr { top: -1px; right: -1px; border-top: 1px solid; border-right: 1px solid; }
+    .rf2-bl { bottom: -1px; left: -1px; border-bottom: 1px solid; border-left: 1px solid; }
+    .rf2-br { bottom: -1px; right: -1px; border-bottom: 1px solid; border-right: 1px solid; }
+
+    /* Teal halftone dot spotlight panel */
+    .rf2-spotlight {
+        background-color: #072220;
+        background-image:
+            radial-gradient(circle at 50% 0%, rgba(20, 184, 166, 0.34), transparent 62%),
+            radial-gradient(rgba(45, 212, 191, 0.22) 1px, transparent 1px);
+        background-size: 100% 100%, 8px 8px;
+        padding: 3.5rem 1.5rem 2.75rem;
     }
-    .rf-btn-primary:hover {
-        background: #7dd3fc;
-        transform: translateY(-1px);
-    }
-    .rf-btn-ghost {
-        background: #0f1623;
-        color: #e2e8f0;
-        font-weight: 600;
+
+    /* Dark command/prompt box inside spotlight */
+    .rf2-prompt {
+        max-width: 620px;
+        margin: 0 auto;
+        background: #07080a;
         border: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 10px;
-        padding: 0.72rem 1.4rem;
+        border-radius: 14px;
+        padding: 1rem 1rem 0.85rem;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .rf2-prompt textarea {
+        width: 100%;
+        background: transparent;
+        border: none;
+        outline: none;
+        resize: none;
+        color: #f8fafc;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        min-height: 76px;
+    }
+    .rf2-prompt textarea::placeholder {
+        color: rgba(148, 163, 184, 0.55);
+    }
+
+    .rf2-badge {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
         gap: 0.5rem;
+        padding: 0.35rem 0.9rem;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: #5eead4;
+        background: rgba(13, 148, 136, 0.12);
+        border: 1px solid rgba(45, 212, 191, 0.35);
+    }
+
+    .rf2-dark-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.6rem 1.15rem;
+        border-radius: 8px;
+        background: #0b0d10;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #f1f5f9;
+        font-size: 0.85rem;
+        font-weight: 600;
         transition: border-color 0.15s ease, background-color 0.15s ease;
     }
-    .rf-btn-ghost:hover {
-        border-color: rgba(255, 255, 255, 0.35);
-        background: #161f30;
+    .rf2-dark-pill:hover {
+        border-color: rgba(45, 212, 191, 0.55);
+        background: #101419;
     }
-    .rf-tab {
-        padding: 0.45rem 0.9rem;
-        border-radius: 8px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: #94a3b8;
-        background: transparent;
-        border: 1px solid transparent;
-        cursor: pointer;
-        transition: all 0.15s ease;
-    }
-    .rf-tab:hover { color: #f8fafc; }
-    .rf-tab.is-active {
-        color: #38bdf8;
-        background: rgba(56, 189, 248, 0.1);
-        border-color: rgba(56, 189, 248, 0.32);
-    }
-    .rf-pill {
+
+    .rf2-cta-primary {
         display: inline-flex;
         align-items: center;
         gap: 0.45rem;
-        padding: 0.3rem 0.85rem;
-        border-radius: 9999px;
-        font-size: 0.75rem;
+        padding: 0.55rem 1.15rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
         font-weight: 600;
-        background: rgba(56, 189, 248, 0.08);
-        border: 1px solid rgba(56, 189, 248, 0.28);
-        color: #7dd3fc;
+        color: #99f6e4;
+        background: #083330;
+        border: 1px solid rgba(45, 212, 191, 0.45);
+        transition: background-color 0.15s ease;
     }
-    .rf-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .rf2-cta-primary:hover { background: #0b4642; }
+
+    .rf2-cta-ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.55rem 1.15rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #e2e8f0;
+        background: #1b1b21;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .rf2-cta-ghost:hover {
+        background: #23232b;
+        border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .rf2-card {
+        background: #16161b;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        transition: border-color 0.2s ease;
+    }
+    .rf2-card:hover {
+        border-color: rgba(45, 212, 191, 0.4);
+    }
+
+    .rf2-mint { color: #7ee7cf; }
 </style>
+{% endblock %}
+
+{% block navbar_auth_links %}
+{% if user.is_authenticated %}
+    {{ block.super }}
+{% else %}
+    <a href="{% url 'accounts:login' %}" class="rf2-cta-ghost !py-1.5 !px-3.5 text-sm">Sign in</a>
+    <a href="{% url 'accounts:register' %}" class="rf2-cta-primary !py-1.5 !px-3.5 text-sm">Sign up for free</a>
+{% endif %}
 {% endblock %}
 
 {% block content %}
 <div class="w-full max-w-6xl mx-auto px-2 sm:px-4">
 
     {% if not query and not user.is_authenticated %}
-    <!-- ==================== HERO (REFINE-INSPIRED CENTERED DEV HERO) ==================== -->
-    <section id="heroSection" class="text-center pt-10 sm:pt-16 pb-12 sm:pb-16">
-        <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="rf-pill mb-6 hover:border-sky-300/60 transition">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            Open Source · All 4 Core Pillars Are Now Live
-            <i class="bi bi-arrow-right text-[11px]"></i>
+    <!-- ==================== HERO ==================== -->
+    <section id="heroSection" class="text-center pt-12 sm:pt-20 pb-10 sm:pb-14">
+        <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="rf2-badge mb-7 hover:border-teal-300/60 transition">
+            <span>Looking for the open-source platform?</span>
+            <span class="text-white">→ Stegode <span class="text-amber-300 font-bold">CORE</span></span>
         </a>
 
-        <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-[1.1] max-w-4xl mx-auto mb-5">
-            Build, share, connect &amp; meet<br class="hidden sm:block">
-            <span class="text-sky-400">in one open platform</span>
+        <h1 class="text-4xl sm:text-5xl md:text-[3.6rem] font-extrabold tracking-tight text-white leading-[1.12] max-w-4xl mx-auto mb-5">
+            Build, share &amp; meet <span class="rf2-mint">in one place</span>
         </h1>
 
-        <p class="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed mb-8">
-            Stegode unifies social networking, 1-to-1 live chat, developer repositories &amp; issues, and browser video meetings under a single account — lightweight, fast, and MIT licensed.
+        <p class="text-base sm:text-xl text-slate-200/85 max-w-2xl mx-auto leading-relaxed">
+            Turn one account into a social network, live chat,
+            <br class="hidden sm:block">
+            developer hub, and video meeting platform.
         </p>
+    </section>
 
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-12">
-            <a href="{% url 'accounts:register' %}" class="rf-btn-primary w-full sm:w-auto">
-                Get Started <i class="bi bi-arrow-right"></i>
-            </a>
-            <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="rf-btn-ghost w-full sm:w-auto">
-                <i class="bi bi-github"></i> View on GitHub
-            </a>
-            <a href="{% url 'accounts:login' %}" class="rf-btn-ghost w-full sm:w-auto">
-                Sign In
-            </a>
-        </div>
+    <!-- ==================== SIGNATURE TEAL SPOTLIGHT BOX ==================== -->
+    <section class="mb-20">
+        <div class="rf2-frame">
+            <span class="rf2-corner rf2-tl"></span>
+            <span class="rf2-corner rf2-tr"></span>
+            <span class="rf2-corner rf2-bl"></span>
+            <span class="rf2-corner rf2-br"></span>
 
-        <!-- Interactive Window Preview (Refine signature showcase) -->
-        <div class="rf-card text-left overflow-hidden shadow-2xl max-w-5xl mx-auto">
-            <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-white/10 bg-[#0b101b]">
-                <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
-                    <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
-                    <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
-                    <span class="ml-3 text-xs text-slate-500 rf-mono hidden sm:inline">stegode.embarko.app</span>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Platform preview tabs">
-                    <button type="button" class="rf-tab is-active" data-preview="social">Social Feed</button>
-                    <button type="button" class="rf-tab" data-preview="chat">Live Chat</button>
-                    <button type="button" class="rf-tab" data-preview="hub">Dev Hub</button>
-                    <button type="button" class="rf-tab" data-preview="meetings">Meetings</button>
-                </div>
-            </div>
+            <div class="rf2-spotlight">
+                <!-- Interactive Search / Prompt Box -->
+                <form action="{% url 'blog:home' %}" method="get" class="rf2-prompt">
+                    <textarea name="q" rows="2" placeholder="Search posts, people, or topics on Stegode..."></textarea>
+                    <div class="flex items-center justify-between pt-2">
+                        <a href="{% url 'accounts:register' %}" title="Create an account" class="w-8 h-8 rounded-md bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition">
+                            <i class="bi bi-plus-lg text-sm"></i>
+                        </a>
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-white/10 hover:bg-teal-500/25 border border-white/10 text-slate-200 hover:text-teal-200 text-xs font-semibold transition">
+                            <i class="bi bi-send"></i> Search
+                        </button>
+                    </div>
+                </form>
 
-            <div class="p-6 sm:p-8 bg-[#0b101b]/60">
-                <!-- Social Preview -->
-                <div class="rf-preview-pane grid grid-cols-1 md:grid-cols-12 gap-6 items-center" data-pane="social">
-                    <div class="md:col-span-6 space-y-3">
-                        <span class="rf-pill text-[11px]"><i class="bi bi-people-fill"></i> /blog &amp; /accounts</span>
-                        <h3 class="text-2xl font-bold text-white">Posts, Likes, Bookmarks &amp; Friends</h3>
-                        <p class="text-sm text-slate-400 leading-relaxed">
-                            Publish public or private posts with automatic WebP image optimization, collect likes and comments, bookmark favorites to <code>/saved/</code>, and manage friend requests cleanly.
-                        </p>
-                        <div class="flex flex-wrap gap-2 pt-2 text-xs text-slate-300 rf-mono">
-                            <span class="px-2.5 py-1 rounded bg-white/5 border border-white/10">POST /post/&lt;slug&gt;/like/</span>
-                            <span class="px-2.5 py-1 rounded bg-white/5 border border-white/10">GET /saved/</span>
-                        </div>
-                    </div>
-                    <div class="md:col-span-6 rf-card p-5 bg-[#0f1623] rf-mono text-xs text-slate-300 leading-relaxed overflow-x-auto">
-<pre><span class="text-sky-400">class</span> <span class="text-emerald-300">BlogPost</span>(models.Model):
-    title    = models.CharField(max_length=<span class="text-amber-300">255</span>)
-    privacy  = models.CharField(default=<span class="text-amber-300">"public"</span>)
-    author   = models.ForeignKey(CustomUser, ...)
-    image    = models.ImageField(...)  <span class="text-slate-500"># auto WebP</span></pre>
-                    </div>
-                </div>
-
-                <!-- Chat Preview -->
-                <div class="rf-preview-pane hidden grid grid-cols-1 md:grid-cols-12 gap-6 items-center" data-pane="chat">
-                    <div class="md:col-span-6 space-y-3">
-                        <span class="rf-pill text-[11px]"><i class="bi bi-chat-dots-fill"></i> /chat/</span>
-                        <h3 class="text-2xl font-bold text-white">1-to-1 Messaging with Live Polling</h3>
-                        <p class="text-sm text-slate-400 leading-relaxed">
-                            Start a conversation from any user profile, send messages instantaneously via AJAX, track unread counts, and auto-fetch new replies every 4 seconds with zero extra WebSocket infra.
-                        </p>
-                        <div class="flex flex-wrap gap-2 pt-2 text-xs text-slate-300 rf-mono">
-                            <span class="px-2.5 py-1 rounded bg-white/5 border border-white/10">GET /chat/with/&lt;user&gt;/</span>
-                            <span class="px-2.5 py-1 rounded bg-white/5 border border-white/10">GET /chat/&lt;id&gt;/messages/</span>
-                        </div>
-                    </div>
-                    <div class="md:col-span-6 rf-card p-5 bg-[#0f1623] space-y-2.5 text-xs">
-                        <div class="bg-white/5 border border-white/10 rounded-xl px-3.5 py-2 max-w-[80%] text-slate-200">Hey! Did you review the PR on Stegode Hub?</div>
-                        <div class="bg-sky-400 text-slate-950 font-semibold rounded-xl px-3.5 py-2 max-w-[80%] ml-auto">Yes — merging it right after CI passes.</div>
-                        <div class="text-[10px] text-slate-500 text-right rf-mono">Delivered · auto-synced</div>
-                    </div>
-                </div>
-
-                <!-- Dev Hub Preview -->
-                <div class="rf-preview-pane hidden grid grid-cols-1 md:grid-cols-12 gap-6 items-center" data-pane="hub">
-                    <div class="md:col-span-6 space-y-3">
-                        <span class="rf-pill text-[11px]"><i class="bi bi-code-slash"></i> /hub/</span>
-                        <h3 class="text-2xl font-bold text-white">Repositories, Files &amp; Issues</h3>
-                        <p class="text-sm text-slate-400 leading-relaxed">
-                            Create public or private repositories, browse and add code files with inline README rendering, and open, label, close, or reopen issues right alongside your profile.
-                        </p>
-                        <div class="flex flex-wrap gap-2 pt-2 text-xs text-slate-300 rf-mono">
-                            <span class="px-2.5 py-1 rounded bg-white/5 border border-white/10">GET /hub/new/</span>
-                            <span class="px-2.5 py-1 rounded bg-white/5 border border-white/10">GET /hub/&lt;user&gt;/&lt;repo&gt;/</span>
-                        </div>
-                    </div>
-                    <div class="md:col-span-6 rf-card p-5 bg-[#0f1623] space-y-2 rf-mono text-xs">
-                        <div class="flex justify-between text-sky-300 pb-2 border-b border-white/10"><span>abhinavgautam08 / stegode</span><span class="text-emerald-400">Public</span></div>
-                        <div class="flex justify-between text-slate-300 py-1"><span><i class="bi bi-file-earmark-code mr-1.5"></i>manage.py</span><span class="text-slate-500">Python</span></div>
-                        <div class="flex justify-between text-slate-300 py-1"><span><i class="bi bi-file-earmark-code mr-1.5"></i>README.md</span><span class="text-slate-500">Docs</span></div>
-                        <div class="flex justify-between text-slate-300 py-1"><span><i class="bi bi-exclamation-circle mr-1.5 text-emerald-400"></i>Issue #1 · Unit tests</span><span class="text-emerald-400">Open</span></div>
-                    </div>
-                </div>
-
-                <!-- Meetings Preview -->
-                <div class="rf-preview-pane hidden grid grid-cols-1 md:grid-cols-12 gap-6 items-center" data-pane="meetings">
-                    <div class="md:col-span-6 space-y-3">
-                        <span class="rf-pill text-[11px]"><i class="bi bi-camera-video-fill"></i> /meetings/</span>
-                        <h3 class="text-2xl font-bold text-white">Meeting Rooms &amp; Scheduling</h3>
-                        <p class="text-sm text-slate-400 leading-relaxed">
-                            Generate unique shareable room codes (<code>xxx-xxx-xxx</code>), schedule upcoming calls, copy invite links, and preview camera, microphone, and screen sharing directly in your browser.
-                        </p>
-                        <div class="flex flex-wrap gap-2 pt-2 text-xs text-slate-300 rf-mono">
-                            <span class="px-2.5 py-1 rounded bg-white/5 border border-white/10">GET /meetings/new/</span>
-                            <span class="px-2.5 py-1 rounded bg-white/5 border border-white/10">GET /meetings/&lt;code&gt;/</span>
-                        </div>
-                    </div>
-                    <div class="md:col-span-6 rf-card p-5 bg-[#0f1623] text-center space-y-3">
-                        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-sky-400/10 border border-sky-400/30 text-sky-300">
-                            <i class="bi bi-camera-video-fill text-2xl"></i>
-                        </div>
-                        <div class="rf-mono text-sm text-white">abc-def-ghi</div>
-                        <div class="flex justify-center gap-2 text-xs">
-                            <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300"><i class="bi bi-mic-fill mr-1"></i>Audio</span>
-                            <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300"><i class="bi bi-camera-video-fill mr-1"></i>Video</span>
-                            <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300"><i class="bi bi-display mr-1"></i>Screen</span>
-                        </div>
-                    </div>
+                <!-- Quick Action Dark Pills -->
+                <div class="flex flex-wrap items-center justify-center gap-3 mt-7">
+                    <a href="{% url 'hub:index' %}" class="rf2-dark-pill">
+                        <i class="bi bi-lightning-charge-fill text-emerald-400"></i>
+                        Open Dev Hub
+                    </a>
+                    <a href="{% url 'meetings:index' %}" class="rf2-dark-pill">
+                        <i class="bi bi-camera-video-fill text-teal-300"></i>
+                        Start a Meeting
+                    </a>
+                    <a href="{% url 'chat:inbox' %}" class="rf2-dark-pill">
+                        <i class="bi bi-chat-dots-fill text-sky-300"></i>
+                        Open Messages
+                    </a>
                 </div>
             </div>
         </div>
@@ -237,95 +243,61 @@
 
     <!-- ==================== STATS STRIP ==================== -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
-        <div class="rf-card p-5 text-center">
-            <div class="text-3xl font-bold text-white rf-mono">{{ total_posts }}</div>
+        <div class="rf2-card p-5 text-center">
+            <div class="text-3xl font-bold text-white">{{ total_posts }}</div>
             <div class="text-xs text-slate-400 mt-1">Public Posts</div>
         </div>
-        <div class="rf-card p-5 text-center">
-            <div class="text-3xl font-bold text-white rf-mono">{{ total_users }}</div>
+        <div class="rf2-card p-5 text-center">
+            <div class="text-3xl font-bold text-white">{{ total_users }}</div>
             <div class="text-xs text-slate-400 mt-1">Community Members</div>
         </div>
-        <div class="rf-card p-5 text-center">
-            <div class="text-3xl font-bold text-white rf-mono">{{ total_comments }}</div>
+        <div class="rf2-card p-5 text-center">
+            <div class="text-3xl font-bold text-white">{{ total_comments }}</div>
             <div class="text-xs text-slate-400 mt-1">Comments Shared</div>
         </div>
-        <div class="rf-card p-5 text-center">
-            <div class="text-3xl font-bold text-sky-400 rf-mono">4 / 4</div>
+        <div class="rf2-card p-5 text-center">
+            <div class="text-3xl font-bold rf2-mint">4 / 4</div>
             <div class="text-xs text-slate-400 mt-1">Core Pillars Live</div>
         </div>
     </section>
 
-    <!-- ==================== BENTO FEATURE GRID ==================== -->
+    <!-- ==================== 4 LIVE PILLARS ==================== -->
     <section id="vision" class="mb-20">
         <div class="text-center max-w-2xl mx-auto mb-10">
-            <span class="rf-pill mb-3">Why Stegode</span>
-            <h2 class="text-3xl sm:text-4xl font-bold text-white mb-3">Everything teams need, minus the app sprawl</h2>
-            <p class="text-slate-400 text-sm sm:text-base">Four tightly integrated modules sharing one account, one search bar, and one clean interface.</p>
+            <span class="rf2-badge mb-3">All-in-One Architecture</span>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white mb-3">Four core modules, one account</h2>
+            <p class="text-slate-400 text-sm sm:text-base">Everything built directly into Stegode — no clutter, no separate logins.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div class="rf-card p-7">
-                <div class="w-10 h-10 rounded-lg bg-sky-400/10 border border-sky-400/25 flex items-center justify-center text-sky-400 mb-4">
-                    <i class="bi bi-people-fill text-xl"></i>
+            <div class="rf2-card p-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-lg font-bold text-white"><i class="bi bi-people-fill text-teal-300 mr-2"></i>Social Networking</h3>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-400/30 font-semibold">Live</span>
                 </div>
-                <div class="flex items-center justify-between gap-2 mb-2">
-                    <h3 class="text-xl font-bold text-white">Social Networking</h3>
-                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/25">Live</span>
-                </div>
-                <p class="text-sm text-slate-400 leading-relaxed">Profiles at <code>/&lt;username&gt;/</code>, friend requests, public/private blog posts, likes, comments, bookmarks, share links, and notifications.</p>
+                <p class="text-sm text-slate-400 leading-relaxed">Profiles, friend requests, public/private blog posts, likes, bookmarks, share links, comments, and notifications.</p>
             </div>
-
-            <div class="rf-card p-7">
-                <div class="w-10 h-10 rounded-lg bg-emerald-400/10 border border-emerald-400/25 flex items-center justify-center text-emerald-400 mb-4">
-                    <i class="bi bi-chat-dots-fill text-xl"></i>
+            <div class="rf2-card p-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-lg font-bold text-white"><i class="bi bi-chat-dots-fill text-teal-300 mr-2"></i>Messaging &amp; Chat</h3>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-400/30 font-semibold">Live</span>
                 </div>
-                <div class="flex items-center justify-between gap-2 mb-2">
-                    <h3 class="text-xl font-bold text-white">Messaging &amp; Chat</h3>
-                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/25">Live</span>
-                </div>
-                <p class="text-sm text-slate-400 leading-relaxed">Direct 1-to-1 conversations with unread badges, instant AJAX sending, and automatic 4-second live polling built right into Django.</p>
+                <p class="text-sm text-slate-400 leading-relaxed">1-to-1 conversations with unread badges, instant AJAX sending, and automatic 4-second live polling.</p>
             </div>
-
-            <div class="rf-card p-7">
-                <div class="w-10 h-10 rounded-lg bg-violet-400/10 border border-violet-400/25 flex items-center justify-center text-violet-400 mb-4">
-                    <i class="bi bi-code-slash text-xl"></i>
+            <div class="rf2-card p-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-lg font-bold text-white"><i class="bi bi-code-slash text-teal-300 mr-2"></i>Developer Hub</h3>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-400/30 font-semibold">Live</span>
                 </div>
-                <div class="flex items-center justify-between gap-2 mb-2">
-                    <h3 class="text-xl font-bold text-white">Developer Hub</h3>
-                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/25">Live</span>
-                </div>
-                <p class="text-sm text-slate-400 leading-relaxed">Public and private repositories, code file browser/editor, inline README rendering, and open/closed issue tracking with labels.</p>
+                <p class="text-sm text-slate-400 leading-relaxed">Public and private repositories, code files with README preview, and open/closed issue tracking.</p>
             </div>
-
-            <div class="rf-card p-7">
-                <div class="w-10 h-10 rounded-lg bg-amber-400/10 border border-amber-400/25 flex items-center justify-center text-amber-300 mb-4">
-                    <i class="bi bi-camera-video-fill text-xl"></i>
+            <div class="rf2-card p-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-lg font-bold text-white"><i class="bi bi-camera-video-fill text-teal-300 mr-2"></i>Video Meetings</h3>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-400/30 font-semibold">Live</span>
                 </div>
-                <div class="flex items-center justify-between gap-2 mb-2">
-                    <h3 class="text-xl font-bold text-white">Video Meetings</h3>
-                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/25">Live</span>
-                </div>
-                <p class="text-sm text-slate-400 leading-relaxed">Create or schedule meeting rooms with unique join codes, share invite links, and preview audio, video, and screen share in the browser.</p>
+                <p class="text-sm text-slate-400 leading-relaxed">Unique room codes, scheduling, invite links, and browser camera, mic, and screen-share preview.</p>
             </div>
-        </div>
-    </section>
-
-    <!-- ==================== OPEN SOURCE BANNER ==================== -->
-    <section class="rf-card p-8 sm:p-10 mb-20 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div class="max-w-xl text-center md:text-left">
-            <span class="rf-pill mb-3"><i class="bi bi-github"></i> MIT Licensed</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">Built in the open. Ready for contributors.</h2>
-            <p class="text-sm text-slate-400 leading-relaxed">
-                Fork the repo, check our <code>ARCHITECTURE.md</code> and <code>good first issue</code> tickets, and submit a PR — CI checks run automatically on every pull request.
-            </p>
-        </div>
-        <div class="flex flex-wrap justify-center gap-3 flex-shrink-0">
-            <a href="https://github.com/abhinavgautam08/Stegode/issues" target="_blank" rel="noopener" class="rf-btn-primary">
-                Browse Starter Issues
-            </a>
-            <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="rf-btn-ghost">
-                <i class="bi bi-star"></i> Star Repo
-            </a>
         </div>
     </section>
     {% endif %}
@@ -334,7 +306,7 @@
     <section id="latest-posts" class="mb-20">
         {% if query %}
         <div class="mb-6">
-            <h2 class="text-2xl sm:text-3xl font-bold mb-2 pl-3 border-l-4 border-sky-400 text-left">
+            <h2 class="text-2xl sm:text-3xl font-bold mb-2 pl-3 border-l-4 border-teal-400 text-left">
                 Search Results for "{{ query }}"
             </h2>
             {% if page_obj.paginator.count > 0 %}
@@ -344,12 +316,12 @@
             <h3 class="text-lg font-semibold mb-3 text-white mt-6">Users</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                 {% for user_result in users %}
-                <div class="rf-card p-4 flex items-center space-x-4">
+                <div class="rf2-card p-4 flex items-center space-x-4">
                     <img src="{% if user_result.profile_picture %}{{ user_result.profile_picture.url }}{% else %}/static/img/default-profile.png{% endif %}" alt="{{ user_result.username }}" class="w-12 h-12 rounded-full object-cover border border-white/15" loading="lazy">
                     <div>
                         <p class="text-white font-semibold">{{ user_result.full_name }}</p>
                         <small class="text-slate-400">@{{ user_result.username }}</small>
-                        <a href="{% url 'user_profile_by_username' user_result.username %}" class="block text-sky-400 hover:underline text-sm">View Profile</a>
+                        <a href="{% url 'user_profile_by_username' user_result.username %}" class="block rf2-mint hover:underline text-sm">View Profile</a>
                         {% if user.is_authenticated and user_result != request.user %}
                             <div class="mt-2">
                                 {% if user_result.friend_request_sent %}
@@ -357,7 +329,7 @@
                                 {% elif user_result.friend_request_received %}
                                 <span class="text-slate-500 text-xs">Friend Request Received</span>
                                 {% else %}
-                                <a href="{% url 'accounts:send_friend_request' user_result.username %}" class="rf-btn-primary !py-1 !px-3 text-xs">Add Friend</a>
+                                <a href="{% url 'accounts:send_friend_request' user_result.username %}" class="rf2-cta-primary !py-1 !px-3 text-xs">Add Friend</a>
                                 {% endif %}
                             </div>
                         {% endif %}
@@ -370,11 +342,11 @@
         {% else %}
         <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3">
             <div>
-                <h2 class="text-2xl sm:text-3xl font-bold pl-3 border-l-4 border-sky-400 text-left">Latest Posts from the Community</h2>
+                <h2 class="text-2xl sm:text-3xl font-bold pl-3 border-l-4 border-teal-400 text-left">Latest Posts from the Community</h2>
                 <p class="text-slate-400 text-sm mt-1 pl-4">Read what members are sharing right now on Stegode.</p>
             </div>
             {% if user.is_authenticated %}
-            <a href="{% url 'blog:create_post' %}" class="rf-btn-primary !py-2 !px-4 text-sm">
+            <a href="{% url 'blog:create_post' %}" class="rf2-cta-primary !py-2 !px-4 text-sm">
                 <i class="bi bi-plus-circle"></i> Publish a post
             </a>
             {% endif %}
@@ -383,7 +355,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {% for post in page_obj %}
-            <article class="rf-card overflow-hidden flex flex-col">
+            <article class="rf2-card overflow-hidden flex flex-col">
                 <div class="relative">
                     {% if post.image %}
                         <img src="{{ post.image.url }}" class="w-full h-48 object-cover" alt="{{ post.title }}" loading="lazy" decoding="async">
@@ -395,7 +367,7 @@
                     <div class="absolute bottom-0 left-0 right-0 p-4 bg-black/70">
                         <h3 class="text-white text-base font-semibold leading-snug">{{ post.title }}</h3>
                         {% if post.privacy == 'private' and post.author == user %}
-                            <span class="rf-pill !py-0.5 !px-2 text-[10px] mt-1"><i class="bi bi-lock-fill"></i> Private</span>
+                            <span class="rf2-badge !py-0.5 !px-2 text-[10px] mt-1"><i class="bi bi-lock-fill"></i> Private</span>
                         {% endif %}
                     </div>
                 </div>
@@ -407,18 +379,18 @@
                         <span><i class="bi bi-person-circle mr-1"></i>{{ post.author.username }}</span>
                         <span><i class="bi bi-calendar3 mr-1"></i>{{ post.created_at|date:"M d, Y" }}</span>
                     </div>
-                    <a href="{% url 'blog:post_detail' post.slug %}" class="rf-btn-ghost w-full !py-2 text-sm">
+                    <a href="{% url 'blog:post_detail' post.slug %}" class="rf2-cta-ghost w-full justify-center !py-2 text-sm">
                         Read More
                     </a>
                 </div>
             </article>
             {% empty %}
             {% if not users %}
-            <div class="col-span-full rf-card text-white px-6 py-10 text-center">
+            <div class="col-span-full rf2-card text-white px-6 py-10 text-center">
                 <i class="bi bi-inbox text-4xl text-slate-600 mb-3 block"></i>
                 {% if query %}
                 <p class="text-slate-300">No posts or users found matching "{{ query }}".</p>
-                <a href="{% url 'blog:home' %}" class="rf-btn-ghost !py-2 !px-4 text-sm mt-4">Clear search</a>
+                <a href="{% url 'blog:home' %}" class="rf2-cta-ghost !py-2 !px-4 text-sm mt-4">Clear search</a>
                 {% else %}
                 <p class="text-slate-300">No posts available yet. Be the first to create a post!</p>
                 {% endif %}
@@ -432,19 +404,19 @@
             <nav aria-label="Page navigation">
                 <ul class="flex flex-wrap items-center justify-center gap-2">
                     {% if page_obj.has_previous %}
-                    <li><a class="rf-btn-ghost !py-1.5 !px-3 text-sm" href="?page=1{% if query %}&q={{ query }}{% endif %}">&laquo;&laquo;</a></li>
-                    <li><a class="rf-btn-ghost !py-1.5 !px-3 text-sm" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">&laquo;</a></li>
+                    <li><a class="rf2-cta-ghost !py-1.5 !px-3 text-sm" href="?page=1{% if query %}&q={{ query }}{% endif %}">&laquo;&laquo;</a></li>
+                    <li><a class="rf2-cta-ghost !py-1.5 !px-3 text-sm" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">&laquo;</a></li>
                     {% endif %}
                     {% for num in page_obj.paginator.page_range %}
                         {% if page_obj.number == num %}
-                        <li><span class="rf-btn-primary !py-1.5 !px-3 text-sm">{{ num }}</span></li>
+                        <li><span class="rf2-cta-primary !py-1.5 !px-3 text-sm">{{ num }}</span></li>
                         {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                        <li><a class="rf-btn-ghost !py-1.5 !px-3 text-sm" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}">{{ num }}</a></li>
+                        <li><a class="rf2-cta-ghost !py-1.5 !px-3 text-sm" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}">{{ num }}</a></li>
                         {% endif %}
                     {% endfor %}
                     {% if page_obj.has_next %}
-                    <li><a class="rf-btn-ghost !py-1.5 !px-3 text-sm" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">&raquo;</a></li>
-                    <li><a class="rf-btn-ghost !py-1.5 !px-3 text-sm" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}">&raquo;&raquo;</a></li>
+                    <li><a class="rf2-cta-ghost !py-1.5 !px-3 text-sm" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">&raquo;</a></li>
+                    <li><a class="rf2-cta-ghost !py-1.5 !px-3 text-sm" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}">&raquo;&raquo;</a></li>
                     {% endif %}
                 </ul>
             </nav>
@@ -453,52 +425,18 @@
     </section>
 
     {% if not query and not user.is_authenticated %}
-    <!-- ==================== FAQ ==================== -->
-    <section id="faq" class="mb-20 max-w-3xl mx-auto">
-        <h2 class="text-2xl sm:text-3xl font-bold text-white text-center mb-8">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-            <div class="faq-item rf-card overflow-hidden">
-                <button type="button" class="faq-toggle w-full flex items-center justify-between p-5 text-left text-white font-semibold hover:bg-white/5 transition" aria-expanded="false">
-                    <span>What is Stegode?</span>
-                    <i class="bi bi-chevron-down faq-icon transition-transform duration-200 text-sky-400"></i>
-                </button>
-                <div class="faq-content hidden px-5 pb-5 text-sm text-slate-400 leading-relaxed">
-                    Stegode is an open-source platform combining <strong class="text-white">Social Networking</strong>, <strong class="text-white">1-to-1 Chat</strong>, a <strong class="text-white">Developer Hub</strong> (repositories, files, issues), and <strong class="text-white">Video Meetings</strong> under one account.
-                </div>
-            </div>
-            <div class="faq-item rf-card overflow-hidden">
-                <button type="button" class="faq-toggle w-full flex items-center justify-between p-5 text-left text-white font-semibold hover:bg-white/5 transition" aria-expanded="false">
-                    <span>Is Stegode free and open source?</span>
-                    <i class="bi bi-chevron-down faq-icon transition-transform duration-200 text-sky-400"></i>
-                </button>
-                <div class="faq-content hidden px-5 pb-5 text-sm text-slate-400 leading-relaxed">
-                    Yes — Stegode is MIT licensed. You can self-host it with Docker or contribute directly on GitHub via our <code>CONTRIBUTING.md</code> guide.
-                </div>
-            </div>
-            <div class="faq-item rf-card overflow-hidden">
-                <button type="button" class="faq-toggle w-full flex items-center justify-between p-5 text-left text-white font-semibold hover:bg-white/5 transition" aria-expanded="false">
-                    <span>Can I keep posts and repositories private?</span>
-                    <i class="bi bi-chevron-down faq-icon transition-transform duration-200 text-sky-400"></i>
-                </button>
-                <div class="faq-content hidden px-5 pb-5 text-sm text-slate-400 leading-relaxed">
-                    Yes — both blog posts and Developer Hub repositories let you choose between <strong class="text-white">Public</strong> and <strong class="text-white">Private</strong> visibility.
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ==================== FINAL CTA ==================== -->
-    <section class="rf-card p-8 sm:p-12 text-center mb-10">
-        <h2 class="text-2xl sm:text-4xl font-bold text-white mb-3">Ready to try Stegode?</h2>
+    <!-- ==================== OPEN SOURCE CTA ==================== -->
+    <section class="rf2-card p-8 sm:p-12 text-center mb-10">
+        <h2 class="text-2xl sm:text-4xl font-bold text-white mb-3">Ready to build on Stegode?</h2>
         <p class="text-slate-400 max-w-xl mx-auto mb-7 text-sm sm:text-base">
-            Create your free account in under a minute and explore posts, live chat, repositories, and video meeting rooms in one place.
+            Create your free account or contribute on GitHub — MIT licensed and open for pull requests.
         </p>
         <div class="flex flex-col sm:flex-row justify-center gap-3">
-            <a href="{% url 'accounts:register' %}" class="rf-btn-primary w-full sm:w-auto">
-                Create Free Account <i class="bi bi-arrow-right"></i>
+            <a href="{% url 'accounts:register' %}" class="rf2-cta-primary justify-center w-full sm:w-auto">
+                Sign up for free <i class="bi bi-arrow-right"></i>
             </a>
-            <a href="{% url 'accounts:login' %}" class="rf-btn-ghost w-full sm:w-auto">
-                Sign In
+            <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="rf2-cta-ghost justify-center w-full sm:w-auto">
+                <i class="bi bi-github"></i> View on GitHub
             </a>
         </div>
     </section>
@@ -515,40 +453,4 @@
     <i class="bi bi-pencil-square text-xl sm:text-2xl"></i>
 </a>
 {% endif %}
-{% endblock %}
-
-{% block extra_js %}
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Refine-style interactive preview tabs
-        const tabs = document.querySelectorAll('[data-preview]');
-        const panes = document.querySelectorAll('.rf-preview-pane');
-        tabs.forEach(function(tab) {
-            tab.addEventListener('click', function() {
-                const target = tab.getAttribute('data-preview');
-                tabs.forEach(t => t.classList.remove('is-active'));
-                tab.classList.add('is-active');
-                panes.forEach(p => p.classList.toggle('hidden', p.getAttribute('data-pane') !== target));
-            });
-        });
-
-        // FAQ Accordion
-        document.querySelectorAll('.faq-toggle').forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                const item = btn.closest('.faq-item');
-                const content = item.querySelector('.faq-content');
-                const icon = item.querySelector('.faq-icon');
-                const isOpen = !content.classList.contains('hidden');
-                document.querySelectorAll('.faq-content').forEach(el => el.classList.add('hidden'));
-                document.querySelectorAll('.faq-icon').forEach(ic => ic.classList.remove('rotate-180'));
-                document.querySelectorAll('.faq-toggle').forEach(b => b.setAttribute('aria-expanded', 'false'));
-                if (!isOpen) {
-                    content.classList.remove('hidden');
-                    icon.classList.add('rotate-180');
-                    btn.setAttribute('aria-expanded', 'true');
-                }
-            });
-        });
-    });
-</script>
 {% endblock %}
