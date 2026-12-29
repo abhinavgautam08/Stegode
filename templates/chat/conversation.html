@@ -8,7 +8,7 @@
         <!-- Header -->
         <div class="px-4 sm:px-5 py-3.5 border-b border-white/15 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <a href="{% url 'chat:inbox' %}" class="lg-lens w-9 h-9 rounded-full flex items-center justify-center text-slate-200 hover:text-orange-300 flex-shrink-0" title="Back to inbox">
+                <a href="{% url 'chat:inbox' %}" class="flex items-center justify-center text-slate-200 hover:text-orange-300 flex-shrink-0" title="Back to inbox">
                     <i class="bi bi-arrow-left"></i>
                 </a>
                 <img src="{% if other.profile_picture %}{{ other.profile_picture.url }}{% else %}/static/img/default-profile.png{% endif %}" alt="{{ other.username }}" class="w-10 h-10 rounded-full object-cover border border-white/25 flex-shrink-0">

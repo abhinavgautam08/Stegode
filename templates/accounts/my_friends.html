@@ -14,19 +14,19 @@
     {% if friends %}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {% for friend in friends %}
-        <div class="lg-surface lg-surface-interactive rounded-lg p-5 flex items-center space-x-4">
-            <img src="{{ friend.profile_picture.url }}" alt="{{ friend.username }}" class="w-16 h-16 rounded-full object-cover border-2 border-white/25 flex-shrink-0">
+        <div class="border-b border-white/10 py-3.5 flex items-center space-x-4">
+            <img src="{% if friend.profile_picture %}{{ friend.profile_picture.url }}{% else %}/static/img/default-profile.png{% endif %}" alt="{{ friend.username }}" class="w-12 h-12 rounded-full object-cover border border-white/15 flex-shrink-0">
             <div class="min-w-0">
-                <h2 class="text-lg font-semibold text-white truncate">{{ friend.full_name|default:friend.username }}</h2>
-                <p class="text-sm text-slate-300/75 truncate mb-1">@{{ friend.username }}</p>
-                <a href="{% url 'user_profile_by_username' friend.username %}" class="text-sm text-orange-300 hover:underline">View Profile</a>
+                <h2 class="text-base font-semibold text-white truncate">{{ friend.full_name|default:friend.username }}</h2>
+                <p class="text-xs text-slate-400 truncate mb-1">@{{ friend.username }}</p>
+                <a href="{% url 'user_profile_by_username' friend.username %}" class="text-xs text-orange-300">View Profile</a>
             </div>
         </div>
         {% endfor %}
     </div>
     {% else %}
-    <div class="lg-surface rounded-lg text-slate-300 px-6 py-10 text-center">
-        <i class="bi bi-people text-4xl text-slate-400 mb-3 block"></i>
+    <div class="text-slate-400 px-2 py-8 text-center text-sm">
+        <i class="bi bi-people text-3xl text-slate-500 mb-2 block"></i>
         <p>You don't have any friends yet. Find friends using the search box above.</p>
     </div>
     {% endif %}

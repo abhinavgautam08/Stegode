@@ -8,10 +8,10 @@
 
 {% block content %}
 <div class="max-w-5xl mx-auto px-2 sm:px-4 py-4">
-    <div class="lg-surface rounded-lg p-6 sm:p-10 mb-8">
-        <div class="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-8">
+    <div class="pb-6 mb-6 border-b border-white/10">
+        <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
             <div class="flex-shrink-0 text-center">
-                <div class="w-32 h-32 sm:w-40 sm:h-40 mx-auto overflow-hidden rounded-full border-2 border-white/30 shadow-xl transition-transform duration-300 hover:scale-105">
+                <div class="w-24 h-24 sm:w-28 sm:h-28 mx-auto overflow-hidden rounded-full border border-white/15">
                     {% if user.profile_picture %}
                     <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}'s profile picture" class="w-full h-full object-cover" loading="lazy">
                     {% else %}
@@ -35,20 +35,20 @@
                     <p><strong class="text-white">Joined:</strong> {{ user.date_joined|date:"F j, Y" }}</p>
                 </div>
 
-                <div class="mt-6 flex flex-col sm:flex-row sm:flex-wrap justify-center md:justify-start gap-3">
-                    <button class="lg-btn lg-btn-filled lg-btn-sm w-full sm:w-auto" id="editProfileButton">
+                <div class="mt-4 flex flex-wrap justify-center md:justify-start gap-5">
+                    <button class="lg-btn lg-btn-filled lg-btn-sm" id="editProfileButton">
                         <i class="bi bi-pencil"></i> Edit Profile
                     </button>
-                    <a href="/{{ user.username }}" class="lg-btn lg-btn-sm w-full sm:w-auto">
+                    <a href="/{{ user.username }}" class="lg-btn lg-btn-sm">
                         <i class="bi bi-person-badge"></i> Public Profile
                     </a>
                     {% if user.totp_enabled %}
-                    <button class="lg-btn lg-btn-destructive lg-btn-sm w-full sm:w-auto" id="disableMFAButton">
+                    <button class="lg-btn lg-btn-destructive lg-btn-sm" id="disableMFAButton">
                         <i class="bi bi-shield-x"></i> Disable MFA
                     </button>
                     {% else %}
-                    <button class="lg-btn lg-btn-sm w-full sm:w-auto" id="enableMFAButton">
-                        <i class="bi bi-shield-check text-emerald-300"></i> Enable MFA
+                    <button class="lg-btn lg-btn-sm" id="enableMFAButton">
+                        <i class="bi bi-shield-check text-orange-300"></i> Enable MFA
                     </button>
                     {% endif %}
                 </div>
@@ -68,27 +68,27 @@
         </div>
     </div>
 
-    <div class="mt-8">
-        <h3 class="text-2xl font-bold mb-5 pl-3 border-l-4 border-orange-300 text-left text-white">Recent Activity</h3>
+    <div>
+        <h3 class="text-xl font-bold mb-4 pl-3 border-l-4 border-orange-300 text-left text-white">Recent Activity</h3>
 
         {% with has_posts=user.blog_posts.exists %}
         {% if has_posts %}
-        <h4 class="text-lg font-semibold mb-3 text-slate-200">Your Recent Posts</h4>
-        <div class="space-y-3 mb-6">
+        <h4 class="text-sm font-semibold uppercase tracking-wider mb-3 text-slate-400">Your Recent Posts</h4>
+        <div class="mb-6">
             {% for post in user.blog_posts.all|slice:":5" %}
-            <a href="{% url 'blog:post_detail' post.slug %}" class="block lg-surface lg-surface-interactive rounded-lg p-5">
-                <div class="flex flex-wrap justify-between items-center gap-2 mb-1">
-                    <h5 class="text-lg font-semibold text-white">{{ post.title }}</h5>
-                    <small class="text-slate-400">{{ post.created_at|date:"M d, Y" }}</small>
+            <a href="{% url 'blog:post_detail' post.slug %}" class="block border-b border-white/10 py-3.5">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-0.5">
+                    <h5 class="text-base font-semibold text-white">{{ post.title }}</h5>
+                    <small class="text-xs text-slate-500">{{ post.created_at|date:"M d, Y" }}</small>
                 </div>
-                <p class="text-sm text-slate-300/85">{{ post.content|truncatechars:120 }}</p>
+                <p class="text-xs text-slate-400">{{ post.content|truncatechars:120 }}</p>
             </a>
             {% endfor %}
         </div>
         {% else %}
-        <div class="lg-surface rounded-lg text-white px-6 py-8 text-center">
-            <p class="text-slate-200 mb-4">You haven't created any blog posts yet.</p>
-            <a href="{% url 'blog:create_post' %}" class="lg-btn lg-btn-filled">Create your first post!</a>
+        <div class="text-slate-400 py-6 text-center text-sm">
+            <p class="mb-2">You haven't created any blog posts yet.</p>
+            <a href="{% url 'blog:create_post' %}" class="lg-btn lg-btn-filled">Create your first post! <i class="bi bi-arrow-right"></i></a>
         </div>
         {% endif %}
         {% endwith %}
