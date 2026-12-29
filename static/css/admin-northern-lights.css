@@ -1317,3 +1317,303 @@ body.cl-dash-page #content-main {
 @media (max-width: 600px) {
   .cl-kpis { grid-template-columns: 1fr; }
 }
+
+/* =========================================================
+ * Claymorphism Polish for ALL Inner Admin Pages
+ * (Breadcrumbs, Changelist, Filters, Forms, Login)
+ * ========================================================= */
+body:not(.cl-dash-page) #content {
+  padding: 20px 28px 36px !important;
+  max-width: 1440px;
+}
+
+body:not(.cl-dash-page) #content > h1 {
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  letter-spacing: -0.015em;
+  margin-bottom: 16px !important;
+}
+
+/* Breadcrumbs pill bar */
+div.breadcrumbs {
+  margin: 14px 28px 0 !important;
+  padding: 10px 18px !important;
+  border-radius: 12px !important;
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+  color: var(--muted-foreground) !important;
+  font-size: 13px !important;
+  font-weight: 500;
+}
+
+div.breadcrumbs a {
+  color: var(--primary) !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+}
+
+div.breadcrumbs a:hover {
+  text-decoration: underline !important;
+}
+
+/* Object tools (+ Add button on changelist) */
+.object-tools {
+  margin-top: -42px !important;
+  margin-bottom: 14px !important;
+}
+
+.object-tools li a,
+.object-tools a.addlink {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px !important;
+  border-radius: 999px !important;
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  box-shadow: var(--shadow-sm) !important;
+  border: 1px solid transparent !important;
+  background-image: none !important;
+}
+
+.object-tools li a:hover,
+.object-tools a.addlink:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+/* Changelist container, toolbar, actions, table, pagination */
+#changelist {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+#changelist .changelist-form-container {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow-sm) !important;
+  overflow: hidden;
+}
+
+#toolbar {
+  padding: 14px 18px !important;
+  background: color-mix(in oklch, var(--background) 45%, var(--card)) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+
+#toolbar form #searchbar {
+  border-radius: 10px !important;
+  padding: 7px 12px !important;
+  min-width: 240px;
+}
+
+#toolbar form input[type="submit"] {
+  padding: 7px 14px !important;
+  border-radius: 10px !important;
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+}
+
+.actions {
+  padding: 10px 18px !important;
+  background: var(--card) !important;
+  border-bottom: 1px solid var(--border) !important;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.actions select {
+  padding: 6px 10px !important;
+  border-radius: 8px !important;
+}
+
+.actions button.button {
+  padding: 6px 14px !important;
+  border-radius: 8px !important;
+  background: var(--secondary) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+}
+
+#result_list {
+  width: 100% !important;
+  border-collapse: collapse;
+}
+
+#result_list thead th {
+  padding: 12px 14px !important;
+  font-size: 12px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground) !important;
+}
+
+#result_list tbody td,
+#result_list tbody th {
+  padding: 11px 14px !important;
+  font-size: 13.5px !important;
+  vertical-align: middle;
+}
+
+#result_list tbody th a {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+}
+
+#result_list tbody th a:hover {
+  color: var(--primary) !important;
+}
+
+.paginator {
+  padding: 12px 18px !important;
+  background: color-mix(in oklch, var(--background) 35%, var(--card)) !important;
+  border-top: 1px solid var(--border) !important;
+  color: var(--muted-foreground) !important;
+  font-size: 12.5px !important;
+}
+
+/* Filter panel */
+#changelist-filter {
+  flex: 0 0 240px;
+  position: static !important;
+  width: 240px !important;
+  margin: 0 !important;
+  border-radius: var(--radius) !important;
+  padding-bottom: 12px !important;
+}
+
+#changelist-filter h2 {
+  padding: 12px 16px !important;
+  font-size: 13px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+#changelist-filter h3,
+#changelist-filter details summary {
+  padding: 8px 16px 4px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--foreground) !important;
+}
+
+#changelist-filter ul {
+  padding: 0 12px 8px !important;
+  margin: 0 !important;
+}
+
+#changelist-filter li a {
+  display: block;
+  padding: 5px 10px !important;
+  border-radius: 8px;
+  font-size: 12.5px !important;
+  text-decoration: none !important;
+}
+
+#changelist-filter li a:hover {
+  background: color-mix(in oklch, var(--primary) 12%, transparent);
+  color: #ffffff !important;
+}
+
+#changelist-filter li.selected {
+  border-left: none !important;
+  padding-left: 0 !important;
+}
+
+#changelist-filter li.selected a {
+  background: color-mix(in oklch, var(--primary) 18%, transparent);
+  color: var(--primary) !important;
+  font-weight: 700 !important;
+}
+
+/* Form pages (Add / Edit / Password change) */
+fieldset.module.aligned {
+  border-radius: var(--radius) !important;
+  margin-bottom: 18px !important;
+  padding-bottom: 6px !important;
+}
+
+fieldset.module.aligned h2 {
+  padding: 12px 18px !important;
+  font-size: 13.5px !important;
+}
+
+.form-row {
+  padding: 14px 18px !important;
+}
+
+.aligned label {
+  font-weight: 600 !important;
+  color: var(--foreground) !important;
+  font-size: 13px !important;
+}
+
+.help,
+p.help,
+div.help {
+  color: var(--muted-foreground) !important;
+  font-size: 12px !important;
+  margin-top: 6px !important;
+}
+
+.submit-row {
+  padding: 14px 18px !important;
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.submit-row input[type="submit"] {
+  margin: 0 !important;
+  padding: 9px 18px !important;
+  cursor: pointer;
+}
+
+.submit-row p.deletelink-box {
+  margin-left: auto !important;
+  margin-bottom: 0 !important;
+}
+
+.submit-row a.deletelink {
+  padding: 9px 18px !important;
+  display: inline-block;
+  text-decoration: none !important;
+}
+
+@media (max-width: 900px) {
+  div.breadcrumbs {
+    margin: 12px 14px 0 !important;
+  }
+  body:not(.cl-dash-page) #content {
+    padding: 16px 14px 28px !important;
+  }
+  #changelist {
+    flex-direction: column;
+  }
+  #changelist-filter {
+    width: 100% !important;
+    flex: none;
+  }
+  .object-tools {
+    margin-top: 0 !important;
+  }
+}
