@@ -1,0 +1,344 @@
+/*
+ * Northern Lights theme for Stegode Django Admin
+ * Adapted from tweakcn Northern Lights OKLCH tokens.
+ */
+
+:root {
+  --background: oklch(0.2303 0.0125 264.2926);
+  --foreground: oklch(0.9219 0 0);
+  --card: oklch(0.3210 0.0078 223.6661);
+  --card-foreground: oklch(0.9219 0 0);
+  --popover: oklch(0.3210 0.0078 223.6661);
+  --popover-foreground: oklch(0.9219 0 0);
+  --primary: oklch(0.6487 0.1538 150.3071);
+  --primary-foreground: oklch(1.0000 0 0);
+  --secondary: oklch(0.5880 0.0993 245.7394);
+  --secondary-foreground: oklch(0.9219 0 0);
+  --muted: oklch(0.3867 0 0);
+  --muted-foreground: oklch(0.7155 0 0);
+  --accent: oklch(0.6746 0.1414 261.3380);
+  --accent-foreground: oklch(0.9219 0 0);
+  --destructive: oklch(0.6368 0.2078 25.3313);
+  --destructive-foreground: oklch(1.0000 0 0);
+  --border: oklch(0.3867 0 0);
+  --input: oklch(0.3867 0 0);
+  --ring: oklch(0.6487 0.1538 150.3071);
+  --sidebar: oklch(0.205 0.012 264.2926);
+  --sidebar-foreground: oklch(0.9219 0 0);
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius: 0.5rem;
+  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.16), 0 1px 2px -1px hsl(0 0% 0% / 0.12);
+  --shadow-md: 0 4px 10px -2px hsl(0 0% 0% / 0.24), 0 2px 4px -2px hsl(0 0% 0% / 0.16);
+
+  /* Map onto Django Admin native CSS variables */
+  --primary-fg: var(--primary-foreground);
+  --body-fg: var(--foreground);
+  --body-bg: var(--background);
+  --body-quiet-color: var(--muted-foreground);
+  --body-medium-color: var(--foreground);
+  --body-loud-color: #ffffff;
+  --header-bg: var(--sidebar);
+  --header-color: var(--foreground);
+  --header-link-color: var(--primary);
+  --breadcrumbs-bg: var(--card);
+  --breadcrumbs-fg: var(--muted-foreground);
+  --breadcrumbs-link-fg: var(--accent);
+  --link-fg: var(--accent);
+  --link-hover-color: var(--primary);
+  --link-selected-fg: var(--primary);
+  --hairline-color: var(--border);
+  --border-color: var(--border);
+  --darkened-bg: var(--card);
+  --selected-bg: color-mix(in oklch, var(--primary) 18%, var(--card));
+  --selected-row: color-mix(in oklch, var(--accent) 16%, var(--card));
+  --button-bg: var(--secondary);
+  --button-fg: var(--primary-foreground);
+  --button-hover-bg: var(--accent);
+  --default-button-bg: var(--primary);
+  --default-button-hover-bg: oklch(0.5905 0.1608 148.2409);
+  --delete-button-bg: var(--destructive);
+  --delete-button-hover-bg: oklch(0.56 0.21 25.33);
+}
+
+html,
+body {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+  font-family: var(--font-sans) !important;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono) !important;
+}
+
+/* Header */
+#header {
+  background: var(--sidebar) !important;
+  color: var(--foreground) !important;
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+#header a:link,
+#header a:visited {
+  color: var(--foreground) !important;
+}
+
+#header a:hover {
+  color: var(--primary) !important;
+}
+
+#site-name a {
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+  color: var(--primary) !important;
+}
+
+/* Breadcrumbs */
+div.breadcrumbs {
+  background: var(--card) !important;
+  color: var(--muted-foreground) !important;
+  border-bottom: 1px solid var(--border) !important;
+  padding: 10px 24px !important;
+}
+
+div.breadcrumbs a {
+  color: var(--accent) !important;
+  font-weight: 500;
+}
+
+/* Sidebar */
+#nav-sidebar {
+  background: var(--sidebar) !important;
+  border-right: 1px solid var(--border) !important;
+}
+
+#nav-sidebar .current-model {
+  background: color-mix(in oklch, var(--primary) 18%, var(--sidebar)) !important;
+  border-left: 3px solid var(--primary);
+}
+
+#nav-sidebar .current-app .section:link,
+#nav-sidebar .current-app .section:visited {
+  color: var(--primary) !important;
+}
+
+.toggle-nav-sidebar {
+  background: var(--card) !important;
+  border-right: 1px solid var(--border) !important;
+  color: var(--foreground) !important;
+}
+
+/* Cards / Modules / Fieldsets */
+.module,
+#changelist,
+#changelist-filter,
+.inline-group,
+.dashboard #content-related .module,
+.login #container {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow-sm) !important;
+  overflow: hidden;
+}
+
+.module caption,
+.module h2,
+.inline-group h2,
+#changelist-filter h2 {
+  background: color-mix(in oklch, var(--secondary) 32%, var(--card)) !important;
+  color: var(--foreground) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--border) !important;
+}
+
+.module caption a {
+  color: var(--foreground) !important;
+}
+
+/* Tables */
+table thead th {
+  background: color-mix(in oklch, var(--background) 55%, var(--card)) !important;
+  color: var(--muted-foreground) !important;
+  border-bottom: 1px solid var(--border) !important;
+  font-weight: 600 !important;
+}
+
+table tbody td,
+table tbody th {
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--foreground) !important;
+}
+
+tr.row1 {
+  background: var(--card) !important;
+}
+
+tr.row2 {
+  background: color-mix(in oklch, var(--background) 35%, var(--card)) !important;
+}
+
+#result_list tbody tr:hover {
+  background: color-mix(in oklch, var(--accent) 14%, var(--card)) !important;
+}
+
+/* Forms & Inputs */
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="url"],
+input[type="number"],
+input[type="search"],
+textarea,
+select,
+.vTextField,
+.vLargeTextField,
+.vURLField,
+.vIntegerField {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--input) !important;
+  border-radius: var(--radius) !important;
+  padding: 8px 12px !important;
+  font-family: var(--font-sans) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none !important;
+  border-color: var(--ring) !important;
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 25%, transparent) !important;
+}
+
+.form-row {
+  border-bottom: 1px solid var(--border) !important;
+}
+
+/* Buttons */
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button,
+.object-tools a {
+  border-radius: var(--radius) !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  border: 1px solid transparent !important;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.button,
+input[type="button"],
+a.button,
+.object-tools a {
+  background: var(--secondary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+.button:hover,
+a.button:hover,
+.object-tools a:hover {
+  background: var(--accent) !important;
+}
+
+.button.default,
+input[type="submit"].default,
+.submit-row input.default {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+.button.default:hover,
+input[type="submit"].default:hover,
+.submit-row input.default:hover {
+  background: oklch(0.5905 0.1608 148.2409) !important;
+}
+
+.deletelink,
+.deletelink-box a,
+input[type="submit"].deletelink {
+  background: var(--destructive) !important;
+  color: var(--destructive-foreground) !important;
+  border-radius: var(--radius) !important;
+}
+
+.submit-row {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+}
+
+/* Changelist toolbar & actions */
+#toolbar,
+.actions {
+  background: color-mix(in oklch, var(--background) 40%, var(--card)) !important;
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--foreground) !important;
+}
+
+#changelist-filter a {
+  color: var(--muted-foreground) !important;
+}
+
+#changelist-filter li.selected a {
+  color: var(--primary) !important;
+  font-weight: 600;
+}
+
+/* Messages */
+ul.messagelist li {
+  border-radius: var(--radius) !important;
+  margin-bottom: 8px !important;
+  font-weight: 500;
+}
+
+ul.messagelist li.success {
+  background: color-mix(in oklch, var(--primary) 22%, var(--card)) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--primary) !important;
+}
+
+ul.messagelist li.warning {
+  background: color-mix(in oklch, var(--accent) 22%, var(--card)) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--accent) !important;
+}
+
+ul.messagelist li.error {
+  background: color-mix(in oklch, var(--destructive) 22%, var(--card)) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--destructive) !important;
+}
+
+/* Login Screen */
+body.login {
+  background: var(--background) !important;
+}
+
+.login #container {
+  box-shadow: var(--shadow-md) !important;
+  border-radius: calc(var(--radius) + 4px) !important;
+}
+
+.login #content-main {
+  background: var(--card) !important;
+}
+
+/* Links */
+a:link,
+a:visited {
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--primary);
+}
