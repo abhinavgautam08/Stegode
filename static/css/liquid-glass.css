@@ -684,7 +684,9 @@ main.sg-frame-band .sg-frame-band .sg-frame-inner {
     .sg-drift-down,
     .sg-hub-panel,
     .sg-how-visual,
-    .sg-metallic-line {
+    .sg-metallic-line,
+    .sg-signal-type,
+    .edu-qld-hand-semibold {
         animation: none !important;
     }
 }
@@ -721,6 +723,57 @@ main.sg-frame-band .sg-frame-band .sg-frame-inner {
 
 .sg-metallic-line {
     animation: sgMetalLineToOrange 2.2s ease-out 0.15s 1 both;
+}
+
+/* Signal Type: headline neon-sign flicker-on animation (warm orange) */
+@keyframes sgSignalType {
+    0% {
+        opacity: 0.12;
+        text-shadow: none;
+    }
+    8% {
+        opacity: 0.95;
+        text-shadow: 0 0 10px rgba(251, 146, 60, 0.75), 0 0 24px rgba(249, 115, 22, 0.45);
+    }
+    13% {
+        opacity: 0.18;
+        text-shadow: none;
+    }
+    20% {
+        opacity: 0.88;
+        text-shadow: 0 0 12px rgba(251, 146, 60, 0.7), 0 0 28px rgba(249, 115, 22, 0.4);
+    }
+    24% {
+        opacity: 0.15;
+        text-shadow: none;
+    }
+    31% {
+        opacity: 1;
+        text-shadow: 0 0 14px rgba(251, 146, 60, 0.85), 0 0 32px rgba(249, 115, 22, 0.55);
+    }
+    38% {
+        opacity: 0.42;
+        text-shadow: 0 0 4px rgba(251, 146, 60, 0.3);
+    }
+    46% {
+        opacity: 1;
+        text-shadow: 0 0 14px rgba(251, 146, 60, 0.8), 0 0 30px rgba(249, 115, 22, 0.45);
+    }
+    54% {
+        opacity: 0.72;
+        text-shadow: 0 0 6px rgba(251, 146, 60, 0.4);
+    }
+    64%,
+    100% {
+        opacity: 1;
+        text-shadow: 0 0 10px rgba(251, 146, 60, 0.45), 0 0 22px rgba(249, 115, 22, 0.22);
+    }
+}
+
+.sg-signal-type,
+.edu-qld-hand-semibold {
+    display: inline-block;
+    animation: sgSignalType 1.9s linear 0.15s 1 both;
 }
 
 @media (max-width: 640px) {
