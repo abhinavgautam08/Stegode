@@ -127,6 +127,10 @@ The repo includes `Procfile`, `start.sh`, `runtime.txt`, `Dockerfile`, `.dockeri
 
 ---
 
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before opening a pull request. Check issues labeled **`good first issue`** or **`help wanted`** to get started.
+
 ## License
 
-This project is open source.
+This project is licensed under the [MIT License](LICENSE).

@@ -1,0 +1,28 @@
+name: Feature Request
+description: Suggest a new feature or improvement for Stegode
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to add or improve?
+      description: Describe the feature and how it helps Stegode users.
+    validations:
+      required: true
+  - type: dropdown
+    id: pillar
+    attributes:
+      label: Which pillar does this belong to?
+      options:
+        - Social Networking (Posts, Profiles, Friends, Likes)
+        - Messaging / Chat
+        - Developer Hub (Repos, Files, Issues, PRs)
+        - Video Meetings
+        - Performance / Security / Docs
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Proposed solution (optional)
