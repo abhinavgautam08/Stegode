@@ -9,12 +9,34 @@ Routes (see meetings/urls.py):
 - /meetings/<code>/delete/ -> Delete a meeting from history (host/staff only)
 """
 
+import json
+import time
+
+from django.core.cache import cache
+from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils.dateparse import parse_datetime
 
 from .models import Meeting
+
+PEER_TTL = 30  # seconds before an inactive peer drops out
+INBOX_TTL = 30  # seconds before unclaimed WebRTC messages expire
+
+
+def _peers_key(code):
+    return f'meeting_peers:{code}'
+
+
+def _inbox_key(code, peer_id):
+    return f'meeting_inbox:{code}:{peer_id}'
+
+
+def _active_peers(code):
+    now = time.time()
+    peers = cache.get(_peers_key(code), {})
+    return {pid: info for pid, info in peers.items() if now - info.get('ts', 0) < PEER_TTL}
 
 
 @login_required
@@ -78,3 +100,93 @@ def delete_meeting(request, code):
         meeting.delete()
         messages.success(request, f'Deleted meeting "{title}".')
     return redirect('meetings:index')
+
+
+@login_required
+def signal_api(request, code):
+    """
+    Lightweight WebRTC signaling relay using LocMemCache (no Redis/Channels needed).
+
+    - GET  ?peer=<id> -> heartbeat, list active peers, and pop your pending signals
+    - POST JSON {action, peer, to?, data?} -> join, leave, or relay offer/answer/ice
+    """
+    get_object_or_404(Meeting, code=code)
+
+    if request.method == 'GET':
+        peer_id = request.GET.get('peer', '').strip()
+        if not peer_id:
+            return JsonResponse({'error': 'peer required'}, status=400)
+
+        peers = _active_peers(code)
+        peers[peer_id] = {
+            'username': request.user.username,
+            'name': request.user.full_name or request.user.username,
+            'ts': time.time(),
+        }
+        cache.set(_peers_key(code), peers, timeout=PEER_TTL * 2)
+
+        inbox_k = _inbox_key(code, peer_id)
+        signals = cache.get(inbox_k, [])
+        if signals:
+            cache.delete(inbox_k)
+
+        others = [
+            {'id': pid, 'username': info['username'], 'name': info['name']}
+            for pid, info in peers.items()
+            if pid != peer_id
+        ]
+        return JsonResponse({'peers': others, 'signals': signals})
+
+    if request.method == 'POST':
+        try:
+            payload = json.loads(request.body.decode('utf-8'))
+        except (ValueError, UnicodeDecodeError):
+            return JsonResponse({'error': 'invalid json'}, status=400)
+
+        action = payload.get('action', '')
+        peer_id = str(payload.get('peer', '')).strip()
+        if not peer_id:
+            return JsonResponse({'error': 'peer required'}, status=400)
+
+        peers = _active_peers(code)
+
+        if action == 'leave':
+            peers.pop(peer_id, None)
+            cache.set(_peers_key(code), peers, timeout=PEER_TTL * 2)
+            cache.delete(_inbox_key(code, peer_id))
+            return JsonResponse({'ok': True})
+
+        if action == 'join':
+            peers[peer_id] = {
+                'username': request.user.username,
+                'name': request.user.full_name or request.user.username,
+                'ts': time.time(),
+            }
+            cache.set(_peers_key(code), peers, timeout=PEER_TTL * 2)
+            return JsonResponse({
+                'ok': True,
+                'peers': [
+                    {'id': pid, 'username': info['username'], 'name': info['name']}
+                    for pid, info in peers.items()
+                    if pid != peer_id
+                ],
+            })
+
+        if action in ('offer', 'answer', 'ice'):
+            target = str(payload.get('to', '')).strip()
+            if not target or target not in peers:
+                return JsonResponse({'ok': False, 'error': 'peer not found'}, status=404)
+            inbox_k = _inbox_key(code, target)
+            box = cache.get(inbox_k, [])
+            box.append({
+                'type': action,
+                'from': peer_id,
+                'name': request.user.full_name or request.user.username,
+                'data': payload.get('data'),
+            })
+            cache.set(inbox_k, box[-50:], timeout=INBOX_TTL)
+            return JsonResponse({'ok': True})
+
+        return JsonResponse({'error': 'unknown action'}, status=400)
+
+    return JsonResponse({'error': 'method not allowed'}, status=405)

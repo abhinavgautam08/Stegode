@@ -12,6 +12,7 @@
                 <span class="text-xs font-semibold {% if meeting.is_active %}text-orange-300{% else %}text-slate-400{% endif %}">
                     {% if meeting.is_active %}· Live Room{% else %}· Ended{% endif %}
                 </span>
+                <span id="peerCountLabel" class="text-xs text-slate-400">· 1 in room</span>
             </div>
             <p class="text-xs text-slate-400">
                 Host: @{{ meeting.host.username }} &middot; Room code: <span class="font-mono text-orange-300">{{ meeting.code }}</span>
@@ -22,16 +23,19 @@
         </button>
     </div>
 
-    <!-- Video stage -->
-    <div class="relative bg-black/50 aspect-video rounded-lg overflow-hidden flex items-center justify-center mb-5">
-        <video id="localVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
-        <div id="videoPlaceholder" class="text-center p-6">
-            <i class="bi bi-person-video text-4xl text-orange-300 mb-3 inline-block"></i>
-            <p id="mediaStatus" class="text-sm text-slate-300">Click <strong class="text-white">Start Camera</strong> to preview your video and mic.</p>
+    <!-- Video grid (local + remote peers) -->
+    <div id="videoGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+        <div class="relative bg-black/50 aspect-video rounded-lg overflow-hidden flex items-center justify-center">
+            <video id="localVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+            <div id="videoPlaceholder" class="text-center p-6">
+                <i class="bi bi-person-video text-4xl text-orange-300 mb-3 inline-block"></i>
+                <p id="mediaStatus" class="text-sm text-slate-300">Click <strong class="text-white">Start Camera</strong> to join with video &amp; audio.</p>
+            </div>
+            <span class="absolute bottom-2 left-2 text-[11px] bg-black/60 text-white px-2 py-0.5 rounded">You</span>
         </div>
     </div>
 
-    <!-- Controls (flat, no boxes) -->
+    <!-- Controls -->
     <div class="flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-sm font-medium mb-6">
         <button type="button" id="startMediaBtn" class="inline-flex items-center gap-2 text-orange-300 hover:text-white transition-colors cursor-pointer">
             <i class="bi bi-camera-video text-base"></i> <span>Start Camera</span>
@@ -45,15 +49,14 @@
         <button type="button" id="shareScreenBtn" class="inline-flex items-center gap-2 text-slate-200 hover:text-orange-300 transition-colors cursor-pointer">
             <i class="bi bi-display text-base"></i> <span>Share Screen</span>
         </button>
-        <a href="{% url 'meetings:index' %}" class="inline-flex items-center gap-2 text-red-400 hover:text-red-300 transition-colors">
+        <a href="{% url 'meetings:index' %}" id="leaveRoomBtn" class="inline-flex items-center gap-2 text-red-400 hover:text-red-300 transition-colors">
             <i class="bi bi-telephone-x text-base"></i> <span>Leave</span>
         </a>
     </div>
 
-    <!-- Note (plain text, no container) -->
     <p class="text-xs text-slate-400 text-center">
         <i class="bi bi-info-circle text-orange-300 mr-1"></i>
-        Local camera, mic, and screen-share preview runs directly in your browser. Multi-participant peer signaling (WebSocket/TURN server) is next for group calls.
+        Peer-to-peer WebRTC runs directly between browsers in this room via Stegode's lightweight signaling relay.
     </p>
 </div>
 {% endblock %}
@@ -61,15 +64,176 @@
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const video = document.getElementById('localVideo');
+    const videoGrid = document.getElementById('videoGrid');
+    const localVideo = document.getElementById('localVideo');
     const placeholder = document.getElementById('videoPlaceholder');
     const statusText = document.getElementById('mediaStatus');
+    const peerCountLabel = document.getElementById('peerCountLabel');
     const startBtn = document.getElementById('startMediaBtn');
     const micBtn = document.getElementById('toggleMicBtn');
     const camBtn = document.getElementById('toggleCamBtn');
     const screenBtn = document.getElementById('shareScreenBtn');
     const copyBtn = document.getElementById('copyInviteBtn');
-    let stream = null;
+    const leaveBtn = document.getElementById('leaveRoomBtn');
+
+    const signalUrl = "{% url 'meetings:signal' meeting.code %}";
+    const csrf = "{{ csrf_token }}";
+    const myPeerId = 'p_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
+    const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+    let localStream = null;
+    const pcs = {};       // peerId -> RTCPeerConnection
+    let pollTimer = null;
+
+    function sendSignal(payload) {
+        return fetch(signalUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrf,
+            },
+            body: JSON.stringify({ peer: myPeerId, ...payload }),
+        }).catch(() => {});
+    }
+
+    function ensureRemoteTile(peerId, name) {
+        let tile = document.getElementById('tile_' + peerId);
+        if (tile) return tile.querySelector('video');
+
+        tile = document.createElement('div');
+        tile.id = 'tile_' + peerId;
+        tile.className = 'relative bg-black/50 aspect-video rounded-lg overflow-hidden flex items-center justify-center';
+
+        const video = document.createElement('video');
+        video.autoplay = true;
+        video.playsInline = true;
+        video.className = 'w-full h-full object-cover';
+
+        const label = document.createElement('span');
+        label.className = 'absolute bottom-2 left-2 text-[11px] bg-black/60 text-white px-2 py-0.5 rounded';
+        label.textContent = name || 'Participant';
+
+        tile.appendChild(video);
+        tile.appendChild(label);
+        videoGrid.appendChild(tile);
+        return video;
+    }
+
+    function removePeer(peerId) {
+        if (pcs[peerId]) {
+            pcs[peerId].close();
+            delete pcs[peerId];
+        }
+        const tile = document.getElementById('tile_' + peerId);
+        if (tile) tile.remove();
+    }
+
+    function createPeerConnection(peerId, name) {
+        if (pcs[peerId]) return pcs[peerId];
+
+        const pc = new RTCPeerConnection(rtcConfig);
+        pcs[peerId] = pc;
+
+        if (localStream) {
+            localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+        }
+
+        pc.onicecandidate = e => {
+            if (e.candidate) {
+                sendSignal({ action: 'ice', to: peerId, data: e.candidate });
+            }
+        };
+
+        pc.ontrack = e => {
+            const remoteVideo = ensureRemoteTile(peerId, name);
+            remoteVideo.srcObject = e.streams[0];
+        };
+
+        pc.onconnectionstatechange = () => {
+            if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+                removePeer(peerId);
+            }
+        };
+
+        return pc;
+    }
+
+    async function callPeer(peerId, name) {
+        const pc = createPeerConnection(peerId, name);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        sendSignal({ action: 'offer', to: peerId, data: offer });
+    }
+
+    async function handleSignal(sig) {
+        const from = sig.from;
+        if (sig.type === 'offer') {
+            const pc = createPeerConnection(from, sig.name);
+            await pc.setRemoteDescription(new RTCSessionDescription(sig.data));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            sendSignal({ action: 'answer', to: from, data: answer });
+        } else if (sig.type === 'answer') {
+            const pc = pcs[from];
+            if (pc && pc.signalingState === 'have-local-offer') {
+                await pc.setRemoteDescription(new RTCSessionDescription(sig.data));
+            }
+        } else if (sig.type === 'ice') {
+            const pc = pcs[from];
+            if (pc && sig.data) {
+                try { await pc.addIceCandidate(new RTCIceCandidate(sig.data)); } catch (e) {}
+            }
+        }
+    }
+
+    async function pollRoom() {
+        try {
+            const res = await fetch(`${signalUrl}?peer=${encodeURIComponent(myPeerId)}`);
+            if (!res.ok) return;
+            const data = await res.json();
+            const activeIds = new Set((data.peers || []).map(p => p.id));
+
+            peerCountLabel.textContent = `· ${activeIds.size + 1} in room`;
+
+            // Clean up peers who left
+            Object.keys(pcs).forEach(id => {
+                if (!activeIds.has(id)) removePeer(id);
+            });
+
+            // Handle incoming WebRTC signals
+            for (const sig of (data.signals || [])) {
+                await handleSignal(sig);
+            }
+
+            // Initiate connection with newly joined peers (deterministic tie-breaker)
+            for (const peer of (data.peers || [])) {
+                if (!pcs[peer.id] && myPeerId > peer.id) {
+                    callPeer(peer.id, peer.name);
+                }
+            }
+        } catch (e) {}
+    }
+
+    function leaveRoom() {
+        if (pollTimer) clearInterval(pollTimer);
+        Object.keys(pcs).forEach(removePeer);
+        if (localStream) localStream.getTracks().forEach(t => t.stop());
+        fetch(signalUrl, {
+            method: 'POST',
+            keepalive: true,
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrf,
+            },
+            body: JSON.stringify({ action: 'leave', peer: myPeerId }),
+        }).catch(() => {});
+    }
+
+    // Join signaling room immediately
+    sendSignal({ action: 'join' }).then(pollRoom);
+    pollTimer = setInterval(pollRoom, 2000);
+    window.addEventListener('beforeunload', leaveRoom);
+    leaveBtn.addEventListener('click', leaveRoom);
 
     copyBtn.addEventListener('click', function() {
         const label = copyBtn.querySelector('span');
@@ -87,21 +251,27 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         try {
-            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-            video.srcObject = stream;
-            video.classList.remove('hidden');
+            localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            localVideo.srcObject = localStream;
+            localVideo.classList.remove('hidden');
             placeholder.classList.add('hidden');
             startBtn.classList.add('hidden');
             micBtn.classList.remove('hidden');
             camBtn.classList.remove('hidden');
+
+            // Share tracks with any peers already connected and renegotiate
+            Object.entries(pcs).forEach(([id, pc]) => {
+                localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+                if (myPeerId > id) callPeer(id, '');
+            });
         } catch (err) {
             statusText.textContent = 'Permission denied or no camera/mic found.';
         }
     });
 
     micBtn.addEventListener('click', function() {
-        if (!stream) return;
-        const tracks = stream.getAudioTracks();
+        if (!localStream) return;
+        const tracks = localStream.getAudioTracks();
         if (!tracks.length) return;
         tracks[0].enabled = !tracks[0].enabled;
         micBtn.querySelector('span').textContent = tracks[0].enabled ? 'Mute' : 'Unmute';
@@ -109,8 +279,8 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     camBtn.addEventListener('click', function() {
-        if (!stream) return;
-        const tracks = stream.getVideoTracks();
+        if (!localStream) return;
+        const tracks = localStream.getVideoTracks();
         if (!tracks.length) return;
         tracks[0].enabled = !tracks[0].enabled;
         camBtn.querySelector('span').textContent = tracks[0].enabled ? 'Stop Video' : 'Start Video';
@@ -124,9 +294,15 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         try {
             const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
-            video.srcObject = screenStream;
-            video.classList.remove('hidden');
+            const screenTrack = screenStream.getVideoTracks()[0];
+            localVideo.srcObject = screenStream;
+            localVideo.classList.remove('hidden');
             placeholder.classList.add('hidden');
+
+            Object.values(pcs).forEach(pc => {
+                const sender = pc.getSenders().find(s => s.track && s.track.kind === 'video');
+                if (sender) sender.replaceTrack(screenTrack);
+            });
         } catch (err) {}
     });
 });
