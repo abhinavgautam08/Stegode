@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}New Repository - Stegode{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto px-2 py-4">
+    <div class="lg-surface rounded-3xl p-5 sm:p-8">
+        <div class="flex items-center justify-center gap-3 mb-5">
+            <div class="lg-lens w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
+                <i class="bi bi-journal-code text-xl text-sky-300"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-white">Create Repository</h1>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                <div>
+                    <label for="name" class="block text-xs font-medium text-slate-200 mb-1">Repository Name</label>
+                    <input type="text" id="name" name="name" required placeholder="my-project" class="lg-input !py-2 !px-3 text-sm">
+                </div>
+                <div>
+                    <label for="language" class="block text-xs font-medium text-slate-200 mb-1">Primary Language</label>
+                    <input type="text" id="language" name="language" value="Python" class="lg-input !py-2 !px-3 text-sm">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="description" class="block text-xs font-medium text-slate-200 mb-1">Description</label>
+                <textarea id="description" name="description" rows="3" placeholder="What does this project do?" class="lg-input !py-2 !px-3 text-sm resize-y"></textarea>
+            </div>
+            <div class="mb-5">
+                <label for="visibility" class="block text-xs font-medium text-slate-200 mb-1">Visibility</label>
+                <select id="visibility" name="visibility" class="lg-input !py-2 !px-3 text-sm bg-[#0f172a]">
+                    <option value="public" selected>Public</option>
+                    <option value="private">Private</option>
+                </select>
+            </div>
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-2.5">
+                <a href="{% url 'hub:index' %}" class="lg-btn lg-btn-sm w-full sm:w-auto">Cancel</a>
+                <button type="submit" class="lg-btn lg-btn-filled lg-btn-sm w-full sm:w-auto">Create Repository</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

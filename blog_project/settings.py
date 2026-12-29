@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'blog',
     'accounts',
     'chat',
+    'hub',
     'utils',
     'graphene_django',
     

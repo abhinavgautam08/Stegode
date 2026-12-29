@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Developer Hub - Stegode{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-2 sm:px-4 py-4">
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+        <div>
+            <h1 class="text-3xl font-bold text-white pl-3 border-l-4 border-sky-300">Developer Hub</h1>
+            <p class="text-sm text-slate-300/80 pl-4 mt-1">Host code repositories, browse files, and track issues.</p>
+        </div>
+        {% if user.is_authenticated %}
+        <a href="{% url 'hub:create_repo' %}" class="lg-btn lg-btn-filled lg-btn-sm">
+            <i class="bi bi-plus-circle"></i> New Repository
+        </a>
+        {% endif %}
+    </div>
+
+    <form method="get" class="mb-6 flex gap-2 max-w-md">
+        <input type="search" name="q" value="{{ q }}" placeholder="Search repositories..." class="lg-input !py-2 text-sm flex-1">
+        <button type="submit" class="lg-btn lg-btn-sm">Search</button>
+    </form>
+
+    {% if repos %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {% for repo in repos %}
+        <a href="{% url 'hub:repo_detail' repo.owner.username repo.slug %}" class="block lg-surface lg-surface-interactive rounded-3xl p-6">
+            <div class="flex items-start justify-between gap-2 mb-2">
+                <h2 class="text-lg font-bold text-sky-300 truncate">
+                    <i class="bi bi-journal-code mr-1.5"></i>{{ repo.owner.username }}/{{ repo.name }}
+                </h2>
+                <span class="lg-badge {% if repo.visibility == 'private' %}text-violet-200{% else %}lg-badge-live{% endif %} flex-shrink-0">
+                    {{ repo.visibility|title }}
+                </span>
+            </div>
+            <p class="text-sm text-slate-300/85 mb-4 min-h-[2.5rem]">{{ repo.description|default:"No description provided."|truncatechars:110 }}</p>
+            <div class="flex flex-wrap items-center gap-4 text-xs text-slate-400">
+                <span><i class="bi bi-code-slash text-sky-300"></i> {{ repo.language }}</span>
+                <span><i class="bi bi-file-earmark-code"></i> {{ repo.file_count }} file{{ repo.file_count|pluralize }}</span>
+                <span><i class="bi bi-exclamation-circle"></i> {{ repo.open_issues }} open issue{{ repo.open_issues|pluralize }}</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="lg-surface rounded-3xl text-slate-300 px-6 py-10 text-center">
+        <i class="bi bi-code-square text-4xl text-slate-400 mb-3 block"></i>
+        <p class="mb-4">No repositories yet{% if q %} matching "{{ q }}"{% endif %}.</p>
+        {% if user.is_authenticated %}
+        <a href="{% url 'hub:create_repo' %}" class="lg-btn lg-btn-filled lg-btn-sm">Create First Repository</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Add File - {{ repo.name }} - Stegode{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-2 py-4">
+    <div class="lg-surface rounded-3xl p-5 sm:p-8">
+        <h1 class="text-2xl font-bold text-white mb-5">Add / Update File in <span class="text-sky-300">{{ repo.name }}</span></h1>
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="path" class="block text-xs font-medium text-slate-200 mb-1">File Path</label>
+                <input type="text" id="path" name="path" required placeholder="src/main.py" class="lg-input !py-2 !px-3 text-sm font-mono">
+            </div>
+            <div class="mb-5">
+                <label for="content" class="block text-xs font-medium text-slate-200 mb-1">Content</label>
+                <textarea id="content" name="content" rows="12" placeholder="Paste or write your code here..." class="lg-input !py-2 !px-3 text-sm font-mono resize-y"></textarea>
+            </div>
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-2.5">
+                <a href="{% url 'hub:repo_detail' repo.owner.username repo.slug %}" class="lg-btn lg-btn-sm w-full sm:w-auto">Cancel</a>
+                <button type="submit" class="lg-btn lg-btn-filled lg-btn-sm w-full sm:w-auto">Save File</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

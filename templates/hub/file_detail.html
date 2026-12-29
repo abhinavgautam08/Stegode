@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ repo_file.path }} - {{ repo.name }} - Stegode{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-2 sm:px-4 py-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="text-sm text-slate-300">
+            <a href="{% url 'hub:repo_detail' repo.owner.username repo.slug %}" class="text-sky-300 hover:underline">{{ repo.owner.username }}/{{ repo.name }}</a>
+            <span class="mx-1.5 text-slate-500">/</span>
+            <span class="text-white font-mono">{{ repo_file.path }}</span>
+        </div>
+        <a href="{% url 'hub:repo_detail' repo.owner.username repo.slug %}" class="lg-btn lg-btn-sm">
+            <i class="bi bi-arrow-left"></i> Back to Repo
+        </a>
+    </div>
+
+    <div class="lg-surface rounded-3xl overflow-hidden">
+        <div class="px-5 py-3 border-b border-white/10 text-xs text-slate-400">
+            Updated {{ repo_file.updated_at|date:"M d, Y H:i" }}{% if repo_file.updated_by %} by @{{ repo_file.updated_by.username }}{% endif %}
+        </div>
+        <pre class="p-5 text-sm text-slate-100 font-mono overflow-x-auto leading-relaxed"><code>{{ repo_file.content }}</code></pre>
+    </div>
+</div>
+{% endblock %}

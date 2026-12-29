@@ -13,6 +13,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('chat/', include('chat.urls')),
+    path('hub/', include('hub.urls')),
     path("ql", csrf_exempt(admin_required(GraphQLView.as_view(graphiql=True)))),
     
     # Serve media files even when DEBUG=False (lightweight single-process hosting)

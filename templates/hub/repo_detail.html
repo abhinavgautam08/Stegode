@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ repo.owner.username }}/{{ repo.name }} - Stegode{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-2 sm:px-4 py-4">
+    <div class="lg-surface rounded-3xl p-5 sm:p-7 mb-6">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <div class="flex flex-wrap items-center gap-2.5 mb-2">
+                    <h1 class="text-2xl sm:text-3xl font-bold text-white">
+                        <a href="/{{ repo.owner.username }}/" class="text-slate-300 hover:text-sky-300">{{ repo.owner.username }}</a>
+                        <span class="text-slate-500 mx-1">/</span>
+                        <span class="text-sky-300">{{ repo.name }}</span>
+                    </h1>
+                    <span class="lg-badge {% if repo.visibility == 'private' %}text-violet-200{% else %}lg-badge-live{% endif %}">{{ repo.visibility|title }}</span>
+                </div>
+                <p class="text-sm text-slate-300/85">{{ repo.description|default:"No description provided." }}</p>
+            </div>
+            <div class="lg-segmented" role="tablist">
+                <a href="?tab=files" class="lg-segmented-item {% if tab != 'issues' %}is-active{% endif %}">
+                    <i class="bi bi-file-earmark-code"></i> Files ({{ files.count }})
+                </a>
+                <a href="?tab=issues" class="lg-segmented-item {% if tab == 'issues' %}is-active{% endif %}">
+                    <i class="bi bi-exclamation-circle"></i> Issues ({{ issues.count }})
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if tab == 'issues' %}
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-white">Issues</h2>
+            {% if user.is_authenticated %}
+            <a href="{% url 'hub:create_issue' repo.owner.username repo.slug %}" class="lg-btn lg-btn-filled lg-btn-sm">
+                <i class="bi bi-plus-circle"></i> New Issue
+            </a>
+            {% endif %}
+        </div>
+        {% if issues %}
+        <div class="space-y-3">
+            {% for issue in issues %}
+            <div class="lg-surface rounded-2xl p-4 sm:p-5 flex flex-wrap items-start justify-between gap-4">
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span class="lg-badge {% if issue.status == 'open' %}lg-badge-live{% else %}text-slate-400{% endif %}">{{ issue.status|title }}</span>
+                        <span class="lg-badge text-sky-200">{{ issue.label|title }}</span>
+                        <h3 class="font-semibold text-white">{{ issue.title }}</h3>
+                    </div>
+                    {% if issue.body %}
+                    <p class="text-sm text-slate-300/85 mt-1">{{ issue.body|truncatechars:200 }}</p>
+                    {% endif %}
+                    <small class="text-xs text-slate-400 block mt-2">Opened by @{{ issue.author.username }} • {{ issue.created_at|timesince }} ago</small>
+                </div>
+                {% if user == repo.owner or user == issue.author or user.is_staff %}
+                <form method="post" action="{% url 'hub:toggle_issue' repo.owner.username repo.slug issue.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="lg-btn lg-btn-sm">
+                        {% if issue.status == 'open' %}Close{% else %}Reopen{% endif %}
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="lg-surface rounded-3xl text-slate-300 px-6 py-10 text-center">No issues yet.</div>
+        {% endif %}
+    {% else %}
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-white">Files</h2>
+            {% if user == repo.owner %}
+            <a href="{% url 'hub:create_file' repo.owner.username repo.slug %}" class="lg-btn lg-btn-filled lg-btn-sm">
+                <i class="bi bi-file-earmark-plus"></i> Add File
+            </a>
+            {% endif %}
+        </div>
+        <div class="lg-surface rounded-3xl overflow-hidden mb-6">
+            {% for f in files %}
+            <a href="{% url 'hub:file_detail' repo.owner.username repo.slug f.pk %}" class="flex items-center justify-between px-5 py-3.5 hover:bg-white/10 transition {% if not forloop.last %}border-b border-white/10{% endif %}">
+                <span class="text-sm text-sky-300 font-medium"><i class="bi bi-file-earmark-code mr-2"></i>{{ f.path }}</span>
+                <small class="text-xs text-slate-400">Updated {{ f.updated_at|timesince }} ago</small>
+            </a>
+            {% empty %}
+            <div class="p-8 text-center text-slate-400 text-sm">No files yet.</div>
+            {% endfor %}
+        </div>
+
+        {% if readme %}
+        <div class="lg-surface rounded-3xl p-6">
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300/80 mb-3"><i class="bi bi-book mr-1.5"></i>README.md</h3>
+            <pre class="text-sm text-slate-200 whitespace-pre-wrap font-mono leading-relaxed">{{ readme.content }}</pre>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
