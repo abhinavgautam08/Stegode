@@ -1617,3 +1617,169 @@ div.help {
     margin-top: 0 !important;
   }
 }
+
+/* =========================================================
+ * Compact Fit — Minimal Scrolling on Dashboard & Inner Pages
+ * ========================================================= */
+#header {
+  padding: 8px 20px !important;
+}
+
+#site-name a {
+  font-size: 17px !important;
+}
+
+body:not(.cl-dash-page) #content {
+  padding: 10px 20px 16px !important;
+}
+
+body:not(.cl-dash-page) #content > h1 {
+  font-size: 18px !important;
+  margin-bottom: 10px !important;
+}
+
+div.breadcrumbs {
+  margin: 8px 20px 0 !important;
+  padding: 6px 14px !important;
+  font-size: 12px !important;
+}
+
+.object-tools {
+  margin-top: -36px !important;
+  margin-bottom: 8px !important;
+}
+
+.object-tools li a,
+.object-tools a.addlink {
+  padding: 6px 13px !important;
+  font-size: 12px !important;
+}
+
+#toolbar {
+  padding: 8px 14px !important;
+}
+
+.actions {
+  padding: 6px 14px !important;
+}
+
+#result_list thead th {
+  padding: 8px 12px !important;
+  font-size: 11px !important;
+}
+
+#result_list tbody td,
+#result_list tbody th {
+  padding: 7px 12px !important;
+  font-size: 12.5px !important;
+}
+
+.paginator {
+  padding: 7px 14px !important;
+  font-size: 12px !important;
+}
+
+#changelist-filter h2 {
+  padding: 8px 14px !important;
+  font-size: 11.5px !important;
+}
+
+#changelist-filter h3,
+#changelist-filter details summary {
+  padding: 6px 14px 2px !important;
+  font-size: 11.5px !important;
+}
+
+#changelist-filter li a {
+  padding: 3px 8px !important;
+  font-size: 12px !important;
+}
+
+/* Compact Forms */
+fieldset.module.aligned {
+  margin-bottom: 10px !important;
+}
+
+fieldset.module.aligned h2 {
+  padding: 8px 14px !important;
+  font-size: 12.5px !important;
+}
+
+.form-row {
+  padding: 7px 14px !important;
+}
+
+.form-row input[type="text"],
+.form-row input[type="password"],
+.form-row input[type="email"],
+.form-row input[type="url"],
+.form-row input[type="number"],
+.form-row select {
+  padding: 5px 10px !important;
+  font-size: 12.5px !important;
+}
+
+.help,
+p.help,
+div.help {
+  font-size: 11px !important;
+  margin-top: 3px !important;
+  line-height: 1.3;
+}
+
+.submit-row {
+  padding: 8px 14px !important;
+}
+
+.submit-row input[type="submit"],
+.submit-row a.deletelink {
+  padding: 6px 14px !important;
+  font-size: 12.5px !important;
+}
+
+/* Compact Dashboard Shell */
+.cl-topbar {
+  padding: 10px 18px !important;
+}
+
+.cl-main {
+  padding: 14px 18px 18px !important;
+  gap: 12px !important;
+}
+
+.cl-kpis {
+  gap: 10px !important;
+}
+
+.cl-kpi {
+  padding: 12px 14px !important;
+}
+
+.cl-kpi-val {
+  font-size: 24px !important;
+  margin: 4px 0 4px !important;
+}
+
+.cl-chart-card {
+  padding: 14px 16px !important;
+}
+
+.cl-chart-wrap {
+  height: 155px !important;
+}
+
+.cl-table thead th,
+.cl-table tbody td {
+  padding: 7px 14px !important;
+  font-size: 12.5px !important;
+}
+
+.cl-sidebar {
+  padding: 10px 10px !important;
+  gap: 6px !important;
+}
+
+.cl-nav-item {
+  padding: 6px 10px !important;
+  font-size: 13px !important;
+}
