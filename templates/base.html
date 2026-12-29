@@ -8,6 +8,9 @@
     <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Edu+QLD+Hand:wght@400..700&family=Zeyada&display=swap" rel="stylesheet">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -27,29 +30,46 @@
 {% endblock %}
 </head>
 <body data-theme="dark" style="background-color: #111115;" class="bg-dark text-white min-h-screen flex flex-col dot-grid-bg {% if request.resolver_match.url_name == 'home' %}home-page{% endif %}">
-    <!-- Navigation -->
-    <nav class="relative z-[1000] w-11/12 max-w-6xl mx-auto my-3 py-2 lg-toolbar rounded-lg transition-all duration-300 ease-in-out">
-        <div class="container mx-auto flex items-center justify-between px-4">
-            <a class="text-base font-bold tracking-wide py-0.5 px-2 rounded-md text-sky-300 hover:text-sky-200 transition-colors duration-200" href="{% url 'blog:home' %}">Stegode</a>
+    <!-- Navigation (sticky top, floats cleanly while scrolling) -->
+    <nav class="sticky top-0 z-[1000] w-full py-2 lg-toolbar">
+        <div class="w-11/12 max-w-6xl mx-auto flex items-center justify-between px-4">
+            <div class="flex items-center gap-6">
+                <a class="zeyada-regular text-2xl leading-none font-normal tracking-wide py-0.5 px-2 rounded-md text-orange-300" href="{% url 'blog:home' %}">Stegode</a>
 
-            <!-- Desktop Navigation Links -->
-            <div class="hidden lg:flex items-center space-x-4">
-                {% if user.is_authenticated %}
-                {% endif %}
+                <!-- Desktop Navigation Links -->
+                <div class="hidden lg:flex items-center gap-5 text-sm text-slate-300">
+                    <a href="{% url 'blog:about' %}" class="hover:text-white transition-colors">About</a>
+                    <a href="{% url 'blog:contact' %}" class="hover:text-white transition-colors">Contact</a>
+                    <span class="h-4 w-px bg-white/15"></span>
+                    <div class="inline-flex items-center gap-1.5">
+                        <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub Repository" class="inline-flex items-center text-slate-300 hover:text-white transition-colors">
+                            <i class="bi bi-github text-lg"></i>
+                        </a>
+                        <a href="{% url 'blog:contributors' %}" id="navContributorCount" title="View Contributors" class="text-xs font-semibold text-orange-300">1</a>
+                    </div>
+                    {% if user.is_authenticated %}
+                    <span class="h-4 w-px bg-white/15"></span>
+                    <a href="{% url 'chat:inbox' %}" class="hover:text-white transition-colors">Chat</a>
+                    <a href="{% url 'hub:index' %}" class="hover:text-white transition-colors">Dev Hub</a>
+                    <a href="{% url 'meetings:index' %}" class="hover:text-white transition-colors">Meetings</a>
+                    {% endif %}
+                </div>
             </div>
 
             <!-- Desktop Search and Auth Links -->
-            <div class="hidden lg:flex items-center space-x-4">
+            <div class="hidden lg:flex items-center gap-3">
+                {% if user.is_authenticated %}
                 <form class="flex" action="{% url 'blog:home' %}" method="get">
                     <div class="relative flex-grow">
-                        <input class="w-full px-3.5 py-1 pr-9 text-sm rounded-md border border-white/15 bg-[#0b0d12] text-white placeholder-slate-500 focus:outline-none focus:border-sky-300/60" type="search" name="q" placeholder="Search (Ctrl + K)" aria-label="Search" id="desktopSearchInput">
-                        <button class="absolute right-0 top-0 h-full px-2.5 text-slate-400 hover:text-sky-300 rounded-r-md bg-transparent focus:outline-none" type="submit">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                        <input class="w-48 px-3.5 py-1.5 pr-9 text-sm rounded-md border border-white/15 bg-[#0b0d12] text-white placeholder-slate-500 focus:outline-none focus:border-orange-300/60" type="search" name="q" placeholder="Search (Ctrl + K)" aria-label="Search" id="desktopSearchInput">
+                        <button class="absolute right-0 top-0 h-full px-2.5 text-slate-400 rounded-r-md bg-transparent focus:outline-none" type="submit">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                             </svg>
                         </button>
                     </div>
                 </form>
+                {% endif %}
                 {% block navbar_auth_links %}
                 {% if user.is_authenticated %}
                 <div class="relative group">
@@ -64,7 +84,7 @@
                     </a>
                     <ul class="absolute right-0 mt-2 w-52 bg-[#141418] border border-white/12 rounded-lg shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[1100] overflow-hidden">
                         <li><a class="block px-4 py-2 text-white hover:bg-dark-hover rounded-t-md" href="{% url 'accounts:profile' %}">Profile</a></li>
-                        <li><a class="flex items-center justify-between px-4 py-2 text-white hover:bg-dark-hover" href="{% url 'accounts:notifications' %}"><span>Notifications</span>{% if unread_notifications_count %}<span class="px-2 py-0.5 text-xs rounded-full bg-sky-500 text-black font-bold">{{ unread_notifications_count }}</span>{% endif %}</a></li>
+                        <li><a class="flex items-center justify-between px-4 py-2 text-white hover:bg-dark-hover" href="{% url 'accounts:notifications' %}"><span>Notifications</span>{% if unread_notifications_count %}<span class="px-2 py-0.5 text-xs rounded-full bg-orange-500 text-black font-bold">{{ unread_notifications_count }}</span>{% endif %}</a></li>
                         <li><a class="block px-4 py-2 text-white hover:bg-dark-hover" href="{% url 'chat:inbox' %}">Messages</a></li>
                         <li><a class="block px-4 py-2 text-white hover:bg-dark-hover" href="{% url 'hub:index' %}">Dev Hub</a></li>
                         <li><a class="block px-4 py-2 text-white hover:bg-dark-hover" href="{% url 'meetings:index' %}">Meetings</a></li>
@@ -79,9 +99,11 @@
                     </ul>
                 </div>
                 {% else %}
+                <a href="{% url 'accounts:login' %}" class="sg-btn-outline !py-1.5 !px-4 text-sm">Sign in</a>
+                <a href="{% url 'accounts:register' %}" class="sg-btn-primary !py-1.5 !px-4 text-sm">Sign up for free</a>
                 {% endif %}
                 {% endblock %}
-                </div>
+            </div>
 
             <!-- Mobile Hamburger and Search Icons -->
             <div class="flex lg:hidden items-center space-x-2">
@@ -120,8 +142,8 @@
         <div id="mobileSearchContainer" class="absolute top-full left-0 w-full mt-2 bg-[#141418] border border-white/15 z-[1100] p-4 lg:hidden rounded-lg shadow-2xl transition-all duration-300 ease-in-out opacity-0 -translate-y-4 pointer-events-none">
             <form class="flex" action="{% url 'blog:home' %}" method="get">
                 <div class="relative flex-grow">
-                    <input class="w-full px-3.5 py-2 pr-10 text-sm rounded-md border border-white/15 bg-[#0b0d12] text-white placeholder-slate-500 focus:outline-none focus:border-sky-300/60" type="search" name="q" placeholder="Search..." aria-label="Search">
-                    <button class="absolute right-0 top-0 h-full px-3 text-slate-400 hover:text-sky-300 rounded-r-md bg-transparent focus:outline-none" type="submit">
+                    <input class="w-full px-3.5 py-2 pr-10 text-sm rounded-md border border-white/15 bg-[#0b0d12] text-white placeholder-slate-500 focus:outline-none focus:border-orange-300/60" type="search" name="q" placeholder="Search..." aria-label="Search">
+                    <button class="absolute right-0 top-0 h-full px-3 text-slate-400 hover:text-orange-300 rounded-r-md bg-transparent focus:outline-none" type="submit">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                         </svg>
@@ -156,18 +178,27 @@
     </script>
     {% endif %}
 
-    <!-- Main Content -->
-    <div class="container mx-auto mt-4 px-4 pb-8 flex-grow lg-layer">
-        {% block content %}{% endblock %}
-    </div>
+    <!-- Main Content (framed with architectural guide lines on all pages) -->
+    <main class="sg-frame-band flex-grow lg-layer">
+        <div class="sg-frame-inner py-6 sm:py-8">
+            <span class="sg-frame-tick sg-frame-tick-tl" aria-hidden="true"></span>
+            <span class="sg-frame-tick sg-frame-tick-tr" aria-hidden="true"></span>
+            <span class="sg-frame-tick sg-frame-tick-bl" aria-hidden="true"></span>
+            <span class="sg-frame-tick sg-frame-tick-br" aria-hidden="true"></span>
+            {% block content %}{% endblock %}
+        </div>
+    </main>
 
-    <!-- Footer -->
-    <footer class="lg-layer mt-auto pb-5 pt-6">
-        <div class="w-11/12 max-w-6xl mx-auto lg-surface rounded-lg p-6 sm:p-8 text-white">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+    <!-- Footer (open container-free layout with overlaid wordmark) -->
+    <footer class="lg-layer mt-auto relative overflow-hidden pt-4 pb-4">
+        <div class="sg-footer-wordmark-wrap" aria-hidden="true">
+            <span class="sg-footer-wordmark">Stegode</span>
+        </div>
+        <div class="relative z-10 w-11/12 max-w-6xl mx-auto px-4 text-white">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 <!-- Brand -->
                 <div>
-                    <a href="{% url 'blog:home' %}" class="inline-block text-xl font-extrabold tracking-wide text-sky-300 mb-2">
+                    <a href="{% url 'blog:home' %}" class="zeyada-regular inline-block text-3xl leading-none font-normal tracking-wide text-orange-300 mb-2">
                         Stegode
                     </a>
                     <p class="text-sm text-slate-300/80 leading-relaxed">
@@ -179,14 +210,15 @@
                 <div>
                     <h5 class="text-sm font-semibold uppercase tracking-wider text-white mb-3">Platform</h5>
                     <ul class="space-y-2 text-sm text-slate-300/80">
-                        <li><a href="{% url 'blog:home' %}" class="hover:text-sky-300 transition">Home</a></li>
-                        <li><a href="{% url 'blog:about' %}" class="hover:text-sky-300 transition">About</a></li>
-                        <li><a href="{% url 'blog:contact' %}" class="hover:text-sky-300 transition">Contact</a></li>
+                        <li><a href="{% url 'blog:home' %}" class="hover:text-orange-300 transition">Home</a></li>
+                        <li><a href="{% url 'blog:about' %}" class="hover:text-orange-300 transition">About</a></li>
+                        <li><a href="{% url 'blog:contact' %}" class="hover:text-orange-300 transition">Contact</a></li>
+                        <li><a href="{% url 'blog:contributors' %}" class="hover:text-orange-300 transition">Contributors</a></li>
                         {% if user.is_authenticated %}
-                        <li><a href="{% url 'chat:inbox' %}" class="hover:text-sky-300 transition">Messages</a></li>
-                        <li><a href="{% url 'hub:index' %}" class="hover:text-sky-300 transition">Dev Hub</a></li>
-                        <li><a href="{% url 'meetings:index' %}" class="hover:text-sky-300 transition">Meetings</a></li>
-                        <li><a href="{% url 'blog:saved_posts' %}" class="hover:text-sky-300 transition">Saved Posts</a></li>
+                        <li><a href="{% url 'chat:inbox' %}" class="hover:text-orange-300 transition">Messages</a></li>
+                        <li><a href="{% url 'hub:index' %}" class="hover:text-orange-300 transition">Dev Hub</a></li>
+                        <li><a href="{% url 'meetings:index' %}" class="hover:text-orange-300 transition">Meetings</a></li>
+                        <li><a href="{% url 'blog:saved_posts' %}" class="hover:text-orange-300 transition">Saved Posts</a></li>
                         {% endif %}
                     </ul>
                 </div>
@@ -196,14 +228,14 @@
                     <h5 class="text-sm font-semibold uppercase tracking-wider text-white mb-3">Account</h5>
                     <ul class="space-y-2 text-sm text-slate-300/80">
                         {% if user.is_authenticated %}
-                        <li><a href="{% url 'accounts:profile' %}" class="hover:text-sky-300 transition">Profile</a></li>
-                        <li><a href="{% url 'accounts:my_friends' %}" class="hover:text-sky-300 transition">My Friends</a></li>
-                        <li><a href="{% url 'accounts:friend_requests' %}" class="hover:text-sky-300 transition">Friend Requests</a></li>
+                        <li><a href="{% url 'accounts:profile' %}" class="hover:text-orange-300 transition">Profile</a></li>
+                        <li><a href="{% url 'accounts:my_friends' %}" class="hover:text-orange-300 transition">My Friends</a></li>
+                        <li><a href="{% url 'accounts:friend_requests' %}" class="hover:text-orange-300 transition">Friend Requests</a></li>
                         <li><a href="{% url 'accounts:logout' %}" class="hover:text-red-400 transition">Logout</a></li>
                         {% else %}
-                        <li><a href="{% url 'accounts:login' %}" class="hover:text-sky-300 transition">Login</a></li>
-                        <li><a href="{% url 'accounts:register' %}" class="hover:text-sky-300 transition">Create Account</a></li>
-                        <li><a href="{% url 'accounts:forgot_password' %}" class="hover:text-sky-300 transition">Reset Password</a></li>
+                        <li><a href="{% url 'accounts:login' %}" class="hover:text-orange-300 transition">Login</a></li>
+                        <li><a href="{% url 'accounts:register' %}" class="hover:text-orange-300 transition">Create Account</a></li>
+                        <li><a href="{% url 'accounts:forgot_password' %}" class="hover:text-orange-300 transition">Reset Password</a></li>
                         {% endif %}
                     </ul>
                 </div>
@@ -212,13 +244,13 @@
                 <div>
                     <h5 class="text-sm font-semibold uppercase tracking-wider text-white mb-3">Connect</h5>
                     <div class="flex items-center gap-3">
-                        <a href="#" aria-label="Facebook" class="lg-lens w-10 h-10 rounded-md flex items-center justify-center text-slate-200 hover:text-sky-300 transition">
+                        <a href="#" aria-label="Facebook" class="lg-lens w-10 h-10 rounded-md flex items-center justify-center text-slate-200">
                             <i class="bi bi-facebook text-lg"></i>
                         </a>
-                        <a href="#" aria-label="LinkedIn" class="lg-lens w-10 h-10 rounded-md flex items-center justify-center text-slate-200 hover:text-sky-300 transition">
+                        <a href="#" aria-label="LinkedIn" class="lg-lens w-10 h-10 rounded-md flex items-center justify-center text-slate-200">
                             <i class="bi bi-linkedin text-lg"></i>
                         </a>
-                        <a href="#" aria-label="GitHub" class="lg-lens w-10 h-10 rounded-md flex items-center justify-center text-slate-200 hover:text-sky-300 transition">
+                        <a href="#" aria-label="GitHub" class="lg-lens w-10 h-10 rounded-md flex items-center justify-center text-slate-200">
                             <i class="bi bi-github text-lg"></i>
                         </a>
                     </div>
@@ -228,7 +260,8 @@
                 </div>
             </div>
 
-            <div class="mt-6 pt-5 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <div class="sg-metallic-line mt-4 mb-3"></div>
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-300">
                 <p>&copy; {% now "Y" %} Stegode. All rights reserved.</p>
                 <p>Built for developers, creators &amp; teams.</p>
             </div>
@@ -242,15 +275,15 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#4facfe',
-                        secondary: '#00f2fe',
-                        'active-link': '#00D4FF',
+                        primary: '#fb923c',
+                        secondary: '#f97316',
+                        'active-link': '#fb923c',
                         dark: '#0a0a0a',
                         'dark-card': '#121212',
                         'dark-border': '#333',
                         'dark-input': '#2d2d2d',
                         'dark-input-border': '#444',
-                        'search-border': '#00d5ffb0',
+                        'search-border': '#fb923cb0',
                         'dark-dropdown': 'rgba(30, 30, 30, 0.9)',
                         'dark-dropdown-border': 'rgba(80, 80, 80, 0.3)',
                         'dark-hover': 'rgba(80, 80, 80, 0.5)',
@@ -356,6 +389,33 @@
                 }
             });
 
+            // Live GitHub contributor count badge next to navbar GitHub icon
+            const navCountEl = document.getElementById('navContributorCount');
+            if (navCountEl) {
+                const key = 'stegode_gh_contributors_all_v1';
+                const ttl = 30 * 60 * 1000;
+                let applied = false;
+                try {
+                    const cached = JSON.parse(sessionStorage.getItem(key) || 'null');
+                    if (cached && Date.now() - cached.ts < ttl && Array.isArray(cached.data) && cached.data.length) {
+                        navCountEl.textContent = cached.data.length;
+                        applied = true;
+                    }
+                } catch (e) {}
+                if (!applied) {
+                    fetch('https://api.github.com/repos/abhinavgautam08/Stegode/contributors?per_page=100')
+                        .then(function(res) { return res.ok ? res.json() : null; })
+                        .then(function(data) {
+                            if (!Array.isArray(data) || !data.length) return;
+                            navCountEl.textContent = data.length;
+                            try {
+                                sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data: data }));
+                            } catch (e) {}
+                        })
+                        .catch(function() {});
+                }
+            }
+
             // Password show/hide eye toggle for all password fields
             document.querySelectorAll('input[type="password"]').forEach(function(input) {
                 if (input.dataset.toggleAttached) return;
@@ -370,7 +430,7 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.setAttribute('aria-label', 'Show password');
-                btn.className = 'absolute right-3 text-slate-400 hover:text-sky-300 focus:outline-none transition-colors';
+                btn.className = 'absolute right-3 text-slate-400 hover:text-orange-300 focus:outline-none transition-colors';
                 btn.innerHTML = '<i class="bi bi-eye text-base"></i>';
 
                 btn.addEventListener('click', function() {
