@@ -1,35 +1,35 @@
 /*
- * Claymorphism theme for Stegode Django Admin
- * Adapted from tweakcn Claymorphism OKLCH tokens.
+ * Stegode Matte Charcoal & Orange theme for Django Admin
+ * Matches the main site design tokens (#111115 / #16171d / #fb923c).
  */
 
 :root {
-  --background: oklch(0.2244 0.0074 67.4370);
-  --foreground: oklch(0.9288 0.0126 255.5078);
-  --card: oklch(0.2801 0.0080 59.3379);
-  --card-foreground: oklch(0.9288 0.0126 255.5078);
-  --popover: oklch(0.2801 0.0080 59.3379);
-  --popover-foreground: oklch(0.9288 0.0126 255.5078);
-  --primary: oklch(0.6801 0.1583 276.9349);
-  --primary-foreground: oklch(0.2244 0.0074 67.4370);
-  --secondary: oklch(0.3359 0.0077 59.4197);
-  --secondary-foreground: oklch(0.8717 0.0093 258.3382);
-  --muted: oklch(0.2287 0.0074 67.4469);
-  --muted-foreground: oklch(0.7137 0.0192 261.3246);
-  --accent: oklch(0.3896 0.0074 59.4734);
-  --accent-foreground: oklch(0.8717 0.0093 258.3382);
-  --destructive: oklch(0.6368 0.2078 25.3313);
-  --destructive-foreground: oklch(0.2244 0.0074 67.4370);
-  --border: oklch(0.3359 0.0077 59.4197);
-  --input: oklch(0.3359 0.0077 59.4197);
-  --ring: oklch(0.6801 0.1583 276.9349);
-  --sidebar: oklch(0.255 0.0077 59.4197);
-  --sidebar-foreground: oklch(0.9288 0.0126 255.5078);
+  --background: #111115;
+  --foreground: #f8fafc;
+  --card: #16171d;
+  --card-foreground: #f8fafc;
+  --popover: #141418;
+  --popover-foreground: #f8fafc;
+  --primary: #fb923c;
+  --primary-foreground: #111115;
+  --secondary: #1e2028;
+  --secondary-foreground: #e2e8f0;
+  --muted: #141418;
+  --muted-foreground: #cbd5e1;
+  --accent: #241911;
+  --accent-foreground: #fed7aa;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #fb923c;
+  --sidebar: #141418;
+  --sidebar-foreground: #f8fafc;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --radius: 1.25rem;
-  --shadow-sm: 2px 2px 10px 4px hsl(0 0% 0% / 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  --shadow-md: 4px 4px 16px 4px hsl(0 0% 0% / 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --radius: 8px;
+  --shadow-sm: none;
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
 
   /* Map onto Django Admin native CSS variables */
   --primary-fg: var(--primary-foreground);
@@ -41,24 +41,24 @@
   --header-bg: var(--sidebar);
   --header-color: var(--foreground);
   --header-link-color: var(--primary);
-  --breadcrumbs-bg: var(--card);
+  --breadcrumbs-bg: var(--background);
   --breadcrumbs-fg: var(--muted-foreground);
   --breadcrumbs-link-fg: var(--primary);
   --link-fg: var(--primary);
-  --link-hover-color: oklch(0.78 0.14 276.9349);
+  --link-hover-color: #fdba74;
   --link-selected-fg: var(--primary);
   --hairline-color: var(--border);
   --border-color: var(--border);
   --darkened-bg: var(--card);
-  --selected-bg: color-mix(in oklch, var(--primary) 18%, var(--card));
-  --selected-row: color-mix(in oklch, var(--primary) 14%, var(--card));
+  --selected-bg: rgba(249, 115, 22, 0.14);
+  --selected-row: rgba(249, 115, 22, 0.1);
   --button-bg: var(--secondary);
   --button-fg: var(--foreground);
-  --button-hover-bg: var(--accent);
-  --default-button-bg: var(--primary);
-  --default-button-hover-bg: oklch(0.5854 0.2041 277.1173);
-  --delete-button-bg: var(--destructive);
-  --delete-button-hover-bg: oklch(0.56 0.21 25.33);
+  --button-hover-bg: #272a34;
+  --default-button-bg: #fb923c;
+  --default-button-hover-bg: #f97316;
+  --delete-button-bg: #dc2626;
+  --delete-button-hover-bg: #b91c1c;
 }
 
 html,
@@ -1746,67 +1746,442 @@ div.help {
   font-size: 12.5px !important;
 }
 
-/* Balanced Dashboard Shell — clear separation between every card */
+/* Compact single-viewport Dashboard Shell — zero outer page scrolling on desktop */
+@media (min-width: 960px) {
+  body.cl-dash-page {
+    overflow: hidden !important;
+    height: 100vh !important;
+  }
+  body.cl-dash-page .cl-shell {
+    height: 100vh !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+  }
+  body.cl-dash-page .cl-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    height: calc(100vh - 24px) !important;
+    overflow: hidden !important;
+  }
+  body.cl-dash-page .cl-main {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  body.cl-dash-page .cl-table-card {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+}
+
 .cl-shell {
-  padding: 16px !important;
-  gap: 16px !important;
+  padding: 8px !important;
+  gap: 8px !important;
 }
 
 .cl-sidebar {
-  padding: 16px 14px !important;
-  gap: 10px !important;
-}
-
-.cl-nav {
+  padding: 10px 8px !important;
   gap: 4px !important;
 }
 
+.cl-nav {
+  gap: 1px !important;
+}
+
 .cl-nav-item {
-  padding: 8px 12px !important;
-  font-size: 13px !important;
+  padding: 5px 8px !important;
+  font-size: 12px !important;
 }
 
 .cl-topbar {
-  padding: 13px 22px !important;
+  padding: 7px 14px !important;
 }
 
 .cl-main {
-  padding: 20px 22px 24px !important;
-  gap: 18px !important;
+  padding: 8px 12px !important;
+  gap: 8px !important;
 }
 
 .cl-kpis {
-  gap: 14px !important;
+  gap: 8px !important;
 }
 
 .cl-kpi {
-  padding: 16px 18px !important;
+  padding: 8px 12px !important;
 }
 
 .cl-kpi-val {
-  font-size: 26px !important;
-  margin: 6px 0 6px !important;
+  font-size: 20px !important;
+  margin: 2px 0 1px !important;
+}
+
+.cl-kpi-foot {
+  font-size: 11px !important;
+}
+
+.cl-kpi-sub {
+  display: none !important;
 }
 
 .cl-chart-card {
-  padding: 18px 20px !important;
+  padding: 10px 12px !important;
 }
 
 .cl-chart-wrap {
-  height: 175px !important;
+  height: 92px !important;
 }
 
 .cl-table-bar {
-  margin-bottom: 14px !important;
-  gap: 12px !important;
+  margin-bottom: 6px !important;
+  gap: 6px !important;
 }
 
 .cl-pills {
-  gap: 8px !important;
+  gap: 4px !important;
 }
 
 .cl-table thead th,
 .cl-table tbody td {
-  padding: 10px 16px !important;
-  font-size: 13px !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+}
+
+/* Brushed metallic hairline top sheen matching the main Stegode site */
+.cl-sidebar,
+.cl-panel,
+.cl-kpi,
+.cl-chart-card,
+.cl-table-card {
+  position: relative !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  border-radius: 6px !important;
+}
+
+.cl-sidebar::before,
+.cl-panel::before,
+.cl-kpi::before,
+.cl-chart-card::before,
+.cl-table-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(226, 232, 240, 0.28) 38%,
+    rgba(251, 146, 60, 0.5) 50%,
+    rgba(226, 232, 240, 0.28) 62%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.cl-topbar {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* One-shot white-metal -> orange-metal surface shift */
+@keyframes clMetalToOrange {
+  0% {
+    background-color: #1c1f24;
+    filter: saturate(0) brightness(1.06);
+  }
+  100% {
+    background-color: #16171d;
+    filter: saturate(1) brightness(1);
+  }
+}
+
+.cl-chart-card {
+  animation: clMetalToOrange 2.2s ease-out 0.15s 1 both;
+}
+
+/* High-contrast fix for all primary buttons, secondary buttons, labels, links, and table headers */
+input[type="submit"].default,
+.submit-row input.default,
+.button.default,
+.object-tools a.addlink,
+.cl-quick-create,
+.cl-brand-dot,
+.cl-act-add {
+  background: #fb923c !important;
+  color: #111115 !important;
+  font-weight: 600 !important;
+}
+
+input[type="submit"]:not(.default):not(.deletelink),
+.submit-row input:not(.default):not(.deletelink),
+.button:not(.default) {
+  background: #1e2028 !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+input[type="submit"].deletelink,
+a.deletelink,
+.deletelink-box a {
+  background: rgba(239, 68, 68, 0.18) !important;
+  color: #fecaca !important;
+  border: 1px solid rgba(239, 68, 68, 0.45) !important;
+}
+
+.object-tools a,
+.paginator,
+.paginator a,
+form .aligned label,
+.form-row label,
+.help,
+p.help,
+div.help,
+.breadcrumbs,
+.breadcrumbs a,
+.cl-kpi-label,
+.cl-nav-label,
+.cl-table thead th,
+.cl-table tbody td {
+  color: #e2e8f0 !important;
+}
+
+.cl-kpi-label,
+.cl-nav-label,
+.cl-table thead th,
+.help,
+p.help {
+  color: #cbd5e1 !important;
+}
+
+#changelist-filter a,
+#changelist-filter h2,
+#changelist-filter h3,
+table thead th a,
+table tbody th a,
+table tbody td a {
+  color: #fb923c !important;
+}
+
+#changelist-filter li.selected a {
+  color: #fed7aa !important;
+  font-weight: 600 !important;
+}
+
+/* Signature Stegode landing-page match: Zeyada logo, Edu QLD Hand accent, orange halftone chart */
+.cl-brand-text {
+  font-family: "Zeyada", cursive !important;
+  font-size: 28px !important;
+  line-height: 1 !important;
+  color: #fb923c !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.02em !important;
+}
+
+.cl-hand-accent {
+  font-family: "Edu QLD Hand", cursive !important;
+  font-weight: 600 !important;
+  color: #fb923c !important;
+}
+
+.cl-chart-card {
+  background-color: #16110c !important;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.2), transparent 65%),
+    radial-gradient(rgba(251, 146, 60, 0.12) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 8px 8px !important;
+}
+
+.cl-nav-item.is-active {
+  background: rgba(249, 115, 22, 0.12) !important;
+  color: #fb923c !important;
+  border-color: rgba(251, 146, 60, 0.35) !important;
+}
+
+.cl-kpi-val {
+  color: #ffffff !important;
+  letter-spacing: -0.02em !important;
+}
+
+.cl-kpi-badge {
+  color: #fb923c !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+
+.cl-top-pill {
+  color: #fb923c !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 2px 4px !important;
+  font-weight: 600 !important;
+}
+
+/* Unified modern styling for ALL inner Django Admin pages (changelists, forms, filters) */
+body:not(.cl-dash-page) #header {
+  background: #141418 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+  padding: 8px 20px !important;
+  box-shadow: none !important;
+}
+
+body:not(.cl-dash-page) #site-name a {
+  font-family: "Zeyada", cursive !important;
+  font-size: 28px !important;
+  line-height: 1 !important;
+  color: #fb923c !important;
+  font-weight: 400 !important;
+}
+
+body:not(.cl-dash-page) div.breadcrumbs {
+  background: #111115 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 7px 20px !important;
+  font-size: 12px !important;
+  color: #94a3b8 !important;
+}
+
+body:not(.cl-dash-page) div.breadcrumbs a {
+  color: #fb923c !important;
+}
+
+body:not(.cl-dash-page) #content {
+  padding: 14px 20px 24px !important;
+}
+
+body:not(.cl-dash-page) #content > h1 {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  color: #f8fafc !important;
+  margin-bottom: 12px !important;
+}
+
+/* Compact inner sidebar */
+body:not(.cl-dash-page) #nav-sidebar {
+  background: #141418 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body:not(.cl-dash-page) #nav-sidebar .module th,
+body:not(.cl-dash-page) #nav-sidebar .module caption {
+  background: transparent !important;
+  color: #fb923c !important;
+  font-size: 11px !important;
+  letter-spacing: 0.06em !important;
+}
+
+body:not(.cl-dash-page) #nav-sidebar td a {
+  color: #e2e8f0 !important;
+  font-size: 12.5px !important;
+}
+
+body:not(.cl-dash-page) #nav-sidebar tr.current-model td a {
+  color: #fb923c !important;
+  font-weight: 600 !important;
+}
+
+/* Inner changelist cards, toolbar, filters, table rows & forms */
+body:not(.cl-dash-page) #toolbar,
+body:not(.cl-dash-page) #changelist .actions,
+body:not(.cl-dash-page) #changelist-filter,
+body:not(.cl-dash-page) #changelist .results,
+body:not(.cl-dash-page) fieldset.module,
+body:not(.cl-dash-page) .submit-row {
+  background: #16171d !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+
+body:not(.cl-dash-page) #toolbar {
+  padding: 8px 12px !important;
+  margin-bottom: 10px !important;
+}
+
+body:not(.cl-dash-page) #changelist .actions {
+  padding: 7px 12px !important;
+  margin-bottom: 10px !important;
+  color: #cbd5e1 !important;
+}
+
+body:not(.cl-dash-page) #changelist table thead th {
+  background: #141418 !important;
+  color: #cbd5e1 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  padding: 7px 10px !important;
+  font-size: 11.5px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+}
+
+body:not(.cl-dash-page) #changelist table tbody td,
+body:not(.cl-dash-page) #changelist table tbody th {
+  padding: 7px 10px !important;
+  font-size: 12.5px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  color: #e2e8f0 !important;
+  background: transparent !important;
+}
+
+body:not(.cl-dash-page) #changelist table tbody tr:hover td,
+body:not(.cl-dash-page) #changelist table tbody tr:hover th {
+  background: rgba(249, 115, 22, 0.06) !important;
+}
+
+body:not(.cl-dash-page) input[type="text"],
+body:not(.cl-dash-page) input[type="email"],
+body:not(.cl-dash-page) input[type="password"],
+body:not(.cl-dash-page) input[type="number"],
+body:not(.cl-dash-page) input[type="url"],
+body:not(.cl-dash-page) input[type="search"],
+body:not(.cl-dash-page) select,
+body:not(.cl-dash-page) textarea {
+  background: #0b0d12 !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 6px !important;
+  padding: 5px 9px !important;
+}
+
+body:not(.cl-dash-page) input:focus,
+body:not(.cl-dash-page) select:focus,
+body:not(.cl-dash-page) textarea:focus {
+  outline: none !important;
+  border-color: rgba(251, 146, 60, 0.65) !important;
+  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.16) !important;
+}
+
+body:not(.cl-dash-page) .paginator {
+  background: transparent !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 8px 4px !important;
+  font-size: 12px !important;
+}
+
+body:not(.cl-dash-page) fieldset.module h2 {
+  background: #141418 !important;
+  color: #fb923c !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 8px 14px !important;
+  font-size: 12px !important;
+  letter-spacing: 0.04em !important;
+}
+
+body:not(.cl-dash-page) .form-row {
+  padding: 10px 14px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+body:not(.cl-dash-page) .submit-row {
+  padding: 10px 14px !important;
+  margin-top: 12px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-chart-card {
+    animation: none !important;
+  }
 }
