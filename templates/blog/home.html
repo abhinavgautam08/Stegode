@@ -55,12 +55,12 @@
     .rf2-bl { bottom: -1px; left: -1px; border-bottom: 1px solid; border-left: 1px solid; }
     .rf2-br { bottom: -1px; right: -1px; border-bottom: 1px solid; border-right: 1px solid; }
 
-    /* Teal halftone dot spotlight panel */
+    /* Light-blue halftone dot spotlight panel */
     .rf2-spotlight {
-        background-color: #072220;
+        background-color: #071929;
         background-image:
-            radial-gradient(circle at 50% 0%, rgba(20, 184, 166, 0.34), transparent 62%),
-            radial-gradient(rgba(45, 212, 191, 0.22) 1px, transparent 1px);
+            radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.34), transparent 62%),
+            radial-gradient(rgba(125, 211, 252, 0.22) 1px, transparent 1px);
         background-size: 100% 100%, 8px 8px;
         padding: 3.5rem 1.5rem 2.75rem;
     }
@@ -99,9 +99,9 @@
         border-radius: 6px;
         font-size: 0.78rem;
         font-weight: 500;
-        color: #5eead4;
-        background: rgba(13, 148, 136, 0.12);
-        border: 1px solid rgba(45, 212, 191, 0.35);
+        color: #7dd3fc;
+        background: rgba(56, 189, 248, 0.12);
+        border: 1px solid rgba(125, 211, 252, 0.35);
     }
 
     .rf2-dark-pill {
@@ -118,7 +118,7 @@
         transition: border-color 0.15s ease, background-color 0.15s ease;
     }
     .rf2-dark-pill:hover {
-        border-color: rgba(45, 212, 191, 0.55);
+        border-color: rgba(125, 211, 252, 0.55);
         background: #101419;
     }
 
@@ -130,12 +130,12 @@
         border-radius: 8px;
         font-size: 0.875rem;
         font-weight: 600;
-        color: #99f6e4;
-        background: #083330;
-        border: 1px solid rgba(45, 212, 191, 0.45);
+        color: #bae6fd;
+        background: #0b2d47;
+        border: 1px solid rgba(125, 211, 252, 0.45);
         transition: background-color 0.15s ease;
     }
-    .rf2-cta-primary:hover { background: #0b4642; }
+    .rf2-cta-primary:hover { background: #103c5e; }
 
     .rf2-cta-ghost {
         display: inline-flex;
@@ -162,10 +162,10 @@
         transition: border-color 0.2s ease;
     }
     .rf2-card:hover {
-        border-color: rgba(45, 212, 191, 0.4);
+        border-color: rgba(125, 211, 252, 0.45);
     }
 
-    .rf2-mint { color: #7ee7cf; }
+    .rf2-mint { color: #93c5fd; }
 </style>
 {% endblock %}
 
@@ -184,7 +184,7 @@
     {% if not query and not user.is_authenticated %}
     <!-- ==================== HERO ==================== -->
     <section id="heroSection" class="text-center pt-12 sm:pt-20 pb-10 sm:pb-14">
-        <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="rf2-badge mb-7 hover:border-teal-300/60 transition">
+        <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="rf2-badge mb-7 hover:border-sky-300/60 transition">
             <span>Looking for the open-source platform?</span>
             <span class="text-white">→ Stegode <span class="text-amber-300 font-bold">CORE</span></span>
         </a>
@@ -216,7 +216,7 @@
                         <a href="{% url 'accounts:register' %}" title="Create an account" class="w-8 h-8 rounded-md bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition">
                             <i class="bi bi-plus-lg text-sm"></i>
                         </a>
-                        <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-white/10 hover:bg-teal-500/25 border border-white/10 text-slate-200 hover:text-teal-200 text-xs font-semibold transition">
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-white/10 hover:bg-sky-500/25 border border-white/10 text-slate-200 hover:text-sky-200 text-xs font-semibold transition">
                             <i class="bi bi-send"></i> Search
                         </button>
                     </div>
@@ -225,11 +225,11 @@
                 <!-- Quick Action Dark Pills -->
                 <div class="flex flex-wrap items-center justify-center gap-3 mt-7">
                     <a href="{% url 'hub:index' %}" class="rf2-dark-pill">
-                        <i class="bi bi-lightning-charge-fill text-emerald-400"></i>
+                        <i class="bi bi-lightning-charge-fill text-sky-300"></i>
                         Open Dev Hub
                     </a>
                     <a href="{% url 'meetings:index' %}" class="rf2-dark-pill">
-                        <i class="bi bi-camera-video-fill text-teal-300"></i>
+                        <i class="bi bi-camera-video-fill text-sky-300"></i>
                         Start a Meeting
                     </a>
                     <a href="{% url 'chat:inbox' %}" class="rf2-dark-pill">
@@ -272,29 +272,29 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div class="rf2-card p-6">
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-lg font-bold text-white"><i class="bi bi-people-fill text-teal-300 mr-2"></i>Social Networking</h3>
-                    <span class="text-[11px] px-2.5 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-400/30 font-semibold">Live</span>
+                    <h3 class="text-lg font-bold text-white"><i class="bi bi-people-fill text-sky-300 mr-2"></i>Social Networking</h3>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30 font-semibold">Live</span>
                 </div>
                 <p class="text-sm text-slate-400 leading-relaxed">Profiles, friend requests, public/private blog posts, likes, bookmarks, share links, comments, and notifications.</p>
             </div>
             <div class="rf2-card p-6">
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-lg font-bold text-white"><i class="bi bi-chat-dots-fill text-teal-300 mr-2"></i>Messaging &amp; Chat</h3>
-                    <span class="text-[11px] px-2.5 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-400/30 font-semibold">Live</span>
+                    <h3 class="text-lg font-bold text-white"><i class="bi bi-chat-dots-fill text-sky-300 mr-2"></i>Messaging &amp; Chat</h3>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30 font-semibold">Live</span>
                 </div>
                 <p class="text-sm text-slate-400 leading-relaxed">1-to-1 conversations with unread badges, instant AJAX sending, and automatic 4-second live polling.</p>
             </div>
             <div class="rf2-card p-6">
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-lg font-bold text-white"><i class="bi bi-code-slash text-teal-300 mr-2"></i>Developer Hub</h3>
-                    <span class="text-[11px] px-2.5 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-400/30 font-semibold">Live</span>
+                    <h3 class="text-lg font-bold text-white"><i class="bi bi-code-slash text-sky-300 mr-2"></i>Developer Hub</h3>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30 font-semibold">Live</span>
                 </div>
                 <p class="text-sm text-slate-400 leading-relaxed">Public and private repositories, code files with README preview, and open/closed issue tracking.</p>
             </div>
             <div class="rf2-card p-6">
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-lg font-bold text-white"><i class="bi bi-camera-video-fill text-teal-300 mr-2"></i>Video Meetings</h3>
-                    <span class="text-[11px] px-2.5 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-400/30 font-semibold">Live</span>
+                    <h3 class="text-lg font-bold text-white"><i class="bi bi-camera-video-fill text-sky-300 mr-2"></i>Video Meetings</h3>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30 font-semibold">Live</span>
                 </div>
                 <p class="text-sm text-slate-400 leading-relaxed">Unique room codes, scheduling, invite links, and browser camera, mic, and screen-share preview.</p>
             </div>
@@ -306,7 +306,7 @@
     <section id="latest-posts" class="mb-20">
         {% if query %}
         <div class="mb-6">
-            <h2 class="text-2xl sm:text-3xl font-bold mb-2 pl-3 border-l-4 border-teal-400 text-left">
+            <h2 class="text-2xl sm:text-3xl font-bold mb-2 pl-3 border-l-4 border-sky-400 text-left">
                 Search Results for "{{ query }}"
             </h2>
             {% if page_obj.paginator.count > 0 %}
@@ -342,7 +342,7 @@
         {% else %}
         <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3">
             <div>
-                <h2 class="text-2xl sm:text-3xl font-bold pl-3 border-l-4 border-teal-400 text-left">Latest Posts from the Community</h2>
+                <h2 class="text-2xl sm:text-3xl font-bold pl-3 border-l-4 border-sky-400 text-left">Latest Posts from the Community</h2>
                 <p class="text-slate-400 text-sm mt-1 pl-4">Read what members are sharing right now on Stegode.</p>
             </div>
             {% if user.is_authenticated %}
