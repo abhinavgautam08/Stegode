@@ -2,8 +2,6 @@
   <img src="static/img/stegode-banner.svg" alt="Stegode — Social, Code, Chat &amp; Meetings" width="100%">
 </p>
 
-<h1 align="center">Stegode</h1>
-
 <p align="center">
   <strong>Build, share &amp; meet — connected in one lightweight workspace.</strong>
 </p>
