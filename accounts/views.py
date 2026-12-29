@@ -512,7 +512,6 @@ def logout_other_sessions(request):
         messages.info(request, 'No other active devices found.')
     return redirect('accounts:profile')
 
-@login_required
 def user_profile_by_username(request, username):
     user = get_object_or_404(CustomUser, username=username)
     is_own_profile = request.user.is_authenticated and request.user == user
@@ -529,8 +528,10 @@ def user_profile_by_username(request, username):
     lookup_login = (request.session.get('github_login') if is_own_profile else None) or user.username
     contributor_info = _get_github_contributor_info(lookup_login)
 
+    # Use 'profile_user' (not 'user') so we never overwrite Django's logged-in
+    # `request.user` variable inside the navbar in base.html.
     context = {
-        'user': user,
+        'profile_user': user,
         'is_own_profile': is_own_profile,
         'is_friend': is_friend,
         'friend_request_sent': friend_request_sent,
