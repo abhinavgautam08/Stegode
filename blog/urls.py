@@ -7,6 +7,7 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('about/', views.about, name='about'),
     path('contact/', views.contact, name='contact'),
+    path('contributors/', views.contributors, name='contributors'),
     path('post/create/', views.create_post, name='create_post'),  # This needs to come before the slug pattern
     path('post/<slug:slug>/', views.post_detail, name='post_detail'),
     path('post/<slug:slug>/edit/', views.edit_post, name='edit_post'),

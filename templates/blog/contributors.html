@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}Contributors — Stegode{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-5xl mx-auto px-2 sm:px-4">
+ <!-- Header -->
+ <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+ <div>
+ <span class="sg-tag mb-3"><i class="bi bi-github"></i> Open Source · GitHub</span>
+ <h1 class="text-3xl sm:text-4xl font-bold text-white leading-tight">
+ <span class="edu-qld-hand-semibold font-semibold text-orange-300">Contributors</span>
+ </h1>
+ <p class="text-sm text-slate-400 mt-1">
+ Search your GitHub username to check if your profile is listed as a contributor.
+ </p>
+ </div>
+ <a href="https://github.com/abhinavgautam08/Stegode/issues" target="_blank" rel="noopener" class="sg-btn-primary whitespace-nowrap">
+ <i class="bi bi-plus-circle"></i> Start Contributing
+ </a>
+ </div>
+
+ <!-- Search Card -->
+ <div class="p-5 sm:p-6 mb-6">
+ <form id="contributorSearchForm" class="sg-search-bar">
+ <i class="bi bi-search text-slate-500"></i>
+ <input type="search" id="contributorSearchInput" placeholder="Enter your GitHub username (e.g. abhinavgautam08)..." autocomplete="off">
+ <button type="submit" class="sg-btn-primary !py-2 !px-4 text-xs">Check</button>
+ </form>
+
+ <!-- Search status banner -->
+ <div id="contributorCheckResult" class="hidden mt-4 rounded-md border px-4 py-3 text-sm"></div>
+ </div>
+
+ <div class="sg-metallic-line mb-6"></div>
+
+ <!-- Stats Row -->
+ <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+ <div class="text-sm text-slate-300">
+ Showing <span id="contributorsShownCount" class="font-semibold text-white">1</span> of
+ <span id="contributorsTotalCount" class="font-semibold text-orange-300">1</span> contributor(s)
+ </div>
+ <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="text-xs text-slate-400 underline">
+ github.com/abhinavgautam08/Stegode
+ </a>
+ </div>
+
+ <!-- Contributors Grid -->
+ <div id="contributorsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+ <a href="https://github.com/abhinavgautam08" target="_blank" rel="noopener" class="sg-card p-4 flex items-center gap-4">
+ <img src="https://github.com/abhinavgautam08.png?size=112" alt="abhinavgautam08" class="w-12 h-12 rounded-md object-cover border border-white/15 bg-[#0b0d12]" loading="lazy">
+ <div class="min-w-0">
+ <div class="text-sm font-bold text-white truncate">@abhinavgautam08</div>
+ <div class="text-xs text-orange-300 mt-0.5">GitHub Contributor</div>
+ </div>
+ </a>
+ </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+ const gridEl = document.getElementById('contributorsGrid');
+ const shownEl = document.getElementById('contributorsShownCount');
+ const totalEl = document.getElementById('contributorsTotalCount');
+ const formEl = document.getElementById('contributorSearchForm');
+ const inputEl = document.getElementById('contributorSearchInput');
+ const resultEl = document.getElementById('contributorCheckResult');
+
+ const cacheKey = 'stegode_gh_contributors_all_v1';
+ const cacheTtl = 30 * 60 * 1000;
+
+ let allContributors = [
+ {
+ login: 'abhinavgautam08',
+ avatar_url: 'https://github.com/abhinavgautam08.png',
+ html_url: 'https://github.com/abhinavgautam08',
+ contributions: 0
+ }
+ ];
+
+ function escapeHtml(str) {
+ return String(str).replace(/[&<>"']/g, function(ch) {
+ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+ });
+ }
+
+ function renderGrid(list) {
+ totalEl.textContent = allContributors.length;
+ shownEl.textContent = list.length;
+
+ if (!list.length) {
+ gridEl.innerHTML =
+ '<div class="col-span-full px-6 py-10 text-center text-slate-300">' +
+ '<i class="bi bi-person-x text-3xl text-slate-500 block mb-2"></i>' +
+ '<p class="text-sm">No matching contributor found in this repository yet.</p>' +
+ '</div>';
+ return;
+ }
+
+ gridEl.innerHTML = list.map(function(person) {
+ const login = escapeHtml(person.login);
+ const url = escapeHtml(person.html_url || ('https://github.com/' + person.login));
+ const sep = (person.avatar_url || '').includes('?') ? '&' : '?';
+ const avatar = escapeHtml((person.avatar_url || ('https://github.com/' + person.login + '.png')) + sep + 's=112');
+ const commits = person.contributions ? (person.contributions + ' commit' + (person.contributions === 1 ? '' : 's')) : 'GitHub Contributor';
+
+ return (
+ '<a href="' + url + '" target="_blank" rel="noopener" class="sg-card p-4 flex items-center gap-4">' +
+ '<img src="' + avatar + '" alt="' + login + '" class="w-12 h-12 rounded-md object-cover border border-white/15 bg-[#0b0d12] flex-shrink-0" loading="lazy">' +
+ '<div class="min-w-0">' +
+ '<div class="text-sm font-bold text-white truncate">@' + login + '</div>' +
+ '<div class="text-xs text-orange-300 mt-0.5">' + escapeHtml(commits) + '</div>' +
+ '</div>' +
+ '</a>'
+ );
+ }).join('');
+ }
+
+ function runSearch(showBanner) {
+ const raw = (inputEl.value || '').trim().replace(/^@/, '');
+ const query = raw.toLowerCase();
+
+ if (!query) {
+ resultEl.classList.add('hidden');
+ renderGrid(allContributors);
+ return;
+ }
+
+ const matches = allContributors.filter(function(p) {
+ return (p.login || '').toLowerCase().includes(query);
+ });
+ renderGrid(matches);
+
+ if (!showBanner && !matches.length) {
+ resultEl.classList.add('hidden');
+ return;
+ }
+
+ const exact = allContributors.find(function(p) {
+ return (p.login || '').toLowerCase() === query;
+ });
+
+ resultEl.classList.remove('hidden', 'border-orange-300/45', 'bg-[#3b1c08]/60', 'text-orange-100', 'border-white/15', 'bg-[#0b0d12]', 'text-slate-300');
+ if (exact) {
+ const commitsText = exact.contributions ? (' with ' + exact.contributions + ' commit' + (exact.contributions === 1 ? '' : 's')) : '';
+ resultEl.classList.add('border-orange-300/45', 'bg-[#3b1c08]/60', 'text-orange-100');
+ resultEl.innerHTML =
+ '<i class="bi bi-check-circle-fill text-orange-300 mr-2"></i>' +
+ '<strong>@' + escapeHtml(exact.login) + '</strong> is a contributor' + escapeHtml(commitsText) + '. ' +
+ '<a href="' + escapeHtml(exact.html_url || ('https://github.com/' + exact.login)) + '" target="_blank" rel="noopener" class="underline text-orange-200 ml-1">View GitHub profile</a>';
+ } else if (matches.length) {
+ resultEl.classList.add('border-orange-300/45', 'bg-[#3b1c08]/60', 'text-orange-100');
+ resultEl.innerHTML =
+ '<i class="bi bi-search text-orange-300 mr-2"></i>' +
+ 'Found <strong>' + matches.length + '</strong> matching contributor' + (matches.length === 1 ? '' : 's') + ' for "' + escapeHtml(raw) + '".';
+ } else {
+ resultEl.classList.add('border-white/15', 'bg-[#0b0d12]', 'text-slate-300');
+ resultEl.innerHTML =
+ '<i class="bi bi-info-circle text-orange-300 mr-2"></i>' +
+ '<strong>@' + escapeHtml(raw) + '</strong> is not listed as a contributor yet. ' +
+ '<a href="https://github.com/abhinavgautam08/Stegode/issues" target="_blank" rel="noopener" class="underline text-orange-300 ml-1">Pick a Good First Issue to join!</a>';
+ }
+ }
+
+ inputEl.addEventListener('input', function() { runSearch(true); });
+ formEl.addEventListener('submit', function(e) {
+ e.preventDefault();
+ runSearch(true);
+ });
+
+ try {
+ const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+ if (cached && Date.now() - cached.ts < cacheTtl && Array.isArray(cached.data) && cached.data.length) {
+ allContributors = cached.data;
+ renderGrid(allContributors);
+ return;
+ }
+ } catch (e) {}
+
+ fetch('https://api.github.com/repos/abhinavgautam08/Stegode/contributors?per_page=100')
+ .then(function(res) { return res.ok ? res.json() : null; })
+ .then(function(data) {
+ if (!Array.isArray(data) || !data.length) return;
+ allContributors = data;
+ try {
+ sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: data }));
+ } catch (e) {}
+ if (inputEl.value.trim()) {
+ runSearch(true);
+ } else {
+ renderGrid(allContributors);
+ }
+ })
+ .catch(function() {});
+})();
+</script>
+{% endblock %}

@@ -299,3 +299,7 @@ def toggle_save(request, slug):
 def saved_posts(request):
     items = SavedPost.objects.filter(user=request.user).select_related('post', 'post__author')
     return render(request, 'blog/saved_posts.html', {'saved_items': items})
+
+
+def contributors(request):
+    return render(request, 'blog/contributors.html')
