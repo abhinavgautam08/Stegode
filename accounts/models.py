@@ -1,11 +1,12 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.utils import timezone
-import random
+import secrets
 import string
 import os
 from datetime import timedelta
 from utils.image_utils import convert_to_webp
+from utils.encryption import encrypt_text, decrypt_text
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 
@@ -69,8 +70,32 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     last_phone_change = models.DateTimeField(null=True, blank=True)
     phone_changes_count = models.PositiveSmallIntegerField(default=0)
 
-    totp_secret = models.CharField(max_length=100, blank=True, null=True)
+    # Stored encrypted in the database using utils/encryption.py.
+    totp_secret = models.CharField(max_length=255, blank=True, null=True)
     totp_enabled = models.BooleanField(default=False)
+
+    def set_totp_secret(self, raw_secret):
+        """Encrypt and store a user's 2FA secret key."""
+        self.totp_secret = encrypt_text(raw_secret)
+
+    def get_totp_secret(self):
+        """Read and decrypt a user's 2FA secret key."""
+        return decrypt_text(self.totp_secret)
+
+    # Social profile links (optional — shown as icons on profile pages when filled)
+    github_url = models.URLField(blank=True, default='')
+    linkedin_url = models.URLField(blank=True, default='')
+    twitter_url = models.URLField(blank=True, default='')
+    website_url = models.URLField(blank=True, default='')
+
+    def social_links(self):
+        items = [
+            ('GitHub', 'bi-github', self.github_url),
+            ('LinkedIn', 'bi-linkedin', self.linkedin_url),
+            ('X / Twitter', 'bi-twitter-x', self.twitter_url),
+            ('Website', 'bi-globe2', self.website_url),
+        ]
+        return [{'name': name, 'icon': icon, 'url': url} for name, icon, url in items if url]
 
     objects = CustomUserManager()
     
@@ -138,8 +163,9 @@ class OTP(models.Model):
     
     @classmethod
     def generate_otp(cls):
-        """Generate a 6-digit OTP code"""
-        return ''.join(random.choices(string.digits, k=6))
+        """Generate a safe random 6-digit OTP code."""
+        # Use Python's `secrets` module (safer than `random`) for login codes.
+        return ''.join(secrets.choice(string.digits) for _ in range(6))
     
     def is_valid(self):
         """Check if OTP is still valid (not expired and not used)"""

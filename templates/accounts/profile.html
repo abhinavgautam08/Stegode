@@ -26,6 +26,14 @@
                         {% if user.is_staff %}
                         <i class="bi bi-patch-check-fill text-orange-300 text-xl" title="Admin" aria-label="Admin"></i>
                         {% endif %}
+                        {% if is_contributor %}
+                        <a href="{% url 'blog:contributors' %}" title="GitHub Contributor{% if contributor_commits %} · {{ contributor_commits }} commit{{ contributor_commits|pluralize }}{% endif %}" aria-label="GitHub Contributor" class="inline-flex items-center justify-center align-middle" style="line-height:0;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M12 2L19.8 6.5V17.5L12 22L4.2 17.5V6.5L12 2Z" fill="color-mix(in srgb, var(--lg-accent, #fb923c) 18%, transparent)" stroke="var(--lg-accent, #fb923c)" stroke-width="1.75" stroke-linejoin="round"/>
+                                <path d="M9.75 9.5L7.25 12L9.75 14.5M14.25 9.5L16.75 12L14.25 14.5M12.75 8.5L11.25 15.5" stroke="var(--lg-accent, #fb923c)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </a>
+                        {% endif %}
                     </div>
                     <!-- Modern icon-only profile actions (top-right) -->
                     <div class="flex items-center justify-center gap-4 mx-auto md:mx-0">
@@ -54,6 +62,15 @@
                     {% endif %}
                     <p><strong class="text-white">Joined:</strong> {{ user.date_joined|date:"F j, Y" }}</p>
                 </div>
+                {% if user.social_links %}
+                <div class="mt-3 flex flex-wrap items-center justify-center md:justify-start gap-4">
+                    {% for social in user.social_links %}
+                    <a href="{{ social.url }}" target="_blank" rel="noopener" title="{{ social.name }}" aria-label="{{ social.name }}" class="text-slate-300 hover:text-orange-300 text-lg transition-colors">
+                        <i class="bi {{ social.icon }}"></i>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
 
                 <div class="mt-4 space-y-1 text-xs text-slate-400">
                     {% if not user.can_change_username %}
@@ -103,7 +120,7 @@
 {% block floating_button %}
 <!-- Edit Profile Modal (rendered at body level so it sits cleanly above navbar & footer) -->
 <div class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-[1200] p-3" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
-    <div class="bg-[#16171d] border border-white/12 rounded-lg p-5 sm:p-6 w-full max-w-xl max-h-[92vh] overflow-y-auto shadow-2xl">
+    <div class="bg-[#16171d] rounded-lg p-5 sm:p-6 w-full max-w-xl max-h-[92vh] overflow-y-auto shadow-2xl">
         <div class="flex justify-between items-center mb-4 pb-2 border-b border-white/10">
             <h5 class="text-lg font-bold text-white" id="editProfileModalLabel">Edit Profile</h5>
             <button type="button" class="btn-close text-slate-400 hover:text-white text-2xl leading-none focus:outline-none" aria-label="Close">&times;</button>
@@ -111,6 +128,15 @@
         <form method="post" action="{% url 'accounts:update_profile' %}" enctype="multipart/form-data">
             {% csrf_token %}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-3">
+                <div class="sm:col-span-2 flex flex-col items-center pb-1">
+                    <label for="id_profile_picture" class="relative w-20 h-20 rounded-full cursor-pointer group block" title="Upload Profile Picture">
+                        <img id="editAvatarPreview" src="{% if user.profile_picture %}{{ user.profile_picture.url }}{% else %}/static/img/default-profile.png{% endif %}" onerror="this.onerror=null;this.src='/static/img/default-profile.png';" alt="Profile preview" class="w-full h-full rounded-full object-cover border border-white/20">
+                        <span class="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-100">
+                            <i class="bi bi-cloud-arrow-up text-orange-300 text-xl"></i>
+                        </span>
+                    </label>
+                    <input type="file" id="id_profile_picture" name="profile_picture" accept="image/*" class="hidden">
+                </div>
                 <div>
                     <label for="id_full_name" class="block text-xs font-medium text-slate-300 mb-1">Full Name</label>
                     <input type="text" class="lg-input !py-2 !px-3 text-sm" id="id_full_name" name="full_name" value="{{ user.full_name }}">
@@ -144,9 +170,26 @@
                     <input type="checkbox" class="h-4 w-4 accent-orange-400 rounded border-white/30 bg-[#0b0d12]" id="id_phone_privacy" name="phone_privacy" {% if user.phone_privacy %}checked{% endif %}>
                     <label class="text-xs text-slate-300" for="id_phone_privacy">Make phone number private</label>
                 </div>
-                <div class="sm:col-span-2">
-                    <label for="id_profile_picture" class="block text-xs font-medium text-slate-300 mb-1">Profile Picture</label>
-                    <input type="file" class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border file:border-white/15 file:bg-[#0b0d12] file:text-orange-300 file:font-semibold" id="id_profile_picture" name="profile_picture" accept="image/*">
+                <div class="sm:col-span-2 pt-2 border-t border-white/10">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Social Profile Links</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2.5">
+                        <div>
+                            <label for="id_github_url" class="block text-xs text-slate-300 mb-1"><i class="bi bi-github mr-1 text-orange-300"></i>GitHub</label>
+                            <input type="url" class="lg-input !py-1.5 !px-3 text-xs" id="id_github_url" name="github_url" value="{{ user.github_url }}" placeholder="https://github.com/username">
+                        </div>
+                        <div>
+                            <label for="id_linkedin_url" class="block text-xs text-slate-300 mb-1"><i class="bi bi-linkedin mr-1 text-orange-300"></i>LinkedIn</label>
+                            <input type="url" class="lg-input !py-1.5 !px-3 text-xs" id="id_linkedin_url" name="linkedin_url" value="{{ user.linkedin_url }}" placeholder="https://linkedin.com/in/username">
+                        </div>
+                        <div>
+                            <label for="id_twitter_url" class="block text-xs text-slate-300 mb-1"><i class="bi bi-twitter-x mr-1 text-orange-300"></i>X / Twitter</label>
+                            <input type="url" class="lg-input !py-1.5 !px-3 text-xs" id="id_twitter_url" name="twitter_url" value="{{ user.twitter_url }}" placeholder="https://x.com/username">
+                        </div>
+                        <div>
+                            <label for="id_website_url" class="block text-xs text-slate-300 mb-1"><i class="bi bi-globe2 mr-1 text-orange-300"></i>Website</label>
+                            <input type="url" class="lg-input !py-1.5 !px-3 text-xs" id="id_website_url" name="website_url" value="{{ user.website_url }}" placeholder="https://yoursite.com">
+                        </div>
+                    </div>
                 </div>
             </div>
             <button type="submit" class="lg-btn lg-btn-filled w-full mt-4 !py-2">Save Changes</button>
@@ -239,6 +282,21 @@
         if (closeDisableMFAModal) {
             closeDisableMFAModal.addEventListener('click', function() {
                 disableMFAModal.classList.add('hidden');
+            });
+        }
+
+        // Instant circular avatar preview on file select
+        const picInput = document.getElementById('id_profile_picture');
+        const picPreview = document.getElementById('editAvatarPreview');
+        if (picInput && picPreview) {
+            picInput.addEventListener('change', function() {
+                const file = picInput.files && picInput.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    picPreview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
             });
         }
     });

@@ -1,0 +1,24 @@
+# Protect important security, auth, admin, and deploy files.
+# Anyone can still open a PR for features, UI, docs, and tests,
+# but changes to these files require the project owner's approval.
+
+# Authentication, security, encryption, and user accounts
+/accounts/                  @abhinavgautam08
+/utils/encryption.py        @abhinavgautam08
+/blog_project/settings.py   @abhinavgautam08
+/blog_project/urls.py       @abhinavgautam08
+
+# Admin panel look and access
+/templates/admin/                  @abhinavgautam08
+/static/css/admin-northern-lights.css  @abhinavgautam08
+
+# Deployment, CI workflows, dependencies, and secrets config
+/.github/                   @abhinavgautam08
+/.gitignore                 @abhinavgautam08
+/Dockerfile                 @abhinavgautam08
+/compose.yaml               @abhinavgautam08
+/start.sh                   @abhinavgautam08
+/Procfile                   @abhinavgautam08
+/requirements.txt           @abhinavgautam08
+/runtime.txt                @abhinavgautam08
+/embarko.json               @abhinavgautam08

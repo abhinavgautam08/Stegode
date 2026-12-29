@@ -34,6 +34,7 @@ def _get_repo_or_404(request, username, repo_slug):
     return repo
 
 
+@login_required
 def index(request):
     if request.user.is_authenticated:
         repos = Repository.objects.select_related('owner').filter(
@@ -90,6 +91,7 @@ def create_repo(request):
     return render(request, 'hub/repo_form.html')
 
 
+@login_required
 def repo_detail(request, username, repo_slug):
     repo = _get_repo_or_404(request, username, repo_slug)
     files = repo.files.all()
@@ -129,6 +131,7 @@ def create_file(request, username, repo_slug):
     return render(request, 'hub/file_form.html', {'repo': repo})
 
 
+@login_required
 def file_detail(request, username, repo_slug, file_id):
     repo = _get_repo_or_404(request, username, repo_slug)
     repo_file = get_object_or_404(RepoFile, pk=file_id, repo=repo)

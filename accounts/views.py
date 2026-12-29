@@ -104,9 +104,14 @@ def profile(request):
         qr_code_svg = base64.b64encode(buffer.getvalue()).decode('utf-8')
         request.session['qr_code_svg'] = qr_code_svg # Store in session for retries
 
+    gh_login_for_badge = request.session.get('github_login') or user.username
+    contributor_info = _get_github_contributor_info(gh_login_for_badge)
+
     context = {
         'qr_code_svg': qr_code_svg,
         'totp_secret': totp_secret,
+        'is_contributor': bool(contributor_info),
+        'contributor_commits': contributor_info.get('contributions', 0) if contributor_info else 0,
     }
     return render(request, 'accounts/profile.html', context)
 
@@ -143,7 +148,8 @@ def setup_totp(request):
 
         totp = pyotp.TOTP(totp_secret)
         if totp.verify(otp_code):
-            user.totp_secret = totp_secret
+            # Save the 2FA secret encrypted so it is safe inside the database.
+            user.set_totp_secret(totp_secret)
             user.totp_enabled = True
             user.save()
             messages.success(request, "Two-factor authentication has been successfully enabled!")
@@ -187,7 +193,13 @@ def verify_totp(request):
             messages.error(request, "Two-factor authentication is not enabled for this account.")
             return redirect('accounts:login')
 
-        totp = pyotp.TOTP(user.totp_secret)
+        # Decrypt the saved 2FA secret before checking the user's code.
+        raw_secret = user.get_totp_secret()
+        if not raw_secret:
+            messages.error(request, "Could not verify your 2FA secret. Please contact the admin.")
+            return redirect('accounts:login')
+
+        totp = pyotp.TOTP(raw_secret)
         if totp.verify(otp_code):
             login(request, user)
             messages.success(request, "Successfully logged in with two-factor authentication!")
@@ -365,6 +377,7 @@ def forgot_password(request):
 def reset_password_confirm(request, user_id):
     return HttpResponse(f"Reset Password Confirm for user {user_id} (Placeholder)")
 
+@login_required
 def user_profile_by_username(request, username):
     user = get_object_or_404(CustomUser, username=username)
     is_own_profile = request.user.is_authenticated and request.user == user
@@ -378,6 +391,8 @@ def user_profile_by_username(request, username):
         friend_request_received = FriendRequest.objects.filter(sender=user, receiver=request.user, status='pending').exists()
 
     posts = BlogPost.objects.filter(author=user, privacy='public').order_by('-created_at')[:5] # Get last 5 public posts
+    lookup_login = (request.session.get('github_login') if is_own_profile else None) or user.username
+    contributor_info = _get_github_contributor_info(lookup_login)
 
     context = {
         'user': user,
@@ -386,6 +401,8 @@ def user_profile_by_username(request, username):
         'friend_request_sent': friend_request_sent,
         'friend_request_received': friend_request_received,
         'posts': posts,
+        'is_contributor': bool(contributor_info),
+        'contributor_commits': contributor_info.get('contributions', 0) if contributor_info else 0,
     }
     return render(request, 'accounts/public_profile.html', context)
 
@@ -495,6 +512,34 @@ def qr_login_confirm(request, token):
 # ---------------------------------------------------------------------------
 # GitHub OAuth (Sign in / Sign up with GitHub — uses stdlib + requests only)
 # ---------------------------------------------------------------------------
+def _get_github_contributor_info(github_login):
+    """Return contributor dict from cached GitHub repo contributors list (30 min TTL)."""
+    if not github_login:
+        return None
+    cache_key = 'stegode_gh_contributors_map_v1'
+    cmap = cache.get(cache_key)
+    if cmap is None:
+        cmap = {}
+        try:
+            import requests
+            resp = requests.get(
+                'https://api.github.com/repos/abhinavgautam08/Stegode/contributors?per_page=100',
+                headers={'Accept': 'application/vnd.github+json'},
+                timeout=2,
+            )
+            if resp.status_code == 200:
+                for entry in resp.json():
+                    login_name = (entry.get('login') or '').lower()
+                    if login_name:
+                        cmap[login_name] = {'login': entry.get('login'), 'contributions': entry.get('contributions', 0)}
+                cache.set(cache_key, cmap, timeout=1800)  # 30 min
+            else:
+                cache.set(cache_key, cmap, timeout=300)  # avoid hammering on rate limit
+        except Exception:
+            cache.set(cache_key, cmap, timeout=300)
+    return cmap.get(github_login.lower())
+
+
 def github_login(request):
     """Redirect the user to GitHub's OAuth authorization page."""
     from urllib.parse import urlencode
@@ -607,6 +652,8 @@ def github_callback(request):
             is_new = True
 
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+        if gh_login:
+            request.session['github_login'] = gh_login
         if is_new:
             messages.success(request, f'Welcome to Stegode, @{user.username}!')
         else:

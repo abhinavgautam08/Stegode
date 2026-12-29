@@ -54,12 +54,12 @@ def home(request):
             Q(content__icontains=query) |
             Q(author__username__icontains=query)
         )
-        users_qs = CustomUser.objects.filter(
-            Q(username__icontains=query) |
-            Q(full_name__icontains=query) |
-            Q(email__icontains=query)
-        )
         if request.user.is_authenticated:
+            users_qs = CustomUser.objects.filter(
+                Q(username__icontains=query) |
+                Q(full_name__icontains=query) |
+                Q(email__icontains=query)
+            )
             friend_ids = set(request.user.friends.values_list('pk', flat=True))
             sent_ids = set(FriendRequest.objects.filter(sender=request.user, status='pending').values_list('receiver_id', flat=True))
             received_ids = set(FriendRequest.objects.filter(receiver=request.user, status='pending').values_list('sender_id', flat=True))
@@ -68,8 +68,6 @@ def home(request):
             for user_obj in users:
                 user_obj.friend_request_sent = user_obj.pk in sent_ids
                 user_obj.friend_request_received = user_obj.pk in received_ids
-        else:
-            users = users_qs
 
     # Pagination
     paginator = Paginator(posts, 6)
@@ -99,6 +97,7 @@ def home(request):
         'total_comments': total_comments,
     })
 
+@login_required
 def post_detail(request, slug):
     post = get_object_or_404(BlogPost.objects.select_related('author'), slug=slug)
     

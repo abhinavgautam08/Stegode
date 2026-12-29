@@ -25,3 +25,4 @@ pyotp
 qrcode
 gunicorn
 whitenoise
+cryptography

@@ -5,14 +5,14 @@
 {% block content %}
 <div class="w-full max-w-5xl mx-auto px-2 sm:px-4">
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
         <div>
-            <span class="sg-tag mb-3"><i class="bi bi-github"></i> Open Source · GitHub</span>
+            <span class="sg-tag mb-2"><i class="bi bi-github"></i> Open Source · GitHub</span>
             <h1 class="text-3xl sm:text-4xl font-bold text-white leading-tight">
                 <span class="edu-qld-hand-semibold font-semibold text-orange-300">Contributors</span>
             </h1>
             <p class="text-sm text-slate-400 mt-1">
-                Search your GitHub username to check if your profile is listed as a contributor.
+                Leaderboard &amp; directory — search any GitHub username from the header bar.
             </p>
         </div>
         <a href="https://github.com/abhinavgautam08/Stegode/issues" target="_blank" rel="noopener" class="sg-btn-primary whitespace-nowrap">
@@ -23,25 +23,50 @@
     <!-- Header Search Status Banner (uses top header GitHub search box) -->
     <div id="contributorCheckResult" class="hidden mb-5 pb-3 border-b border-white/10 text-sm"></div>
 
-    <!-- Stats Row -->
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div class="text-sm text-slate-300">
-            Showing <span id="contributorsShownCount" class="font-semibold text-white">1</span> of
-            <span id="contributorsTotalCount" class="font-semibold text-orange-300">1</span> contributor(s)
+    <!-- Filter & Sort Bar (open, container-free) -->
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-3 mb-4 border-b border-white/10 text-xs">
+        <div class="flex flex-wrap items-center gap-4">
+            <span class="uppercase tracking-wider text-slate-500 font-semibold">Sort</span>
+            <button type="button" data-sort="commits" class="contrib-sort-btn font-semibold text-orange-300 underline underline-offset-4 cursor-pointer">
+                Top Commits
+            </button>
+            <button type="button" data-sort="name" class="contrib-sort-btn text-slate-400 cursor-pointer">
+                A → Z
+            </button>
+            <span class="text-slate-700">|</span>
+            <span class="uppercase tracking-wider text-slate-500 font-semibold">Commits</span>
+            <button type="button" data-min="0" class="contrib-min-btn font-semibold text-orange-300 underline underline-offset-4 cursor-pointer">
+                All
+            </button>
+            <button type="button" data-min="5" class="contrib-min-btn text-slate-400 cursor-pointer">
+                5+
+            </button>
+            <button type="button" data-min="10" class="contrib-min-btn text-slate-400 cursor-pointer">
+                10+
+            </button>
+            <button type="button" data-min="25" class="contrib-min-btn text-slate-400 cursor-pointer">
+                25+
+            </button>
         </div>
-        <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="text-xs text-slate-400 underline">
-            github.com/abhinavgautam08/Stegode
-        </a>
+        <div class="text-slate-400">
+            Showing <span id="contributorsShownCount" class="font-semibold text-white">1</span> of
+            <span id="contributorsTotalCount" class="font-semibold text-orange-300">1</span>
+            · <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="underline text-slate-300">Repo</a>
+        </div>
     </div>
 
-    <!-- Contributors Grid (open, container-free) -->
-    <div id="contributorsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2 mb-8">
-        <a href="https://github.com/abhinavgautam08" target="_blank" rel="noopener" class="border-b border-white/10 py-3.5 flex items-center gap-3.5">
-            <img src="https://github.com/abhinavgautam08.png?size=112" alt="abhinavgautam08" class="w-11 h-11 rounded-md object-cover border border-white/15 bg-[#0b0d12] flex-shrink-0" loading="lazy">
-            <div class="min-w-0">
-                <div class="text-sm font-bold text-white truncate">@abhinavgautam08</div>
-                <div class="text-xs text-orange-300 mt-0.5">GitHub Contributor</div>
+    <!-- Leaderboard Table (open hairline rows) -->
+    <div id="contributorsGrid" class="mb-8 divide-y divide-white/10">
+        <a href="https://github.com/abhinavgautam08" target="_blank" rel="noopener" class="py-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-7 text-sm font-bold text-orange-300 tabular-nums">#1</span>
+                <img src="https://github.com/abhinavgautam08.png?size=112" alt="abhinavgautam08" class="w-10 h-10 rounded-md object-cover border border-white/15 bg-[#0b0d12] flex-shrink-0" loading="lazy">
+                <div class="min-w-0">
+                    <div class="text-sm font-bold text-white truncate">@abhinavgautam08</div>
+                    <div class="text-xs text-slate-400">GitHub Contributor</div>
+                </div>
             </div>
+            <div class="text-xs font-semibold text-orange-300 whitespace-nowrap">Loading…</div>
         </a>
     </div>
 </div>
@@ -56,9 +81,14 @@
     const formEl = document.getElementById('headerSearchForm');
     const inputEl = document.getElementById('desktopSearchInput');
     const resultEl = document.getElementById('contributorCheckResult');
+    const sortBtns = document.querySelectorAll('.contrib-sort-btn');
+    const minBtns = document.querySelectorAll('.contrib-min-btn');
 
     const cacheKey = 'stegode_gh_contributors_all_v1';
     const cacheTtl = 30 * 60 * 1000;
+
+    let currentSort = 'commits';
+    let minCommits = 0;
 
     let allContributors = [
         {
@@ -75,54 +105,98 @@
         });
     }
 
-    function renderGrid(list) {
+    function setActive(btns, attr, value) {
+        btns.forEach(function(btn) {
+            const active = btn.getAttribute(attr) === String(value);
+            btn.classList.toggle('font-semibold', active);
+            btn.classList.toggle('text-orange-300', active);
+            btn.classList.toggle('underline', active);
+            btn.classList.toggle('underline-offset-4', active);
+            btn.classList.toggle('text-slate-400', !active);
+        });
+    }
+
+    function renderLeaderboard(list) {
         totalEl.textContent = allContributors.length;
         shownEl.textContent = list.length;
 
         if (!list.length) {
             gridEl.innerHTML =
-                '<div class="col-span-full px-2 py-8 text-center text-slate-400 text-sm">' +
+                '<div class="px-2 py-8 text-center text-slate-400 text-sm">' +
                 '<i class="bi bi-person-x text-3xl text-slate-500 block mb-2"></i>' +
-                '<p>No matching contributor found in this repository yet.</p>' +
+                '<p>No contributors match the current search or filter.</p>' +
                 '</div>';
             return;
         }
+
+        // Rank order is always based on total commits across all contributors
+        const ranked = allContributors.slice().sort(function(a, b) {
+            return (b.contributions || 0) - (a.contributions || 0);
+        });
+        const rankMap = {};
+        ranked.forEach(function(p, idx) { rankMap[p.login] = idx + 1; });
+        const maxCommits = Math.max.apply(null, ranked.map(function(p) { return p.contributions || 0; }).concat([1]));
 
         gridEl.innerHTML = list.map(function(person) {
             const login = escapeHtml(person.login);
             const url = escapeHtml(person.html_url || ('https://github.com/' + person.login));
             const sep = (person.avatar_url || '').includes('?') ? '&' : '?';
             const avatar = escapeHtml((person.avatar_url || ('https://github.com/' + person.login + '.png')) + sep + 's=112');
-            const commits = person.contributions ? (person.contributions + ' commit' + (person.contributions === 1 ? '' : 's')) : 'GitHub Contributor';
+            const count = person.contributions || 0;
+            const commits = count ? (count + ' commit' + (count === 1 ? '' : 's')) : 'Contributor';
+            const rank = rankMap[person.login] || '—';
+            const pct = Math.max(4, Math.round((count / maxCommits) * 100));
+            const rankColor = rank === 1 ? 'text-orange-300' : (rank === 2 ? 'text-slate-200' : (rank === 3 ? 'text-amber-200' : 'text-slate-500'));
+            const medal = rank === 1 ? ' <i class="bi bi-trophy-fill text-orange-300 text-[11px] ml-1"></i>' : '';
 
             return (
-                '<a href="' + url + '" target="_blank" rel="noopener" class="border-b border-white/10 py-3.5 flex items-center gap-3.5">' +
-                    '<img src="' + avatar + '" alt="' + login + '" class="w-11 h-11 rounded-md object-cover border border-white/15 bg-[#0b0d12] flex-shrink-0" loading="lazy">' +
-                    '<div class="min-w-0">' +
-                        '<div class="text-sm font-bold text-white truncate">@' + login + '</div>' +
-                        '<div class="text-xs text-orange-300 mt-0.5">' + escapeHtml(commits) + '</div>' +
+                '<a href="' + url + '" target="_blank" rel="noopener" class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+                    '<div class="flex items-center gap-3.5 min-w-0">' +
+                        '<span class="w-8 text-sm font-bold tabular-nums flex-shrink-0 ' + rankColor + '">#' + rank + '</span>' +
+                        '<img src="' + avatar + '" alt="' + login + '" class="w-10 h-10 rounded-md object-cover border border-white/15 bg-[#0b0d12] flex-shrink-0" loading="lazy">' +
+                        '<div class="min-w-0">' +
+                            '<div class="text-sm font-bold text-white truncate">@' + login + medal + '</div>' +
+                            '<div class="text-xs text-slate-400">' + escapeHtml(commits) + '</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-3 sm:w-56 pl-11 sm:pl-0">' +
+                        '<div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">' +
+                            '<div class="h-full bg-orange-300 rounded-full" style="width:' + pct + '%;"></div>' +
+                        '</div>' +
+                        '<span class="text-xs font-semibold text-orange-300 tabular-nums w-10 text-right">' + count + '</span>' +
                     '</div>' +
                 '</a>'
             );
         }).join('');
     }
 
-    function runSearch(showBanner) {
-        const raw = (inputEl.value || '').trim().replace(/^@/, '');
+    function applyFilters(showBanner) {
+        const raw = ((inputEl && inputEl.value) || '').trim().replace(/^@/, '');
         const query = raw.toLowerCase();
+
+        let filtered = allContributors.filter(function(p) {
+            const countOk = (p.contributions || 0) >= minCommits;
+            const queryOk = !query || (p.login || '').toLowerCase().includes(query);
+            return countOk && queryOk;
+        });
+
+        if (currentSort === 'name') {
+            filtered.sort(function(a, b) {
+                return (a.login || '').localeCompare(b.login || '');
+            });
+        } else {
+            filtered.sort(function(a, b) {
+                return (b.contributions || 0) - (a.contributions || 0);
+            });
+        }
+
+        renderLeaderboard(filtered);
 
         if (!query) {
             resultEl.classList.add('hidden');
-            renderGrid(allContributors);
             return;
         }
-
-        const matches = allContributors.filter(function(p) {
-            return (p.login || '').toLowerCase().includes(query);
-        });
-        renderGrid(matches);
-
-        if (!showBanner && !matches.length) {
+        if (!showBanner && !filtered.length) {
             resultEl.classList.add('hidden');
             return;
         }
@@ -139,11 +213,11 @@
                 '<i class="bi bi-check-circle-fill text-orange-300 mr-2"></i>' +
                 '<strong>@' + escapeHtml(exact.login) + '</strong> is a contributor' + escapeHtml(commitsText) + '. ' +
                 '<a href="' + escapeHtml(exact.html_url || ('https://github.com/' + exact.login)) + '" target="_blank" rel="noopener" class="underline text-orange-300 ml-1">View GitHub profile</a>';
-        } else if (matches.length) {
+        } else if (filtered.length) {
             resultEl.classList.add('text-orange-200');
             resultEl.innerHTML =
                 '<i class="bi bi-search text-orange-300 mr-2"></i>' +
-                'Found <strong>' + matches.length + '</strong> matching contributor' + (matches.length === 1 ? '' : 's') + ' for "' + escapeHtml(raw) + '".';
+                'Found <strong>' + filtered.length + '</strong> matching contributor' + (filtered.length === 1 ? '' : 's') + ' for "' + escapeHtml(raw) + '".';
         } else {
             resultEl.classList.add('text-slate-300');
             resultEl.innerHTML =
@@ -153,13 +227,29 @@
         }
     }
 
+    sortBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            currentSort = btn.getAttribute('data-sort');
+            setActive(sortBtns, 'data-sort', currentSort);
+            applyFilters(false);
+        });
+    });
+
+    minBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            minCommits = parseInt(btn.getAttribute('data-min'), 10) || 0;
+            setActive(minBtns, 'data-min', minCommits);
+            applyFilters(false);
+        });
+    });
+
     if (inputEl) {
-        inputEl.addEventListener('input', function() { runSearch(true); });
+        inputEl.addEventListener('input', function() { applyFilters(true); });
     }
     if (formEl) {
         formEl.addEventListener('submit', function(e) {
             e.preventDefault();
-            runSearch(true);
+            applyFilters(true);
         });
     }
 
@@ -167,11 +257,7 @@
         const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
         if (cached && Date.now() - cached.ts < cacheTtl && Array.isArray(cached.data) && cached.data.length) {
             allContributors = cached.data;
-            if (inputEl && inputEl.value.trim()) {
-                runSearch(true);
-            } else {
-                renderGrid(allContributors);
-            }
+            applyFilters(!!(inputEl && inputEl.value.trim()));
             return;
         }
     } catch (e) {}
@@ -184,11 +270,7 @@
             try {
                 sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: data }));
             } catch (e) {}
-            if (inputEl && inputEl.value.trim()) {
-                runSearch(true);
-            } else {
-                renderGrid(allContributors);
-            }
+            applyFilters(!!(inputEl && inputEl.value.trim()));
         })
         .catch(function() {});
 })();

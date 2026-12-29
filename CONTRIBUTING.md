@@ -51,6 +51,16 @@ Make sure:
 - New to the codebase? Read [ARCHITECTURE.md](ARCHITECTURE.md) first (2-minute overview of every app, URL prefix, and template folder).
 - Look for issues labeled **`good first issue`** or **`help wanted`** in the [Issues tab](https://github.com/abhinavgautam08/Stegode/issues).
 
+### Protected Files (Owner Approval Required)
+
+To keep Stegode safe for everyone, please **do not edit** these areas unless the maintainer asked you to. Pull requests touching them require owner review (enforced via `.github/CODEOWNERS`):
+
+- **Auth & security:** `accounts/`, `utils/encryption.py`, `blog_project/settings.py`, `blog_project/urls.py`
+- **Admin panel:** `templates/admin/`, `static/css/admin-northern-lights.css`
+- **Deployment & config:** `.github/`, `.gitignore`, `Dockerfile`, `compose.yaml`, `start.sh`, `Procfile`, `requirements.txt`, `runtime.txt`, `embarko.json`
+
+Feel free to improve features, UI, docs, and tests in `blog/`, `chat/`, `hub/`, `meetings/`, `templates/`, and `static/`.
+
 ### Where to Look for Common Tasks
 
 | Task | Files |

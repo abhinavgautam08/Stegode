@@ -114,13 +114,20 @@ class ProfileUpdateForm(forms.ModelForm):
     
     class Meta:
         model = CustomUser
-        fields = ['full_name', 'email', 'phone', 'phone_privacy', 'profile_picture']
+        fields = [
+            'full_name', 'email', 'phone', 'phone_privacy', 'profile_picture',
+            'github_url', 'linkedin_url', 'twitter_url', 'website_url',
+        ]
         widgets = {
             'full_name': forms.TextInput(attrs={'class': 'form-control'}),
             'email': forms.EmailInput(attrs={'class': 'form-control'}),
             'phone': forms.TextInput(attrs={'class': 'form-control'}),
             'phone_privacy': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'profile_picture': forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
+            'github_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://github.com/username'}),
+            'linkedin_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://linkedin.com/in/username'}),
+            'twitter_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://x.com/username'}),
+            'website_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://yoursite.com'}),
         }
         help_texts = {
             'profile_picture': "",
