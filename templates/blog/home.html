@@ -191,13 +191,17 @@
                         </div>
                     </div>
                     <div class="p-6 sm:p-10 flex flex-col justify-center">
-                        <span class="text-xs font-bold uppercase tracking-widest text-orange-300 mb-3">01. Create One Account</span>
-                        <p class="text-base text-slate-200 leading-relaxed mb-3">
-                            Sign up once to unlock your personal profile, friend connections, and optional TOTP two-factor security.
+                        <span class="sg-tag uppercase tracking-widest mb-2">01 · Identity &amp; Security</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-white mb-2">One account across every module</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                            Sign up once to unlock profiles, friend connections, and optional TOTP two-factor authentication.
                         </p>
-                        <p class="text-sm text-slate-400 leading-relaxed">
-                            No juggling separate logins for blogs, chats, code repositories, or meeting links.
-                        </p>
+                        <ul class="space-y-1.5 text-xs text-slate-300 mb-4">
+                            <li class="flex items-center gap-2"><i class="bi bi-check2 text-orange-300"></i>Single login for posts, chat, code, and calls</li>
+                            <li class="flex items-center gap-2"><i class="bi bi-check2 text-orange-300"></i>Optional authenticator-app 2FA protection</li>
+                            <li class="flex items-center gap-2"><i class="bi bi-check2 text-orange-300"></i>Friend requests &amp; real-time notifications</li>
+                        </ul>
+                        <a href="{% url 'accounts:register' %}" class="sg-btn-primary self-start text-sm">Create account <i class="bi bi-arrow-right"></i></a>
                     </div>
                 </div>
             </div>
@@ -210,13 +214,17 @@
                 <span class="sg-frame-tick sg-frame-tick-br" aria-hidden="true"></span>
                 <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
                     <div class="p-6 sm:p-10 flex flex-col justify-center order-2 lg:order-1">
-                        <span class="text-xs font-bold uppercase tracking-widest text-orange-300 mb-3">02. Share &amp; Engage</span>
-                        <p class="text-base text-slate-200 leading-relaxed mb-3">
-                            Publish posts, tutorials, and updates with automatic WebP image optimization and privacy controls.
+                        <span class="sg-tag uppercase tracking-widest mb-2">02 · Social Feed</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-white mb-2">Share posts, likes &amp; bookmarks</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                            Publish updates and tutorials with automatic WebP media optimization and privacy controls.
                         </p>
-                        <p class="text-sm text-slate-400 leading-relaxed">
-                            Members can like, comment, bookmark posts to Saved, and get real-time notifications.
-                        </p>
+                        <ul class="space-y-1.5 text-xs text-slate-300 mb-4">
+                            <li class="flex items-center gap-2"><i class="bi bi-check2 text-orange-300"></i>Public or private visibility per post</li>
+                            <li class="flex items-center gap-2"><i class="bi bi-check2 text-orange-300"></i>Compact side-by-side post &amp; comment view</li>
+                            <li class="flex items-center gap-2"><i class="bi bi-check2 text-orange-300"></i>One-click likes, saves &amp; link sharing</li>
+                        </ul>
+                        <a href="#latest-posts" class="sg-btn-primary self-start text-sm">Explore feed <i class="bi bi-arrow-right"></i></a>
                     </div>
                     <div class="sg-how-visual p-6 sm:p-10 flex items-center justify-center order-1 lg:order-2 min-h-[240px]">
                         <div class="w-full max-w-sm sg-how-code p-4 space-y-3">
@@ -259,13 +267,20 @@
                         </div>
                     </div>
                     <div class="p-6 sm:p-10 flex flex-col justify-center">
-                        <span class="text-xs font-bold uppercase tracking-widest text-orange-300 mb-3">03. Build &amp; Chat Together</span>
-                        <p class="text-base text-slate-200 leading-relaxed mb-3">
-                            Create repositories, add and view source files, and track open or closed issues inside Dev Hub.
+                        <span class="sg-tag uppercase tracking-widest mb-2">03 · Dev Hub &amp; Chat</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-white mb-2">Ship code &amp; message live</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                            Manage repositories, source files, and issues while staying connected in 1-to-1 Direct Chat.
                         </p>
-                        <p class="text-sm text-slate-400 leading-relaxed">
-                            Jump straight into 1-to-1 live Direct Chat with friends right from their profile or inbox.
-                        </p>
+                        <ul class="space-y-1.5 text-xs text-slate-300 mb-4">
+                            <li class="flex items-center gap-2"><i class="bi bi-check2 text-orange-300"></i>Public &amp; private repositories with file viewer</li>
+                            <li class="flex items-center gap-2"><i class="bi bi-check2 text-orange-300"></i>Open/close issue tracking with labels</li>
+                            <li class="flex items-center gap-2"><i class="bi bi-check2 text-orange-300"></i>Direct messaging straight from user profiles</li>
+                        </ul>
+                        <div class="flex flex-wrap items-center gap-5">
+                            <a href="{% url 'hub:index' %}" class="sg-btn-primary text-sm">Open Dev Hub <i class="bi bi-arrow-right"></i></a>
+                            <a href="{% url 'chat:inbox' %}" class="sg-btn-outline text-sm">Messages</a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -278,13 +293,17 @@
                 <span class="sg-frame-tick sg-frame-tick-br" aria-hidden="true"></span>
                 <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
                     <div class="p-6 sm:p-10 flex flex-col justify-center order-2 lg:order-1">
-                        <span class="text-xs font-bold uppercase tracking-widest text-orange-300 mb-3">04. Meet in One Click</span>
-                        <p class="text-base text-slate-200 leading-relaxed mb-3">
-                            Spin up a meeting room with a shareable code, camera/mic preview, and browser screen sharing.
+                        <span class="sg-tag uppercase tracking-widest mb-2">04 · Video Meetings</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-white mb-2">Launch rooms in one click</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                            Start instant browser meeting rooms with a shareable code, camera/mic preview, and screen sharing.
                         </p>
-                        <p class="text-sm text-slate-400 leading-relaxed">
-                            Copy the invite link and start collaborating live — no extra downloads required.
-                        </p>
+                        <ul class="space-y-1.5 text-xs text-slate-300 mb-4">
+                            <li class="flex items-center gap-2"><i class="bi bi-check2 text-orange-300"></i>Join any room from the header code bar</li>
+                            <li class="flex items-center gap-2"><i class="bi bi-check2 text-orange-300"></i>Browser WebRTC audio, video &amp; screen share</li>
+                            <li class="flex items-center gap-2"><i class="bi bi-check2 text-orange-300"></i>Copy invite link — no downloads needed</li>
+                        </ul>
+                        <a href="{% url 'meetings:index' %}" class="sg-btn-primary self-start text-sm">Launch meeting <i class="bi bi-arrow-right"></i></a>
                     </div>
                     <div class="sg-how-visual p-6 sm:p-10 flex items-center justify-center order-1 lg:order-2 min-h-[240px]">
                         <div class="w-full max-w-sm sg-how-code p-4 space-y-3 font-sans">
@@ -315,7 +334,7 @@
     <section id="latest-posts" class="mb-16">
         {% if query %}
         <div class="mb-6">
-            <h2 class="text-2xl sm:text-3xl font-bold mb-2 pl-3 border-l-4 border-orange-300 text-left">
+            <h2 class="text-2xl sm:text-3xl font-bold mb-2 text-left">
                 Search Results for "{{ query }}"
             </h2>
             {% if page_obj.paginator.count > 0 %}
@@ -351,8 +370,8 @@
         {% else %}
         <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3">
             <div>
-                <h2 class="text-2xl sm:text-3xl font-bold pl-3 border-l-4 border-orange-300 text-left">Latest Posts from the <span class="edu-qld-hand-semibold text-orange-300">Community</span></h2>
-                <p class="text-slate-400 text-sm mt-1 pl-4">Read what members are sharing right now.</p>
+                <h2 class="text-2xl sm:text-3xl font-bold text-left">Latest Posts from the <span class="edu-qld-hand-semibold text-orange-300">Community</span></h2>
+                <p class="text-slate-400 text-sm mt-1">Read what members are sharing right now.</p>
             </div>
             {% if user.is_authenticated %}
             <a href="{% url 'blog:create_post' %}" class="sg-btn-primary !py-2 !px-4 text-sm">
