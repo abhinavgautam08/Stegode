@@ -211,12 +211,15 @@
         </div>
     </main>
 
-    <!-- Footer (open container-free layout with overlaid wordmark) -->
-    <footer class="lg-layer mt-auto relative overflow-hidden pt-4 pb-4">
+    <!-- Footer (full footer for guests; minimal copyright bar for signed-in users) -->
+    <footer class="lg-layer mt-auto relative overflow-hidden {% if user.is_authenticated %}py-3{% else %}pt-4 pb-4{% endif %}">
+        {% if not user.is_authenticated %}
         <div class="sg-footer-wordmark-wrap" aria-hidden="true">
             <span class="sg-footer-wordmark">Stegode</span>
         </div>
+        {% endif %}
         <div class="relative z-10 w-11/12 max-w-6xl mx-auto px-4 text-white">
+            {% if not user.is_authenticated %}
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 <!-- Brand -->
                 <div>
@@ -283,7 +286,8 @@
             </div>
 
             <div class="sg-metallic-line mt-4 mb-3"></div>
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-300">
+            {% endif %}
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
                 <p>&copy; {% now "Y" %} Stegode. All rights reserved.</p>
                 <p>Built for developers, creators &amp; teams.</p>
             </div>
