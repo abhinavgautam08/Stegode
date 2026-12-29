@@ -681,9 +681,46 @@ main.sg-frame-band .sg-frame-band .sg-frame-inner {
 
 @media (prefers-reduced-motion: reduce) {
     .sg-drift-up,
-    .sg-drift-down {
+    .sg-drift-down,
+    .sg-hub-panel,
+    .sg-how-visual,
+    .sg-metallic-line {
         animation: none !important;
     }
+}
+
+/* One-shot white-metal -> orange-metal surface transition */
+@keyframes sgMetalToOrange {
+    0% {
+        background-color: #1c1f24;
+        filter: saturate(0) brightness(1.08);
+    }
+    45% {
+        background-color: #201a16;
+        filter: saturate(0.45) brightness(1.04);
+    }
+    100% {
+        background-color: #211108;
+        filter: saturate(1) brightness(1);
+    }
+}
+
+@keyframes sgMetalLineToOrange {
+    0% {
+        filter: saturate(0) brightness(1.18);
+    }
+    100% {
+        filter: saturate(1) brightness(1);
+    }
+}
+
+.sg-hub-panel,
+.sg-how-visual {
+    animation: sgMetalToOrange 2.2s ease-out 0.15s 1 both;
+}
+
+.sg-metallic-line {
+    animation: sgMetalLineToOrange 2.2s ease-out 0.15s 1 both;
 }
 
 @media (max-width: 640px) {
