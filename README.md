@@ -3,57 +3,62 @@
 </p>
 
 <p align="center">
-  <strong>Build, share &amp; meet — connected in one lightweight workspace.</strong>
+  <strong>Code, share, connect, and meet — all in one workspace.</strong>
 </p>
 
 <p align="center">
   <a href="https://stegode.embarko.app/">Live Preview</a> ·
-  <a href="https://github.com/abhinavgautam08/Stegode/issues">Good First Issues</a> ·
+  <a href="https://github.com/abhinavgautam08/Stegode/issues">Issues</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="ARCHITECTURE.md">Architecture</a> ·
+  <a href="SECURITY.md">Security</a> ·
   <a href="LICENSE">MIT License</a>
 </p>
 
 ---
 
-Stegode is an open-source, unified social, developer collaboration, direct messaging, and video meeting platform built with **Django 5.2** and styled with a crisp **matte charcoal (`#111115`) & warm orange (`#fb923c`)** design system, architectural blueprint frame lines, and brushed metallic hairline dividers.
+Stegode is an open-source, unified social, developer collaboration, direct messaging, and video meeting platform built with **Django 5.2**, **prebuilt Tailwind CSS**, and a crisp **matte charcoal (`#111115`) & warm orange (`#fb923c`)** design system whose colors and social buttons are live-editable from Django Admin.
 
 ## Vision & Status
 
 | Pillar | Status | Highlights |
 | --- | --- | --- |
-| **Social Networking** | Live | Profiles (`/<username>/`), friends, posts, compact 2-column post & comment view, likes, saved bookmarks, notifications |
-| **Messaging / Chat** | Live | 1-to-1 inbox, unread counts, instant AJAX messaging, 4s live polling |
-| **Developer Hub** | Live | Repositories (public/private), code file browser & editor, README previews, issues & labels |
-| **Video Meetings** | Live | Meeting rooms with unique codes, scheduling, camera/mic/screen-share preview, copy invite link |
-| **Media & Realtime** | Roadmap | Stories, short videos/reels, group chat, Git/PR integration, multi-user WebRTC signaling (Channels + Redis) |
+| **Social Networking** | Live | Profiles (`/<username>/`), social links, friends, posts with Markdown/code blocks, `@mention` notifications, likes, bookmarks |
+| **Messaging / Chat** | Live | 1-to-1 inbox, image/file attachments (5 MB), online status dot, live `typing...` indicator, read receipts (`✓`/`✓✓`), 4s polling |
+| **Developer Hub** | Live | Repositories (public/private), code file browser & full CRUD editor, README previews, issues & labels |
+| **Video Meetings** | Live | Meeting rooms with unique codes, scheduling, browser camera/mic/screen-share preview, copy invite link |
+| **Roadmap** | Planned | Group chat, Pull Requests & code diffs inside Hub, multi-user WebRTC signaling |
 
 ---
 
 ## Key Features Live Today
 
-- **Unified Design System**
-  - Matte charcoal canvas (`#111115` / `#16171d`), warm orange accents (`#fb923c` / `#f97316`), sharp `6px–8px` radii, and brushed metallic hairlines
-  - Arched doorway landing hero with 5 drifting vertical module columns and a one-shot white-metal → orange-metal transition
-  - Alternating 2-column **Features** rows with realistic monospace mockups
-  - Signature **`Zeyada`** brand logo + **`Edu QLD Hand`** heading accents across every page
-  - Open, container-free layouts for the sticky header, forms, lists, empty states, and minimal signed-in footer (full footer with overlaid **Stegode** wordmark for guests)
-  - Context-aware **header search bar** (`Ctrl + K`): searches **Posts/Users** globally, **Repos** on `/hub/`, joins **Room Code** on `/meetings/`, and checks **GitHub username** on `/contributors/`
-- **Authentication & Security**
-  - Registration & login with Django's custom `CustomUser` model and password show/hide eye toggle
-  - Real forgot-password page (`/accounts/forgot-password/`) with `CustomPasswordResetForm` and safe non-enumerating confirmation
-  - Optional TOTP two-factor authentication (2FA) with QR code setup (`/accounts/securityauth/`)
-  - PBKDF2 password hashing, CSRF protection, and account change cooldowns
-- **Open-Source Contributors Page**
-  - Live GitHub contributor avatars & count next to the navbar GitHub icon
-  - Dedicated searchable **`/contributors/`** page (cached 30 min in `sessionStorage`)
-- **Blog & Media**
-  - Create, edit, and delete blog posts with public/private visibility, likes, saves, and comment controls
-  - Compact 4-column flat feed cards and side-by-side 2-column post & comments view
+- **Unified Design System & Admin Live Theming**
+  - Matte charcoal canvas (`#111115` / `#16171d`), dynamic accent colors (`SiteSettings`), architectural blueprint frame lines, and **Signal Type** neon flicker accents
+  - Signature **`Zeyada`** brand logo + **`Edu QLD Hand`** heading accents and prebuilt minified **`static/css/tailwind.css`** (zero CDN warning, fast page loads)
+  - Arched doorway hero with drifting module columns and alternating 2-column **Features** rows for guests; clean feed & minimal footer for signed-in users
+  - Global **`Ctrl+K` / `Cmd+K` Command Palette** modal with arrow-key navigation and instant jump to any page or live search
+  - Dynamic SVG favicon (`static/img/favicon.svg`) and per-user profile-picture favicon on `/<username>/`
+- **Authentication, Encryption & Security**
+  - Sign in / sign up with password (show/hide toggle), **GitHub OAuth**, or **session-based QR Login**
+  - Returning-user greeting (`Welcome` vs. `Welcome Back`) and logout redirect to `/`
+  - **Auth Lockdown:** core pages (`/post/<slug>/`, `/hub/`, `/<username>/`, `/chat/`, `/meetings/`, `/admin/`) require login, and guest search never exposes user accounts
+  - **Encrypted 2FA Secrets** (`utils/encryption.py`, Fernet AES/HMAC) + safe `secrets.choice` 6-digit OTPs
+  - **Real OTP Password Reset** (`/accounts/forgot-password/` → `/accounts/reset-password/<id>/`) wired to SMTP with resend & expiry checks
+  - **Cache-Based Rate Limiting** (`utils/rate_limit.py`) on login, 2FA, QR login, OTP resend, and password reset
+  - **Active Session Security:** one-click **Log out all other devices** from Profile
+  - Hardened cookies (`HttpOnly`, `SameSite=Lax`, production HTTPS flags + HSTS) and `CODEOWNERS`-protected security/deploy files
+- **Role Hierarchy (`Super Admin → Admin → User`)**
+  - **Super Admin** (`is_superuser`): **white** verified tick (`#f8fafc`), full control including `SiteSettings` and role promotion
+  - **Admin** (`is_staff`): **green** verified tick (`#4ade80`), manages regular users & content (cannot edit/suspend/delete Super Admins or edit `SiteSettings`)
+  - **User** (member): **blue** verified tick (`#60a5fa`), plus sleek hexagonal `</>` badge for GitHub contributors
+- **Rich Content & Discovery**
+  - Safe Markdown-lite rendering (`blog/templatetags/stegode_text.py`) supporting fenced code blocks, inline code, bold/italic, safe links, and clickable `@mentions` with instant notifications
   - Automatic WebP image conversion via Pillow (`utils/image_utils.py`)
+  - Ranked **`/contributors/` Leaderboard** with commit sort & minimum-commit filter
 - **Modern Django Admin**
-  - Custom compact, high-contrast **matte charcoal & orange** dashboard at `/admin/` with single-viewport `100vh` layout, orange halftone SVG wave chart, `Zeyada` branding, and matching inner changelist/form pages
-  - Admin-protected GraphQL endpoint (`graphene-django`) at `/ql`
+  - Custom matte charcoal login (`/admin/login/` with QR Login) and high-contrast dashboard with singleton **Site Settings** (live theme colors & social connect links)
+  - Admin-only GraphQL explorer (`graphene-django`) at `/ql`
 
 ---
 
@@ -61,82 +66,76 @@ Stegode is an open-source, unified social, developer collaboration, direct messa
 
 - **Backend:** Python 3.12, Django 5.2.4, Gunicorn, WhiteNoise
 - **Database & Cache:** SQLite (configurable via `DATA_DIR`), Django `LocMemCache`
-- **Frontend:** Django Templates, Tailwind CSS, Bootstrap Icons, Google Fonts (`Zeyada`, `Edu QLD Hand`), custom CSS (`static/css/liquid-glass.css`)
-- **Security & Utilities:** `pyotp`, `qrcode`, `Pillow` (WebP), `django-ipware`, `python-dotenv`, `graphene-django`
+- **Frontend:** Django Templates, prebuilt Tailwind CSS v3, Bootstrap Icons, Google Fonts (`Zeyada`, `Edu QLD Hand`), custom CSS (`static/css/liquid-glass.css`)
+- **Security & Utilities:** `cryptography` (Fernet), `pyotp`, `qrcode`, `Pillow` (WebP), `requests`, `django-ipware`, `python-dotenv`, `graphene-django`
 
 ---
 
 ## Quick Route Map
 
-| Route | What It Shows |
-| --- | --- |
-| `/` | Arched drifting hero & alternating features (guests) or clean feed (logged in) |
-| `/about/` · `/contact/` | About page and contact form |
-| `/contributors/` | Searchable GitHub contributors directory |
-| `/post/<slug>/` | Compact 2-column post & comments view |
-| `/saved/` · `/my-posts/` | Bookmarked posts and author post manager |
-| `/accounts/login/` · `/accounts/register/` | Auth with show/hide password toggle |
-| `/accounts/forgot-password/` | Password reset request page |
-| `/accounts/profile/` · `/<username>/` | Personal profile (with icon-only actions & 2FA modal) and public profile |
-| `/accounts/my-friends/` · `/accounts/friend-requests/` | Friends list and Received/Sent request tabs |
-| `/accounts/notifications/` | Real notifications feed with unread indicator |
-| `/chat/` | 1-to-1 Messaging inbox with live polling |
-| `/hub/` | Developer Hub (header search switches to **Repos**) |
-| `/meetings/` | Video Meetings (header input switches to **Code**) |
-| `/admin/` | Modern matte charcoal & orange **Stegode Admin** |
-| `/ql` | Admin-only GraphQL explorer |
+| Route | Access | What It Shows |
+| --- | --- | --- |
+| `/` | Public | Arched hero & features (guests) or Latest Posts feed (logged in) |
+| `/about/` · `/contact/` · `/contributors/` | Public | Info pages and ranked GitHub Contributors leaderboard |
+| `/accounts/login/` · `/register/` · `/qr-login/` · `/github/login/` | Public | Password, GitHub OAuth, and QR login flows |
+| `/accounts/forgot-password/` · `/reset-password/<id>/` | Public | Real 6-digit OTP email password reset flow |
+| `/post/<slug>/` · `/saved/` · `/my-posts/` | Login | Markdown post & comments view, bookmarks, author manager |
+| `/accounts/profile/` · `/<username>/` | Login | Profile (edit avatar, social links, 2FA, logout other devices) & public profile |
+| `/accounts/my-friends/` · `/friend-requests/` · `/notifications/` | Login | Friends, flat Received/Sent tabs, and `@mention`/activity notifications |
+| `/chat/` · `/chat/<id>/` | Login | 1-to-1 messaging with attachments, typing indicator, online dot & `✓✓` receipts |
+| `/hub/` | Login | Developer Hub (repos, file CRUD, README previews, issues) |
+| `/meetings/` | Login | Video Meetings (room codes, WebRTC preview, screen share) |
+| `/admin/` | Staff | Modern Stegode Admin & Super Admin `SiteSettings` |
+| `/ql` | Staff | Admin-only GraphQL explorer |
 
 ---
 
 ## Local Setup
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/abhinavgautam08/Stegode.git
-   cd Stegode
-   ```
+### Option 1: Docker Compose (Recommended)
+```bash
+git clone https://github.com/abhinavgautam08/Stegode.git
+cd Stegode
+cp .env.example .env
+docker compose up --build
+```
 
-2. **Create and activate a virtual environment:**
-   ```bash
-   python3.12 -m venv venv
-   source venv/bin/activate   # On Windows: .\venv\Scripts\activate
-   ```
+### Option 2: Local Python Virtualenv
+```bash
+git clone https://github.com/abhinavgautam08/Stegode.git
+cd Stegode
+python3.12 -m venv venv
+source venv/bin/activate   # Windows: .\venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
 
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
+### Running Tests & Rebuilding Tailwind
+```bash
+python manage.py test accounts hub blog
+npx tailwindcss@3 -i static/css/tailwind-input.css -o static/css/tailwind.css --minify
+```
 
-4. **Configure environment variables:**
-   Copy `.env.example` to `.env` and fill in your values:
-   ```bash
-   cp .env.example .env
-   ```
-
-5. **Run migrations & start the server:**
-   ```bash
-   python manage.py migrate
-   python manage.py createsuperuser
-   python manage.py runserver
-   ```
-
-6. Open **http://127.0.0.1:8000/**
+Open **http://127.0.0.1:8000/**
 
 ---
 
 ## Deployment & Auto-Deploy
 
-The repo includes `Procfile`, `start.sh`, `runtime.txt`, `Dockerfile`, `.dockerignore`, and `WhiteNoise` static file configuration:
-
-- **Embarko Auto-Deploy (`.github/workflows/deploy-embarko.yml`):** Scheduled **4 times daily** to stay safely inside Embarko's 5/day free-plan limit (`4:00 AM`, `12:00 PM`, `6:00 PM`, `10:00 PM IST` / `22:30`, `06:30`, `12:30`, `16:30 UTC`), plus manual `workflow_dispatch`.
-- **PR Checks (`.github/workflows/ci.yml`):** Runs `manage.py check` and `makemigrations --check --dry-run` on every push and pull request.
-- **Docker:** Build with `docker build -t stegode .` and run with `-p 8000:8000`.
+- **Project config package:** `config/` (`settings.py`, `urls.py`, `wsgi.py`, `asgi.py`, `schema.py`).
+- **Embarko Auto-Deploy (`.github/workflows/deploy-embarko.yml`):** Generates `embarko.json` from the `EMBARKO_APP_ID` GitHub Secret and deploys **4 times daily** (within Embarko's 5/day free limit) using `EMBARKO_DEPLOY_TOKEN`.
+- **PR Checks (`.github/workflows/ci.yml`):** Runs `manage.py check` and `makemigrations --check --dry-run` on every push and PR.
+- **Protected Files (`.github/CODEOWNERS`):** Auth, encryption, admin, `config/`, and deploy files require `@abhinavgautam08` approval.
 
 ---
 
-## Contributing
+## Contributing & Security
 
-Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before opening a pull request. Check issues labeled **`good first issue`** or **`help wanted`** to get started.
+- Read [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [ARCHITECTURE.md](ARCHITECTURE.md) before opening a pull request.
+- Report security issues privately via [SECURITY.md](SECURITY.md) — never in public issues.
 
 ## Contributors
 
