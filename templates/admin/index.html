@@ -1,133 +1,290 @@
 {% extends "admin/base_site.html" %}
 {% load i18n log static %}
 
-{% block bodyclass %}{{ block.super }} dashboard nl-modern-dashboard{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard cl-dash-page{% endblock %}
+{% block header %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
 {% block nav-sidebar %}{% endblock %}
-{% block coltype %}colMS{% endblock %}
 
 {% block content %}
-<div class="nl-dash">
-  <!-- Top Greeting & Quick Actions -->
-  <div class="nl-hero">
-    <div>
-      <h1 class="nl-hero-title">Dashboard</h1>
-      <p class="nl-hero-sub">Manage all Stegode apps, users, content, and settings from one place.</p>
+{% get_admin_log 12 as admin_log for_user user %}
+<div class="cl-shell">
+  <!-- LEFT SIDEBAR -->
+  <aside class="cl-sidebar">
+    <div class="cl-brand">
+      <span class="cl-brand-dot">S</span>
+      <span>Stegode</span>
     </div>
-    <div class="nl-quick-actions">
-      <a href="{% url 'admin:blog_blogpost_add' %}" class="nl-btn nl-btn-primary">+ New Post</a>
-      <a href="{% url 'admin:hub_repository_add' %}" class="nl-btn">+ New Repo</a>
-      <a href="{% url 'admin:meetings_meeting_add' %}" class="nl-btn">+ New Meeting</a>
-      <a href="{% url 'blog:home' %}" class="nl-btn">Open Site ↗</a>
-    </div>
-  </div>
 
-  <!-- Summary KPI Row -->
-  {% get_admin_log 10 as admin_log for_user user %}
-  <div class="nl-stats">
-    <div class="nl-stat-card">
-      <span class="nl-stat-label">Installed Apps</span>
-      <span class="nl-stat-value">{{ app_list|length }}</span>
-      <span class="nl-stat-hint">Active modules</span>
-    </div>
-    <div class="nl-stat-card">
-      <span class="nl-stat-label">Recent Actions</span>
-      <span class="nl-stat-value">{{ admin_log|length }}</span>
-      <span class="nl-stat-hint">Latest audit events</span>
-    </div>
-    <div class="nl-stat-card">
-      <span class="nl-stat-label">Signed In As</span>
-      <span class="nl-stat-value nl-stat-sm">{{ user.username }}</span>
-      <span class="nl-stat-hint">{% if user.is_superuser %}Superuser{% else %}Staff{% endif %}</span>
-    </div>
-    <div class="nl-stat-card">
-      <span class="nl-stat-label">Theme</span>
-      <span class="nl-stat-value nl-stat-sm" style="color: var(--primary);">Claymorphism</span>
-      <span class="nl-stat-hint">Soft clay OKLCH palette</span>
-    </div>
-  </div>
+    <a href="{% url 'admin:blog_blogpost_add' %}" class="cl-quick-create">
+      <span>+</span> Quick Create
+    </a>
 
-  <!-- Main Workspace Split -->
-  <div class="nl-workspace">
-    <!-- App Cards Grid -->
-    <section class="nl-apps-grid">
+    <nav class="cl-nav">
+      <a href="{% url 'admin:index' %}" class="cl-nav-item is-active">
+        <span class="cl-nav-ico">⊞</span> Dashboard
+      </a>
+      <a href="{% url 'admin:accounts_customuser_changelist' %}" class="cl-nav-item">
+        <span class="cl-nav-ico">◎</span> Users
+      </a>
+      <a href="{% url 'admin:blog_blogpost_changelist' %}" class="cl-nav-item">
+        <span class="cl-nav-ico">▤</span> Posts
+      </a>
+      <a href="{% url 'admin:chat_conversation_changelist' %}" class="cl-nav-item">
+        <span class="cl-nav-ico">◉</span> Messages
+      </a>
+      <a href="{% url 'admin:hub_repository_changelist' %}" class="cl-nav-item">
+        <span class="cl-nav-ico">⌘</span> Dev Hub
+      </a>
+      <a href="{% url 'admin:meetings_meeting_changelist' %}" class="cl-nav-item">
+        <span class="cl-nav-ico">▣</span> Meetings
+      </a>
+    </nav>
+
+    <div class="cl-nav-label">Apps</div>
+    <nav class="cl-nav cl-nav-scroll">
       {% for app in app_list %}
-      <div class="nl-app-card">
-        <div class="nl-app-head">
-          <h2>
-            <a href="{{ app.app_url }}">{{ app.name }}</a>
-          </h2>
-          <span class="nl-app-count">{{ app.models|length }}</span>
-        </div>
-
-        <div class="nl-model-list">
-          {% for model in app.models %}
-          <div class="nl-model-row">
-            <div class="nl-model-name">
-              {% if model.admin_url %}
-              <a href="{{ model.admin_url }}">{{ model.name }}</a>
-              {% else %}
-              <span>{{ model.name }}</span>
-              {% endif %}
-            </div>
-            <div class="nl-model-actions">
-              {% if model.add_url %}
-              <a href="{{ model.add_url }}" class="nl-chip nl-chip-add">+ Add</a>
-              {% endif %}
-              {% if model.admin_url %}
-                {% if model.view_only %}
-                <a href="{{ model.admin_url }}" class="nl-chip">View</a>
-                {% else %}
-                <a href="{{ model.admin_url }}" class="nl-chip nl-chip-edit">Manage</a>
-                {% endif %}
-              {% endif %}
-            </div>
-          </div>
-          {% endfor %}
-        </div>
-      </div>
-      {% empty %}
-      <div class="nl-app-card">
-        <p style="color: var(--muted-foreground);">{% translate "You don’t have permission to view or edit anything." %}</p>
-      </div>
+      <a href="{{ app.app_url }}" class="cl-nav-item">
+        <span class="cl-nav-ico">▪</span> {{ app.name }}
+      </a>
       {% endfor %}
-    </section>
+    </nav>
 
-    <!-- Recent Activity Feed -->
-    <aside class="nl-activity">
-      <div class="nl-activity-head">
-        <h2>Recent Activity</h2>
-        <span class="nl-app-count">{{ admin_log|length }}</span>
+    <div class="cl-sidebar-footer">
+      <a href="{% url 'blog:home' %}" class="cl-nav-item">
+        <span class="cl-nav-ico">↗</span> View Site
+      </a>
+      <a href="{% url 'admin:password_change' %}" class="cl-nav-item">
+        <span class="cl-nav-ico">⚙</span> Password
+      </a>
+      <form method="post" action="{% url 'admin:logout' %}" style="margin:0;">
+        {% csrf_token %}
+        <button type="submit" class="cl-nav-item cl-nav-btn">
+          <span class="cl-nav-ico">⏻</span> Log out
+        </button>
+      </form>
+
+      <div class="cl-user-chip">
+        <div class="cl-avatar">{{ user.username|slice:":2"|upper }}</div>
+        <div class="cl-user-meta">
+          <div class="cl-user-name">{{ user.full_name|default:user.username }}</div>
+          <div class="cl-user-email">{{ user.email|default:user.username }}</div>
+        </div>
       </div>
+    </div>
+  </aside>
 
-      {% if admin_log %}
-      <ul class="nl-feed">
-        {% for entry in admin_log %}
-        <li class="nl-feed-item {% if entry.is_addition %}is-add{% elif entry.is_change %}is-change{% elif entry.is_deletion %}is-delete{% endif %}">
-          <span class="nl-dot"></span>
-          <div class="nl-feed-body">
-            <div class="nl-feed-title">
-              {% if entry.is_deletion or not entry.get_admin_url %}
-              <span>{{ entry.object_repr }}</span>
-              {% else %}
-              <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
-              {% endif %}
-            </div>
-            <div class="nl-feed-meta">
-              {% if entry.is_addition %}Added{% elif entry.is_change %}Updated{% elif entry.is_deletion %}Deleted{% endif %}
-              ·
-              {% if entry.content_type %}{{ entry.content_type.name|capfirst }}{% else %}Item{% endif %}
-              · {{ entry.action_time|timesince }} ago
-            </div>
+  <!-- MAIN PANEL -->
+  <div class="cl-panel">
+    <div class="cl-topbar">
+      <div class="cl-topbar-left">
+        <span class="cl-topbar-icon">◫</span>
+        <span class="cl-topbar-sep"></span>
+        <span class="cl-topbar-title">Dashboard</span>
+      </div>
+      <div class="cl-topbar-right">
+        <a href="{% url 'blog:home' %}" class="cl-top-pill">Open Site ↗</a>
+      </div>
+    </div>
+
+    <div class="cl-main">
+      <!-- 4 KPI Stat Cards -->
+      <section class="cl-kpis">
+        <div class="cl-kpi">
+          <div class="cl-kpi-top">
+            <span class="cl-kpi-label">Installed Apps</span>
+            <span class="cl-kpi-badge">↗ Active</span>
           </div>
-        </li>
-        {% endfor %}
-      </ul>
-      {% else %}
-      <p class="nl-empty">No recent actions yet.</p>
-      {% endif %}
-    </aside>
+          <div class="cl-kpi-val">{{ app_list|length }}</div>
+          <div class="cl-kpi-foot">Core modules loaded</div>
+          <div class="cl-kpi-sub">All pillars online</div>
+        </div>
+
+        <div class="cl-kpi">
+          <div class="cl-kpi-top">
+            <span class="cl-kpi-label">Recent Actions</span>
+            <span class="cl-kpi-badge">↗ Live</span>
+          </div>
+          <div class="cl-kpi-val">{{ admin_log|length }}</div>
+          <div class="cl-kpi-foot">Latest audit events</div>
+          <div class="cl-kpi-sub">Tracked automatically</div>
+        </div>
+
+        <div class="cl-kpi">
+          <div class="cl-kpi-top">
+            <span class="cl-kpi-label">Admin Account</span>
+            <span class="cl-kpi-badge">{% if user.is_superuser %}Superuser{% else %}Staff{% endif %}</span>
+          </div>
+          <div class="cl-kpi-val cl-kpi-val-sm">{{ user.username }}</div>
+          <div class="cl-kpi-foot">Authenticated session</div>
+          <div class="cl-kpi-sub">Full access enabled</div>
+        </div>
+
+        <div class="cl-kpi">
+          <div class="cl-kpi-top">
+            <span class="cl-kpi-label">Theme Engine</span>
+            <span class="cl-kpi-badge">OKLCH</span>
+          </div>
+          <div class="cl-kpi-val cl-kpi-val-sm" style="color: var(--primary);">Claymorphism</div>
+          <div class="cl-kpi-foot">Soft clay elevation</div>
+          <div class="cl-kpi-sub">Dark mode active</div>
+        </div>
+      </section>
+
+      <!-- Dual-Wave Area Chart Card -->
+      <section class="cl-chart-card">
+        <div class="cl-chart-head">
+          <div>
+            <h2 class="cl-chart-title">Platform Activity</h2>
+            <p class="cl-chart-sub">Overview across Social, Chat, Dev Hub &amp; Meetings</p>
+          </div>
+          <div class="cl-range-tabs" role="tablist">
+            <button type="button" class="cl-range-btn" data-range="90">Last 3 months</button>
+            <button type="button" class="cl-range-btn is-active" data-range="30">Last 30 days</button>
+            <button type="button" class="cl-range-btn" data-range="7">Last 7 days</button>
+          </div>
+        </div>
+
+        <div class="cl-chart-wrap">
+          <svg id="clAreaChart" viewBox="0 0 1000 220" preserveAspectRatio="none" class="cl-chart-svg">
+            <defs>
+              <linearGradient id="clGradA" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="oklch(0.6801 0.1583 276.9349)" stop-opacity="0.58"/>
+                <stop offset="100%" stop-color="oklch(0.6801 0.1583 276.9349)" stop-opacity="0.02"/>
+              </linearGradient>
+              <linearGradient id="clGradB" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="oklch(0.5854 0.2041 277.1173)" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="oklch(0.5854 0.2041 277.1173)" stop-opacity="0.02"/>
+              </linearGradient>
+            </defs>
+            <!-- Horizontal gridlines -->
+            <line x1="0" y1="45" x2="1000" y2="45" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <line x1="0" y1="100" x2="1000" y2="100" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <line x1="0" y1="155" x2="1000" y2="155" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <!-- Wave A -->
+            <path id="clWaveAFill" fill="url(#clGradA)" d="M0,150 C50,80 90,140 140,70 C190,160 230,90 290,60 C350,150 400,55 460,110 C520,65 570,130 630,65 C690,145 750,55 810,95 C870,50 930,130 1000,60 L1000,220 L0,220 Z"/>
+            <path id="clWaveALine" fill="none" stroke="oklch(0.75 0.14 276.9)" stroke-width="2" d="M0,150 C50,80 90,140 140,70 C190,160 230,90 290,60 C350,150 400,55 460,110 C520,65 570,130 630,65 C690,145 750,55 810,95 C870,50 930,130 1000,60"/>
+            <!-- Wave B -->
+            <path id="clWaveBFill" fill="url(#clGradB)" d="M0,180 C50,135 90,175 140,125 C190,190 230,140 290,115 C350,180 400,115 460,155 C520,120 570,170 630,120 C690,180 750,110 810,140 C870,110 930,170 1000,120 L1000,220 L0,220 Z"/>
+            <path id="clWaveBLine" fill="none" stroke="oklch(0.64 0.18 277.1)" stroke-width="1.8" d="M0,180 C50,135 90,175 140,125 C190,190 230,140 290,115 C350,180 400,115 460,155 C520,120 570,170 630,120 C690,180 750,110 810,140 C870,110 930,170 1000,120"/>
+          </svg>
+        </div>
+        <div class="cl-chart-axis" id="clChartAxis">
+          <span>Day 1</span><span>Day 5</span><span>Day 10</span><span>Day 15</span><span>Day 20</span><span>Day 25</span><span>Today</span>
+        </div>
+      </section>
+
+      <!-- Tabs & Models Table -->
+      <section>
+        <div class="cl-table-bar">
+          <div class="cl-pills" id="clAppPills">
+            <button type="button" class="cl-pill is-active" data-app="all">All Models</button>
+            {% for app in app_list %}
+            <button type="button" class="cl-pill" data-app="{{ app.app_label }}">{{ app.name }}</button>
+            {% endfor %}
+          </div>
+          <a href="{% url 'admin:blog_blogpost_add' %}" class="cl-top-pill">+ Add Record</a>
+        </div>
+
+        <div class="cl-table-card">
+          <table class="cl-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>App</th>
+                <th>Access</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for app in app_list %}
+                {% for model in app.models %}
+                <tr class="cl-model-tr" data-app="{{ app.app_label }}">
+                  <td>
+                    {% if model.admin_url %}
+                    <a href="{{ model.admin_url }}" class="cl-row-link">{{ model.name }}</a>
+                    {% else %}
+                    <span>{{ model.name }}</span>
+                    {% endif %}
+                  </td>
+                  <td><span class="cl-tag">{{ app.name }}</span></td>
+                  <td>
+                    {% if model.view_only %}
+                    <span class="cl-tag">Read-only</span>
+                    {% else %}
+                    <span class="cl-tag cl-tag-active">Full CRUD</span>
+                    {% endif %}
+                  </td>
+                  <td style="text-align:right;">
+                    <div class="cl-row-actions">
+                      {% if model.add_url %}
+                      <a href="{{ model.add_url }}" class="cl-chip-sm cl-chip-primary">+ Add</a>
+                      {% endif %}
+                      {% if model.admin_url %}
+                      <a href="{{ model.admin_url }}" class="cl-chip-sm">{% if model.view_only %}View{% else %}Manage{% endif %}</a>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Filter table rows by App pill
+  const pills = document.querySelectorAll('#clAppPills .cl-pill');
+  const rows = document.querySelectorAll('.cl-model-tr');
+  pills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      const app = pill.dataset.app;
+      pills.forEach(p => p.classList.remove('is-active'));
+      pill.classList.add('is-active');
+      rows.forEach(r => {
+        r.style.display = (app === 'all' || r.dataset.app === app) ? '' : 'none';
+      });
+    });
+  });
+
+  // Switch wave chart ranges visually
+  const presets = {
+    '90': {
+      a: 'M0,160 C60,110 120,65 180,120 C240,70 300,130 360,80 C420,140 490,55 560,95 C630,45 700,120 770,70 C840,115 920,60 1000,85',
+      b: 'M0,190 C60,150 120,125 180,165 C240,125 300,170 360,135 C420,175 490,115 560,145 C630,110 700,165 770,125 C840,160 920,115 1000,135',
+      labels: ['Month 1', 'Week 3', 'Week 5', 'Month 2', 'Week 8', 'Week 10', 'Today']
+    },
+    '30': {
+      a: 'M0,150 C50,80 90,140 140,70 C190,160 230,90 290,60 C350,150 400,55 460,110 C520,65 570,130 630,65 C690,145 750,55 810,95 C870,50 930,130 1000,60',
+      b: 'M0,180 C50,135 90,175 140,125 C190,190 230,140 290,115 C350,180 400,115 460,155 C520,120 570,170 630,120 C690,180 750,110 810,140 C870,110 930,170 1000,120',
+      labels: ['Day 1', 'Day 5', 'Day 10', 'Day 15', 'Day 20', 'Day 25', 'Today']
+    },
+    '7': {
+      a: 'M0,135 C120,75 210,155 330,90 C450,140 560,55 680,110 C800,60 900,95 1000,50',
+      b: 'M0,175 C120,130 210,185 330,140 C450,175 560,115 680,155 C800,120 900,145 1000,110',
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+    }
+  };
+  const axis = document.getElementById('clChartAxis');
+  document.querySelectorAll('.cl-range-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cl-range-btn').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      const p = presets[btn.dataset.range];
+      document.getElementById('clWaveALine').setAttribute('d', p.a);
+      document.getElementById('clWaveAFill').setAttribute('d', p.a + ' L1000,220 L0,220 Z');
+      document.getElementById('clWaveBLine').setAttribute('d', p.b);
+      document.getElementById('clWaveBFill').setAttribute('d', p.b + ' L1000,220 L0,220 Z');
+      axis.innerHTML = p.labels.map(l => `<span>${l}</span>`).join('');
+    });
+  });
+});
+</script>
 {% endblock %}
 
 {% block sidebar %}{% endblock %}
