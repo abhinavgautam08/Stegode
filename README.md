@@ -138,6 +138,14 @@ The repo includes `Procfile`, `start.sh`, `runtime.txt`, `Dockerfile`, `.dockeri
 
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before opening a pull request. Check issues labeled **`good first issue`** or **`help wanted`** to get started.
 
+## Contributors
+
+Thank you to everyone contributing to Stegode! This badge updates automatically from GitHub:
+
+<a href="https://github.com/abhinavgautam08/Stegode/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=abhinavgautam08/Stegode" alt="Stegode Contributors" />
+</a>
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
