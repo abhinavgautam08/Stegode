@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block title %}Public API — Stegode{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-2 sm:px-4 py-2">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-3xl sm:text-4xl font-bold text-white">
+                Public <span class="edu-qld-hand-semibold text-orange-300">API</span>
+            </h1>
+            <p class="text-sm text-slate-400 mt-1">
+                Read-only JSON endpoints for public posts, repositories, stats, and profiles. No API key required.
+            </p>
+        </div>
+        <span class="text-xs text-slate-400 font-mono">Limit: {{ rate_limit }} req / min</span>
+    </div>
+
+    <div class="space-y-6">
+        <!-- Stats -->
+        <section class="pb-1">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-[11px] font-mono font-bold text-orange-300 uppercase">GET</span>
+                    <code class="text-sm font-mono text-white">/api/stats/</code>
+                </div>
+                <div class="flex items-center gap-4 text-xs">
+                    <button type="button" data-endpoint="/api/stats/" class="api-try-btn text-orange-300 font-semibold hover:underline cursor-pointer">Try it</button>
+                    <button type="button" data-copy="{{ base_url }}stats/" class="api-copy-btn text-slate-400 hover:text-white cursor-pointer">Copy URL</button>
+                </div>
+            </div>
+            <p class="text-xs text-slate-400">Returns public counts for posts, repositories, active members, and comments (cached 5 min).</p>
+        </section>
+
+        <!-- Posts -->
+        <section class="pb-1">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-[11px] font-mono font-bold text-orange-300 uppercase">GET</span>
+                    <code class="text-sm font-mono text-white">/api/posts/?limit=10&amp;q=</code>
+                </div>
+                <div class="flex items-center gap-4 text-xs">
+                    <button type="button" data-endpoint="/api/posts/?limit=5" class="api-try-btn text-orange-300 font-semibold hover:underline cursor-pointer">Try it</button>
+                    <button type="button" data-copy="{{ base_url }}posts/?limit=10" class="api-copy-btn text-slate-400 hover:text-white cursor-pointer">Copy URL</button>
+                </div>
+            </div>
+            <p class="text-xs text-slate-400">Lists latest public blog posts with title, slug, excerpt, author, likes, and timestamp. Optional <code>q</code> search &amp; <code>limit</code> (1–50).</p>
+        </section>
+
+        <!-- Repos -->
+        <section class="pb-1">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-[11px] font-mono font-bold text-orange-300 uppercase">GET</span>
+                    <code class="text-sm font-mono text-white">/api/repos/?limit=20&amp;q=</code>
+                </div>
+                <div class="flex items-center gap-4 text-xs">
+                    <button type="button" data-endpoint="/api/repos/?limit=5" class="api-try-btn text-orange-300 font-semibold hover:underline cursor-pointer">Try it</button>
+                    <button type="button" data-copy="{{ base_url }}repos/?limit=20" class="api-copy-btn text-slate-400 hover:text-white cursor-pointer">Copy URL</button>
+                </div>
+            </div>
+            <p class="text-xs text-slate-400">Lists public Dev Hub repositories with language, file count, and open issue count.</p>
+        </section>
+
+        <!-- User -->
+        <section class="pb-1">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-[11px] font-mono font-bold text-orange-300 uppercase">GET</span>
+                    <code class="text-sm font-mono text-white">/api/users/&lt;username&gt;/</code>
+                </div>
+                <div class="flex items-center gap-4 text-xs">
+                    <button type="button" data-endpoint="/api/users/abhinavgautam08/" class="api-try-btn text-orange-300 font-semibold hover:underline cursor-pointer">Try it</button>
+                    <button type="button" data-copy="{{ base_url }}users/abhinavgautam08/" class="api-copy-btn text-slate-400 hover:text-white cursor-pointer">Copy URL</button>
+                </div>
+            </div>
+            <p class="text-xs text-slate-400">Returns public profile summary (role, join date, social links, post count). Never exposes email, phone, or IP.</p>
+        </section>
+
+        <!-- Auth endpoints -->
+        <section class="pb-1">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-[11px] font-mono font-bold text-emerald-400 uppercase" style="color:#4ade80;">POST</span>
+                    <code class="text-sm font-mono text-white">/api/auth/login/</code>
+                </div>
+                <button type="button" data-copy="{{ base_url }}auth/login/" class="api-copy-btn text-xs text-slate-400 hover:text-white cursor-pointer">Copy URL</button>
+            </div>
+            <p class="text-xs text-slate-400">Send JSON <code>{"username", "password"}</code> to get a 7-day signed Bearer token. Rate-limited to 10 tries / 5 min.</p>
+        </section>
+
+        <section class="pb-1">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-[11px] font-mono font-bold text-orange-300 uppercase">GET</span>
+                    <code class="text-sm font-mono text-white">/api/auth/me/</code>
+                </div>
+                <button type="button" data-copy="{{ base_url }}auth/me/" class="api-copy-btn text-xs text-slate-400 hover:text-white cursor-pointer">Copy URL</button>
+            </div>
+            <p class="text-xs text-slate-400">Requires <code>Authorization: Bearer &lt;token&gt;</code>. Returns the signed-in user's account info.</p>
+        </section>
+
+        <section class="pb-1">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-[11px] font-mono font-bold uppercase" style="color:#4ade80;">POST</span>
+                    <code class="text-sm font-mono text-white">/api/posts/create/</code>
+                </div>
+                <button type="button" data-copy="{{ base_url }}posts/create/" class="api-copy-btn text-xs text-slate-400 hover:text-white cursor-pointer">Copy URL</button>
+            </div>
+            <p class="text-xs text-slate-400">Requires <code>Authorization: Bearer &lt;token&gt;</code>. Send JSON <code>{"title", "content", "privacy": "public"}</code> to publish a post.</p>
+        </section>
+    </div>
+
+    <!-- Language examples -->
+    <div class="mt-8">
+        <div class="flex items-center justify-between gap-3 mb-3">
+            <h2 class="text-lg font-bold text-white">Use from any <span class="edu-qld-hand-semibold text-orange-300">language</span></h2>
+            <div class="flex items-center gap-4 text-xs font-semibold">
+                <button type="button" data-lang="curl" class="api-lang-btn text-orange-300 cursor-pointer">cURL</button>
+                <button type="button" data-lang="python" class="api-lang-btn text-slate-400 hover:text-white cursor-pointer">Python</button>
+                <button type="button" data-lang="js" class="api-lang-btn text-slate-400 hover:text-white cursor-pointer">JavaScript</button>
+            </div>
+        </div>
+        <pre data-lang-block="curl" class="api-lang-block p-4 rounded-md bg-[#0b0d12] text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">curl -X POST {{ base_url }}auth/login/ \
+  -H "Content-Type: application/json" \
+  -d '{"username":"your_username","password":"your_password"}'
+
+curl {{ base_url }}auth/me/ \
+  -H "Authorization: Bearer YOUR_TOKEN"</pre>
+        <pre data-lang-block="python" class="api-lang-block hidden p-4 rounded-md bg-[#0b0d12] text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">import requests
+
+login = requests.post("{{ base_url }}auth/login/", json={
+    "username": "your_username",
+    "password": "your_password",
+})
+token = login.json()["token"]
+headers = {"Authorization": f"Bearer {token}"}
+
+me = requests.get("{{ base_url }}auth/me/", headers=headers).json()
+print(me)</pre>
+        <pre data-lang-block="js" class="api-lang-block hidden p-4 rounded-md bg-[#0b0d12] text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">const res = await fetch("{{ base_url }}auth/login/", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ username: "your_username", password: "your_password" }),
+});
+const { token } = await res.json();
+
+const me = await fetch("{{ base_url }}auth/me/", {
+  headers: { Authorization: `Bearer ${token}` },
+}).then(r => r.json());
+console.log(me);</pre>
+    </div>
+
+    <!-- Live JSON response viewer -->
+    <div id="apiOutputWrap" class="hidden mt-6">
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+            <span>Response · <code id="apiOutputUrl" class="text-orange-300 font-mono"></code></span>
+            <button type="button" id="apiOutputClose" class="hover:text-white cursor-pointer">Clear</button>
+        </div>
+        <pre id="apiOutput" class="p-4 rounded-md bg-[#0b0d12] text-xs font-mono text-slate-200 overflow-x-auto max-h-96 leading-relaxed"></pre>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const wrap = document.getElementById('apiOutputWrap');
+    const out = document.getElementById('apiOutput');
+    const urlLabel = document.getElementById('apiOutputUrl');
+    const closeBtn = document.getElementById('apiOutputClose');
+
+    document.querySelectorAll('.api-try-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const ep = btn.dataset.endpoint;
+            urlLabel.textContent = ep;
+            out.textContent = 'Loading...';
+            wrap.classList.remove('hidden');
+
+            fetch(ep)
+                .then(r => r.json().then(data => ({ status: r.status, data })))
+                .then(({ status, data }) => {
+                    urlLabel.textContent = `${ep} (${status})`;
+                    out.textContent = JSON.stringify(data, null, 2);
+                })
+                .catch(() => {
+                    out.textContent = 'Request failed.';
+                });
+        });
+    });
+
+    document.querySelectorAll('.api-copy-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            navigator.clipboard.writeText(btn.dataset.copy).then(() => {
+                const orig = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => { btn.textContent = orig; }, 1500);
+            });
+        });
+    });
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => wrap.classList.add('hidden'));
+    }
+
+    // Language example tabs
+    document.querySelectorAll('.api-lang-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const lang = btn.dataset.lang;
+            document.querySelectorAll('.api-lang-btn').forEach(b => {
+                b.classList.toggle('text-orange-300', b === btn);
+                b.classList.toggle('text-slate-400', b !== btn);
+            });
+            document.querySelectorAll('.api-lang-block').forEach(block => {
+                block.classList.toggle('hidden', block.dataset.langBlock !== lang);
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

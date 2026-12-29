@@ -9,6 +9,7 @@ from graphene_django.views import GraphQLView
 from django.views.decorators.csrf import csrf_exempt
 from accounts.decorators import admin_required
 from accounts.views import user_profile_by_username
+from . import api_views
 
 urlpatterns = [
     path('admin/admin_interface/theme/', RedirectView.as_view(url='/admin/accounts/sitesettings/1/change/', permanent=False)),
@@ -17,6 +18,15 @@ urlpatterns = [
     path('chat/', include('chat.urls')),
     path('hub/', include('hub.urls')),
     path('meetings/', include('meetings.urls')),
+    # Public & token-auth JSON API
+    path('api/', api_views.api_docs, name='api_docs'),
+    path('api/auth/login/', api_views.api_login, name='api_login'),
+    path('api/auth/me/', api_views.api_me, name='api_me'),
+    path('api/stats/', api_views.api_stats, name='api_stats'),
+    path('api/posts/', api_views.api_posts, name='api_posts'),
+    path('api/posts/create/', api_views.api_create_post, name='api_create_post'),
+    path('api/repos/', api_views.api_repos, name='api_repos'),
+    path('api/users/<str:username>/', api_views.api_user, name='api_user'),
     path("ql", csrf_exempt(admin_required(GraphQLView.as_view(graphiql=True)))),
     
     # Serve media files even when DEBUG=False (lightweight single-process hosting)

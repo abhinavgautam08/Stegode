@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>Code, share, connect, and meet — all in one workspace.</strong>
+  <strong>Code Under One Roof — share, connect, build, and meet in one workspace.</strong>
 </p>
 
 <p align="center">
@@ -19,6 +19,8 @@
 ---
 
 Stegode is an open-source, unified social, developer collaboration, direct messaging, and video meeting platform built with **Django 5.2**, **prebuilt Tailwind CSS**, and a crisp **matte charcoal (`#111115`) & warm orange (`#fb923c`)** design system whose colors and social buttons are live-editable from Django Admin.
+
+> **Why "Stegode"?** From the Greek root ***Stege* (Στέγη = Roof)** + **Code** — literally ***"Code Under One Roof."***
 
 ## Vision & Status
 
@@ -85,7 +87,8 @@ Stegode is an open-source, unified social, developer collaboration, direct messa
 | `/accounts/my-friends/` · `/friend-requests/` · `/notifications/` | Login | Friends, flat Received/Sent tabs, and `@mention`/activity notifications |
 | `/chat/` · `/chat/<id>/` | Login | 1-to-1 messaging with attachments, typing indicator, online dot & `✓✓` receipts |
 | `/hub/` | Login | Developer Hub (repos, file CRUD, README previews, issues) |
-| `/meetings/` | Login | Video Meetings (room codes, WebRTC preview, screen share) |
+| `/meetings/` | Login | Video Meetings (room codes, WebRTC preview, screen share, delete history) |
+| `/api/` | Public | Interactive JSON API docs (`cURL`, Python, JavaScript) + Bearer token auth |
 | `/admin/` | Staff | Modern Stegode Admin & Super Admin `SiteSettings` |
 | `/ql` | Staff | Admin-only GraphQL explorer |
 
