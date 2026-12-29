@@ -29,7 +29,8 @@ MENTION_RE = re.compile(r"(?<![\w/])@([A-Za-z0-9_.-]{2,40})")
 
 def _format_inline(escaped_text):
     """Apply simple inline formatting to already HTML-escaped text."""
-    # Save inline `code` chunks so we don't format symbols inside them.
+    # DSA: Stash-and-restore list — temporarily hide inline `code` behind tokens
+    # so bold/link/mention rules never alter characters inside code snippets.
     code_slots = []
 
     def stash_inline_code(match):

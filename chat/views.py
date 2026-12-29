@@ -30,10 +30,12 @@ ALLOWED_CHAT_EXTENSIONS = {
 
 
 def _online_key(user_id):
+    # DSA: Hash Map cache key for O(1) online presence lookup (no DB write).
     return f'chat_online:{user_id}'
 
 
 def _typing_key(convo_id, user_id):
+    # DSA: Hash Map cache key that auto-expires after 5 seconds.
     return f'chat_typing:{convo_id}:{user_id}'
 
 
@@ -176,6 +178,8 @@ def messages_api(request, pk):
     except ValueError:
         after_id = 0
 
+    # DSA: Cursor-based fetch — only ask the database for messages newer than `after_id`
+    # instead of re-downloading the entire chat history on every poll.
     new_msgs = convo.messages.select_related('sender').filter(id__gt=after_id)
     # Mark fetched incoming messages as read
     new_msgs.exclude(sender=request.user).filter(is_read=False).update(is_read=True)

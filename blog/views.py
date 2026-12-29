@@ -63,6 +63,8 @@ def home(request):
                 Q(full_name__icontains=query) |
                 Q(email__icontains=query)
             )
+            # DSA: Store IDs in Python `set`s so checking membership is O(1) instant
+            # instead of scanning a list or querying the database inside a loop.
             friend_ids = set(request.user.friends.values_list('pk', flat=True))
             sent_ids = set(FriendRequest.objects.filter(sender=request.user, status='pending').values_list('receiver_id', flat=True))
             received_ids = set(FriendRequest.objects.filter(receiver=request.user, status='pending').values_list('sender_id', flat=True))
@@ -72,7 +74,7 @@ def home(request):
                 user_obj.friend_request_sent = user_obj.pk in sent_ids
                 user_obj.friend_request_received = user_obj.pk in received_ids
 
-    # Pagination
+    # DSA: Pagination slices only 6 posts per page instead of loading every row.
     paginator = Paginator(posts, 6)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
@@ -127,7 +129,8 @@ def post_detail(request, slug):
                     actor=request.user,
                     verb=f'commented on "{post.title}"',
                 )
-            # Notify any @mentioned users inside the comment (skip duplicates & self).
+            # DSA: Using a `set` removes duplicate @mentions in O(n) so the same
+            # person only gets one notification even if tagged multiple times.
             mentioned_names = set(MENTION_USERNAME_RE.findall(comment.content))
             if mentioned_names:
                 already_notified = {request.user.id, post.author_id}

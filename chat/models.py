@@ -21,6 +21,8 @@ class Conversation(models.Model):
 
     @classmethod
     def get_or_create_between(cls, a, b):
+        # DSA: Canonical pair ordering — always save (smaller_id, larger_id)
+        # so Alice->Bob and Bob->Alice map to the exact same chat thread.
         u1, u2 = (a, b) if a.id < b.id else (b, a)
         return cls.objects.get_or_create(user1=u1, user2=u2)
 

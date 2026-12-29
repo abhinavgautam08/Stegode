@@ -546,6 +546,7 @@ QR_APPROVED_TTL = 60  # 1 minute to claim after approval
 
 
 def _qr_cache_key(token):
+    # DSA: Hash Map cache key for O(1) lookup and one-time delete on QR claim.
     return f'qr_login:{token}'
 
 
