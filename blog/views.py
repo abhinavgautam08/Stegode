@@ -27,6 +27,9 @@ from accounts.models import CustomUser, FriendRequest, Notification
 
 from django.utils import timezone
 import datetime
+import re
+
+MENTION_USERNAME_RE = re.compile(r'(?<![\w/])@([A-Za-z0-9_.-]{2,40})')
 
 def home(request):
     # Show public posts or all posts for the logged-in user (select_related + .only() avoids N+1 and heavy columns)
@@ -124,6 +127,18 @@ def post_detail(request, slug):
                     actor=request.user,
                     verb=f'commented on "{post.title}"',
                 )
+            # Notify any @mentioned users inside the comment (skip duplicates & self).
+            mentioned_names = set(MENTION_USERNAME_RE.findall(comment.content))
+            if mentioned_names:
+                already_notified = {request.user.id, post.author_id}
+                for target in CustomUser.objects.filter(username__in=mentioned_names):
+                    if target.id not in already_notified:
+                        Notification.objects.create(
+                            recipient=target,
+                            actor=request.user,
+                            verb=f'mentioned you in a comment on "{post.title}"',
+                        )
+                        already_notified.add(target.id)
             messages.success(request, "Your comment has been added.")
             return redirect('blog:post_detail', slug=post.slug)
     else:

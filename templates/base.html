@@ -532,5 +532,112 @@
     </script>
     {% block extra_js %}{% endblock %}
 {% block floating_button %}{% endblock %}
+
+    <!-- Global Ctrl+K / Cmd+K Command Palette -->
+    <div id="cmdPalette" class="fixed inset-0 z-[1400] hidden items-start justify-center pt-[12vh] px-4" style="background: rgba(8, 9, 12, 0.78);" role="dialog" aria-modal="true" aria-label="Quick navigation">
+        <div class="w-full max-w-lg rounded-lg border border-white/15 bg-[#16171d] shadow-2xl overflow-hidden">
+            <form id="cmdSearchForm" action="{% url 'blog:home' %}" method="get" class="flex items-center gap-2 px-4 py-3 border-b border-white/10">
+                <i class="bi bi-search text-orange-300 text-sm"></i>
+                <input id="cmdPaletteInput" type="text" name="q" autocomplete="off" placeholder="Jump to a page or press Enter to search..." class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none">
+                <kbd class="px-1.5 py-0.5 text-[10px] text-slate-400 bg-white/5 border border-white/10 rounded">ESC</kbd>
+            </form>
+            <ul id="cmdPaletteList" class="max-h-72 overflow-y-auto py-2 text-sm">
+                <li><a href="{% url 'blog:home' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-house text-orange-300 w-4 text-center"></i><span>Home Feed</span></a></li>
+                <li><a href="{% url 'hub:index' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-code-square text-orange-300 w-4 text-center"></i><span>Developer Hub</span></a></li>
+                <li><a href="{% url 'chat:inbox' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-chat-dots text-orange-300 w-4 text-center"></i><span>Messages</span></a></li>
+                <li><a href="{% url 'meetings:index' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-camera-video text-orange-300 w-4 text-center"></i><span>Video Meetings</span></a></li>
+                <li><a href="{% url 'blog:contributors' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-people text-orange-300 w-4 text-center"></i><span>Contributors</span></a></li>
+                {% if user.is_authenticated %}
+                <li><a href="{% url 'blog:create_post' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-plus-circle text-orange-300 w-4 text-center"></i><span>Create Post</span></a></li>
+                <li><a href="{% url 'blog:user_posts' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-stickies text-orange-300 w-4 text-center"></i><span>My Posts</span></a></li>
+                <li><a href="{% url 'blog:saved_posts' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-bookmark text-orange-300 w-4 text-center"></i><span>Saved Posts</span></a></li>
+                <li><a href="{% url 'accounts:profile' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-person-circle text-orange-300 w-4 text-center"></i><span>My Profile</span></a></li>
+                <li><a href="{% url 'accounts:friend_requests' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-person-plus text-orange-300 w-4 text-center"></i><span>Friend Requests</span></a></li>
+                <li><a href="{% url 'accounts:notifications' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-bell text-orange-300 w-4 text-center"></i><span>Notifications</span></a></li>
+                {% if user.is_staff %}
+                <li><a href="{% url 'admin:index' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-shield-lock text-orange-300 w-4 text-center"></i><span>Admin Panel</span></a></li>
+                {% endif %}
+                {% else %}
+                <li><a href="{% url 'accounts:login' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-box-arrow-in-right text-orange-300 w-4 text-center"></i><span>Sign In</span></a></li>
+                <li><a href="{% url 'accounts:register' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-person-plus text-orange-300 w-4 text-center"></i><span>Create Account</span></a></li>
+                <li><a href="{% url 'accounts:qr_login' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-qr-code text-orange-300 w-4 text-center"></i><span>QR Login</span></a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+    <script>
+        (function() {
+            const modal = document.getElementById('cmdPalette');
+            const input = document.getElementById('cmdPaletteInput');
+            const items = Array.from(document.querySelectorAll('#cmdPaletteList .cmd-item'));
+            if (!modal || !input) return;
+
+            let activeIndex = -1;
+            const visibleItems = () => items.filter(el => el.parentElement.style.display !== 'none');
+
+            function updateHighlight() {
+                const list = visibleItems();
+                items.forEach(el => el.classList.remove('bg-white/10'));
+                if (activeIndex >= 0 && list[activeIndex]) {
+                    list[activeIndex].classList.add('bg-white/10');
+                    list[activeIndex].scrollIntoView({ block: 'nearest' });
+                }
+            }
+
+            function openPalette() {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                input.value = '';
+                items.forEach(el => { el.parentElement.style.display = ''; });
+                activeIndex = -1;
+                updateHighlight();
+                setTimeout(() => input.focus(), 10);
+            }
+
+            function closePalette() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    modal.classList.contains('hidden') ? openPalette() : closePalette();
+                } else if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                    closePalette();
+                }
+            });
+
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) closePalette();
+            });
+
+            input.addEventListener('input', function() {
+                const q = input.value.trim().toLowerCase();
+                items.forEach(el => {
+                    el.parentElement.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none';
+                });
+                activeIndex = -1;
+                updateHighlight();
+            });
+
+            input.addEventListener('keydown', function(e) {
+                const list = visibleItems();
+                if (!list.length) return;
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    activeIndex = (activeIndex + 1) % list.length;
+                    updateHighlight();
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    activeIndex = (activeIndex - 1 + list.length) % list.length;
+                    updateHighlight();
+                } else if (e.key === 'Enter' && activeIndex >= 0 && list[activeIndex]) {
+                    e.preventDefault();
+                    window.location.href = list[activeIndex].href;
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

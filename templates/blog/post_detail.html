@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load widget_tweaks %}
+{% load widget_tweaks stegode_text %}
 
 {% block title %}{{ post.title }} - Stegode{% endblock %}
 
@@ -45,8 +45,8 @@
             <img src="{{ post.image.url }}" alt="{{ post.title }}" class="w-full max-h-56 object-cover rounded-lg mb-4 border border-white/10" loading="lazy">
             {% endif %}
 
-            <div class="text-slate-200 text-sm sm:text-base leading-relaxed whitespace-pre-line mb-4">
-                {{ post.content }}
+            <div class="text-slate-200 text-sm sm:text-base leading-relaxed mb-4">
+                {{ post.content|render_stegode_text }}
             </div>
 
             <!-- Compact Social Actions -->
@@ -130,7 +130,7 @@
                             {% endif %}
                         </div>
                     </div>
-                    <div class="text-slate-300 text-xs leading-relaxed">{{ comment.content|linebreaksbr }}</div>
+                    <div class="text-slate-300 text-xs leading-relaxed">{{ comment.content|render_stegode_text }}</div>
                 </div>
                 {% empty %}
                 <div class="text-slate-400 text-xs py-4">
