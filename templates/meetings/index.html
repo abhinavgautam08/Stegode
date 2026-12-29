@@ -6,7 +6,7 @@
 <div class="max-w-5xl mx-auto px-2 sm:px-4 py-4">
     <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
         <div>
-            <h1 class="text-3xl font-bold text-white pl-3 border-l-4 border-sky-300">Video Meetings</h1>
+            <h1 class="text-3xl font-bold text-white pl-3 border-l-4 border-orange-300">Video <span class="edu-qld-hand-semibold text-orange-300">Meetings</span></h1>
             <p class="text-sm text-slate-300/80 pl-4 mt-1">Create meeting rooms, schedule calls, or join with a code.</p>
         </div>
         <a href="{% url 'meetings:create' %}" class="lg-btn lg-btn-filled lg-btn-sm">
@@ -41,7 +41,7 @@
                 {% if m.description %}
                 <p class="text-sm text-slate-300/85 mb-2">{{ m.description|truncatechars:120 }}</p>
                 {% endif %}
-                <p class="text-xs text-sky-300 font-mono"><i class="bi bi-hash"></i>{{ m.code }}</p>
+                <p class="text-xs text-orange-300 font-mono"><i class="bi bi-hash"></i>{{ m.code }}</p>
                 {% if m.scheduled_for %}
                 <p class="text-xs text-slate-400 mt-1"><i class="bi bi-calendar-event mr-1"></i>{{ m.scheduled_for|date:"M d, Y H:i" }}</p>
                 {% endif %}

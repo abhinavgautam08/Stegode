@@ -9,9 +9,9 @@
             <div>
                 <div class="flex flex-wrap items-center gap-2.5 mb-2">
                     <h1 class="text-2xl sm:text-3xl font-bold text-white">
-                        <a href="/{{ repo.owner.username }}/" class="text-slate-300 hover:text-sky-300">{{ repo.owner.username }}</a>
+                        <a href="/{{ repo.owner.username }}/" class="text-slate-300 hover:text-orange-300">{{ repo.owner.username }}</a>
                         <span class="text-slate-500 mx-1">/</span>
-                        <span class="text-sky-300">{{ repo.name }}</span>
+                        <span class="text-orange-300">{{ repo.name }}</span>
                     </h1>
                     <span class="lg-badge {% if repo.visibility == 'private' %}text-violet-200{% else %}lg-badge-live{% endif %}">{{ repo.visibility|title }}</span>
                 </div>
@@ -44,7 +44,7 @@
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2 mb-1">
                         <span class="lg-badge {% if issue.status == 'open' %}lg-badge-live{% else %}text-slate-400{% endif %}">{{ issue.status|title }}</span>
-                        <span class="lg-badge text-sky-200">{{ issue.label|title }}</span>
+                        <span class="lg-badge text-orange-200">{{ issue.label|title }}</span>
                         <h3 class="font-semibold text-white">{{ issue.title }}</h3>
                     </div>
                     {% if issue.body %}
@@ -78,7 +78,7 @@
         <div class="lg-surface rounded-lg overflow-hidden mb-6">
             {% for f in files %}
             <a href="{% url 'hub:file_detail' repo.owner.username repo.slug f.pk %}" class="flex items-center justify-between px-5 py-3.5 hover:bg-white/10 transition {% if not forloop.last %}border-b border-white/10{% endif %}">
-                <span class="text-sm text-sky-300 font-medium"><i class="bi bi-file-earmark-code mr-2"></i>{{ f.path }}</span>
+                <span class="text-sm text-orange-300 font-medium"><i class="bi bi-file-earmark-code mr-2"></i>{{ f.path }}</span>
                 <small class="text-xs text-slate-400">Updated {{ f.updated_at|timesince }} ago</small>
             </a>
             {% empty %}

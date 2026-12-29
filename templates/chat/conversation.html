@@ -8,12 +8,12 @@
         <!-- Header -->
         <div class="px-4 sm:px-5 py-3.5 border-b border-white/15 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <a href="{% url 'chat:inbox' %}" class="lg-lens w-9 h-9 rounded-full flex items-center justify-center text-slate-200 hover:text-sky-300 flex-shrink-0" title="Back to inbox">
+                <a href="{% url 'chat:inbox' %}" class="lg-lens w-9 h-9 rounded-full flex items-center justify-center text-slate-200 hover:text-orange-300 flex-shrink-0" title="Back to inbox">
                     <i class="bi bi-arrow-left"></i>
                 </a>
                 <img src="{% if other.profile_picture %}{{ other.profile_picture.url }}{% else %}/static/img/default-profile.png{% endif %}" alt="{{ other.username }}" class="w-10 h-10 rounded-full object-cover border border-white/25 flex-shrink-0">
                 <div class="min-w-0">
-                    <a href="/{{ other.username }}/" class="font-semibold text-white hover:text-sky-300 truncate block">{{ other.full_name|default:other.username }}</a>
+                    <a href="/{{ other.username }}/" class="font-semibold text-white hover:text-orange-300 truncate block">{{ other.full_name|default:other.username }}</a>
                     <small class="text-xs text-slate-400">@{{ other.username }}</small>
                 </div>
             </div>
@@ -23,7 +23,7 @@
         <div id="messagesList" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
             {% for msg in messages_list %}
             <div class="flex {% if msg.sender_id == user.id %}justify-end{% else %}justify-start{% endif %}" data-msg-id="{{ msg.id }}">
-                <div class="max-w-[78%] rounded-lg px-4 py-2.5 text-sm leading-relaxed {% if msg.sender_id == user.id %}bg-sky-400 text-slate-950 font-medium{% else %}bg-white/10 text-slate-100 border border-white/15{% endif %}">
+                <div class="max-w-[78%] rounded-lg px-4 py-2.5 text-sm leading-relaxed {% if msg.sender_id == user.id %}bg-orange-400 text-slate-950 font-medium{% else %}bg-white/10 text-slate-100 border border-white/15{% endif %}">
                     <p class="whitespace-pre-wrap break-words">{{ msg.body }}</p>
                     <small class="block text-[10px] mt-1 {% if msg.sender_id == user.id %}text-slate-900/70 text-right{% else %}text-slate-400{% endif %}">
                         {{ msg.created_at|date:"H:i" }}
@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const bubble = document.createElement('div');
         bubble.className = 'max-w-[78%] rounded-lg px-4 py-2.5 text-sm leading-relaxed ' +
             (m.is_mine
-                ? 'bg-sky-400 text-slate-950 font-medium'
+                ? 'bg-orange-400 text-slate-950 font-medium'
                 : 'bg-white/10 text-slate-100 border border-white/15');
 
         const p = document.createElement('p');

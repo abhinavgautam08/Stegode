@@ -7,13 +7,13 @@
     <div class="lg-surface rounded-lg p-4 sm:p-6 mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
             <div class="flex flex-wrap items-center gap-2 mb-1">
-                <h1 class="text-xl sm:text-2xl font-bold text-white">{{ meeting.title }}</h1>
+                <h1 class="edu-qld-hand-semibold text-xl sm:text-2xl font-semibold text-white">{{ meeting.title }}</h1>
                 <span class="lg-badge {% if meeting.is_active %}lg-badge-live{% else %}text-slate-400{% endif %}">
                     {% if meeting.is_active %}Live Room{% else %}Ended{% endif %}
                 </span>
             </div>
             <p class="text-xs text-slate-300/80">
-                Host: @{{ meeting.host.username }} • Room code: <span class="font-mono text-sky-300">{{ meeting.code }}</span>
+                Host: @{{ meeting.host.username }} • Room code: <span class="font-mono text-orange-300">{{ meeting.code }}</span>
             </p>
         </div>
         <button type="button" id="copyInviteBtn" class="lg-btn lg-btn-sm">
@@ -27,7 +27,7 @@
             <video id="localVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
             <div id="videoPlaceholder" class="text-center p-6">
                 <div class="lg-lens w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <i class="bi bi-person-video text-4xl text-sky-300"></i>
+                    <i class="bi bi-person-video text-4xl text-orange-300"></i>
                 </div>
                 <p id="mediaStatus" class="text-sm text-slate-300">Click <strong>Start Camera</strong> to preview your video and mic.</p>
             </div>
@@ -54,7 +54,7 @@
     </div>
 
     <div class="lg-surface rounded-lg p-4 text-xs text-slate-300/80 text-center">
-        <i class="bi bi-info-circle text-sky-300 mr-1"></i>
+        <i class="bi bi-info-circle text-orange-300 mr-1"></i>
         Local camera, mic, and screen-share preview runs directly in your browser. Multi-participant peer signaling (WebSocket/TURN server) is next for group calls.
     </div>
 </div>

@@ -6,7 +6,7 @@
 <div class="max-w-5xl mx-auto px-2 sm:px-4 py-4">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div class="text-sm text-slate-300">
-            <a href="{% url 'hub:repo_detail' repo.owner.username repo.slug %}" class="text-sky-300 hover:underline">{{ repo.owner.username }}/{{ repo.name }}</a>
+            <a href="{% url 'hub:repo_detail' repo.owner.username repo.slug %}" class="text-orange-300 hover:underline">{{ repo.owner.username }}/{{ repo.name }}</a>
             <span class="mx-1.5 text-slate-500">/</span>
             <span class="text-white font-mono">{{ repo_file.path }}</span>
         </div>
