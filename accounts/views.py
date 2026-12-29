@@ -38,7 +38,7 @@ from .forms import (
     ProfileUpdateForm,
     UserSearchForm,
 )
-from .models import CustomUser, FriendRequest, Notification, OTP
+from .models import CustomUser, FriendRequest, Notification, OTP, TeamMember
 from blog.models import BlogPost
 
 def register(request):
@@ -526,6 +526,103 @@ def logout_other_sessions(request):
     else:
         messages.info(request, 'No other active devices found.')
     return redirect('accounts:profile')
+
+
+@login_required
+def team_dashboard(request):
+    """Manage employees and open-source contributors (Admin / Super Admin only)."""
+    if not request.user.is_staff:
+        messages.error(request, 'Only Admins can access Team Management.')
+        return redirect('blog:home')
+
+    if request.method == 'POST':
+        name = request.POST.get('name', '').strip()
+        member_type = request.POST.get('member_type', 'contributor')
+        if member_type not in ('employee', 'contributor'):
+            member_type = 'contributor'
+        role_title = request.POST.get('role_title', '').strip()
+        department = request.POST.get('department', '').strip()
+        github_username = request.POST.get('github_username', '').strip().lstrip('@')
+        assigned_task = request.POST.get('assigned_task', '').strip()
+        status = request.POST.get('status', 'active')
+        if status not in ('active', 'on_leave', 'inactive'):
+            status = 'active'
+
+        if not name:
+            messages.error(request, 'Name is required.')
+        else:
+            linked_user = (
+                CustomUser.objects.filter(username__iexact=github_username).first()
+                if github_username else None
+            )
+            TeamMember.objects.create(
+                user=linked_user,
+                name=name[:150],
+                member_type=member_type,
+                role_title=role_title[:120],
+                department=department[:80],
+                github_username=github_username[:100],
+                assigned_task=assigned_task[:200],
+                status=status,
+            )
+            messages.success(request, f'Added {name} to {member_type}s.')
+            return redirect('accounts:team_dashboard')
+
+    member_filter = request.GET.get('type', 'all')
+    query = request.GET.get('q', '').strip()
+    members = TeamMember.objects.all()
+
+    if member_filter in ('employee', 'contributor'):
+        members = members.filter(member_type=member_filter)
+    if query:
+        members = members.filter(
+            Q(name__icontains=query)
+            | Q(role_title__icontains=query)
+            | Q(department__icontains=query)
+            | Q(github_username__icontains=query)
+            | Q(assigned_task__icontains=query)
+        )
+
+    # Single aggregate query for dashboard counts
+    all_members = TeamMember.objects.all()
+    counts = {
+        'total': all_members.count(),
+        'employees': all_members.filter(member_type='employee').count(),
+        'contributors': all_members.filter(member_type='contributor').count(),
+        'active': all_members.filter(status='active').count(),
+        'on_leave': all_members.filter(status='on_leave').count(),
+    }
+
+    return render(request, 'accounts/team_dashboard.html', {
+        'members': members,
+        'counts': counts,
+        'member_filter': member_filter,
+        'query': query,
+    })
+
+
+@login_required
+def team_update_status(request, member_id):
+    """Update a team member's status (Admin / Super Admin only)."""
+    if request.method == 'POST' and request.user.is_staff:
+        member = get_object_or_404(TeamMember, pk=member_id)
+        new_status = request.POST.get('status', '')
+        if new_status in ('active', 'on_leave', 'inactive'):
+            member.status = new_status
+            member.save(update_fields=['status', 'updated_at'])
+            messages.success(request, f'{member.name} is now {member.get_status_display()}.')
+    return redirect('accounts:team_dashboard')
+
+
+@login_required
+def team_delete_member(request, member_id):
+    """Delete a team record (Super Admin only)."""
+    if request.method == 'POST' and request.user.is_superuser:
+        member = get_object_or_404(TeamMember, pk=member_id)
+        name = member.name
+        member.delete()
+        messages.success(request, f'Removed {name} from Team Management.')
+    return redirect('accounts:team_dashboard')
 
 def user_profile_by_username(request, username):
     user = get_object_or_404(CustomUser, username=username)

@@ -45,4 +45,9 @@ urlpatterns = [
 
     # Session security
     path('sessions/logout-others/', views.logout_other_sessions, name='logout_other_sessions'),
+
+    # Employee & Contributor management (Admin / Super Admin)
+    path('team/', views.team_dashboard, name='team_dashboard'),
+    path('team/<int:member_id>/status/', views.team_update_status, name='team_update_status'),
+    path('team/<int:member_id>/delete/', views.team_delete_member, name='team_delete_member'),
 ]

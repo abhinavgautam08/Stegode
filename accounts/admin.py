@@ -2,7 +2,7 @@ from django import forms
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import CustomUser, FriendRequest, OTP, Notification, SiteSettings
+from .models import CustomUser, FriendRequest, OTP, Notification, SiteSettings, TeamMember
 
 
 
@@ -155,6 +155,34 @@ try:
     admin.site.unregister(Theme)
 except Exception:
     pass
+
+
+@admin.register(TeamMember)
+class TeamMemberAdmin(admin.ModelAdmin):
+    list_display = ('name', 'member_type', 'role_title', 'department', 'github_username', 'status', 'assigned_task', 'joined_date')
+    list_filter = ('member_type', 'status', 'department')
+    search_fields = ('name', 'role_title', 'department', 'github_username', 'assigned_task')
+    ordering = ('member_type', 'status', 'name')
+    actions = ['mark_active', 'mark_on_leave', 'mark_inactive']
+
+    def has_delete_permission(self, request, obj=None):
+        # Only Super Admin can permanently remove team records.
+        return request.user.is_superuser
+
+    def mark_active(self, request, queryset):
+        updated = queryset.update(status='active')
+        self.message_user(request, f'{updated} member(s) marked active.')
+    mark_active.short_description = 'Mark selected as Active'
+
+    def mark_on_leave(self, request, queryset):
+        updated = queryset.update(status='on_leave')
+        self.message_user(request, f'{updated} member(s) marked on leave.')
+    mark_on_leave.short_description = 'Mark selected as On Leave'
+
+    def mark_inactive(self, request, queryset):
+        updated = queryset.update(status='inactive')
+        self.message_user(request, f'{updated} member(s) marked inactive.')
+    mark_inactive.short_description = 'Mark selected as Inactive'
 
 
 

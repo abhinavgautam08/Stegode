@@ -310,3 +310,40 @@ class SiteSettings(models.Model):
             ('Website', 'bi-globe2', self.website_url),
         ]
         return [{'name': name, 'icon': icon, 'url': url} for name, icon, url in items if url]
+
+
+class TeamMember(models.Model):
+    """Track both employees and open-source contributors in one simple table."""
+    MEMBER_TYPES = (
+        ('employee', 'Employee'),
+        ('contributor', 'Contributor'),
+    )
+    STATUS_CHOICES = (
+        ('active', 'Active'),
+        ('on_leave', 'On Leave'),
+        ('inactive', 'Inactive'),
+    )
+
+    # Optional link to a registered Stegode account (blank for external contributors).
+    user = models.ForeignKey(
+        CustomUser, on_delete=models.SET_NULL, null=True, blank=True, related_name='team_records'
+    )
+    name = models.CharField(max_length=150)
+    member_type = models.CharField(max_length=20, choices=MEMBER_TYPES, default='contributor')
+    role_title = models.CharField(max_length=120, blank=True, help_text='e.g. Backend Developer, UI Designer')
+    department = models.CharField(max_length=80, blank=True, help_text='e.g. Engineering, Design, Community')
+    github_username = models.CharField(max_length=100, blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='active')
+    assigned_task = models.CharField(max_length=200, blank=True, help_text='Current issue, PR, or responsibility')
+    joined_date = models.DateField(default=timezone.localdate)
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['member_type', 'status', 'name']
+        verbose_name = 'Team Member'
+        verbose_name_plural = 'Employees & Contributors'
+
+    def __str__(self):
+        return f"{self.name} ({self.get_member_type_display()})"

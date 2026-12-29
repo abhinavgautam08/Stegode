@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}Team &amp; Contributors — Stegode{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-2 sm:px-4 py-2">
+    <!-- Header -->
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-3xl sm:text-4xl font-bold text-white">
+                Team &amp; <span class="edu-qld-hand-semibold text-orange-300">Contributors</span>
+            </h1>
+            <p class="text-sm text-slate-400 mt-1">Manage employees, open-source contributors, roles, and active tasks.</p>
+        </div>
+        <button type="button" id="toggleAddMemberBtn" class="lg-btn lg-btn-filled lg-btn-sm">
+            <i class="bi bi-person-plus"></i> Add Member
+        </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+        <div>
+            <p class="text-2xl font-bold text-white">{{ counts.employees }}</p>
+            <p class="text-xs text-slate-400">Employees</p>
+        </div>
+        <div>
+            <p class="text-2xl font-bold text-orange-300">{{ counts.contributors }}</p>
+            <p class="text-xs text-slate-400">Contributors</p>
+        </div>
+        <div>
+            <p class="text-2xl font-bold" style="color:#4ade80;">{{ counts.active }}</p>
+            <p class="text-xs text-slate-400">Active</p>
+        </div>
+        <div>
+            <p class="text-2xl font-bold text-slate-300">{{ counts.on_leave }}</p>
+            <p class="text-xs text-slate-400">On Leave</p>
+        </div>
+    </div>
+
+    <!-- Add member form (hidden until clicked) -->
+    <form id="addMemberForm" method="post" class="hidden mb-8 p-5 rounded-lg bg-[#16171d] space-y-4">
+        {% csrf_token %}
+        <h2 class="text-base font-semibold text-white">Add Employee or Contributor</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" name="name" required maxlength="150" placeholder="Full name *" class="lg-input !py-2 text-sm">
+            <select name="member_type" class="lg-input !py-2 text-sm">
+                <option value="contributor">Contributor</option>
+                <option value="employee">Employee</option>
+            </select>
+            <select name="status" class="lg-input !py-2 text-sm">
+                <option value="active">Active</option>
+                <option value="on_leave">On Leave</option>
+                <option value="inactive">Inactive</option>
+            </select>
+            <input type="text" name="role_title" maxlength="120" placeholder="Role (e.g. Backend Dev)" class="lg-input !py-2 text-sm">
+            <input type="text" name="department" maxlength="80" placeholder="Department (e.g. Engineering)" class="lg-input !py-2 text-sm">
+            <input type="text" name="github_username" maxlength="100" placeholder="GitHub username (optional)" class="lg-input !py-2 text-sm">
+        </div>
+        <input type="text" name="assigned_task" maxlength="200" placeholder="Assigned task, issue, or PR (optional)" class="lg-input !py-2 text-sm">
+        <div class="flex items-center gap-4">
+            <button type="submit" class="lg-btn lg-btn-filled lg-btn-sm">Save Member</button>
+            <button type="button" id="cancelAddMemberBtn" class="text-xs text-slate-400 hover:text-white cursor-pointer">Cancel</button>
+        </div>
+    </form>
+
+    <!-- Filters & search -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+        <div class="flex items-center gap-5 text-sm font-semibold">
+            <a href="?type=all{% if query %}&q={{ query }}{% endif %}" class="{% if member_filter == 'all' %}text-orange-300{% else %}text-slate-400 hover:text-white{% endif %}">All ({{ counts.total }})</a>
+            <a href="?type=employee{% if query %}&q={{ query }}{% endif %}" class="{% if member_filter == 'employee' %}text-orange-300{% else %}text-slate-400 hover:text-white{% endif %}">Employees ({{ counts.employees }})</a>
+            <a href="?type=contributor{% if query %}&q={{ query }}{% endif %}" class="{% if member_filter == 'contributor' %}text-orange-300{% else %}text-slate-400 hover:text-white{% endif %}">Contributors ({{ counts.contributors }})</a>
+        </div>
+        <form method="get" class="flex items-center gap-2">
+            <input type="hidden" name="type" value="{{ member_filter }}">
+            <input type="search" name="q" value="{{ query }}" placeholder="Filter name, role, task..." class="lg-input !py-1.5 !px-3 text-xs w-56">
+        </form>
+    </div>
+
+    <!-- Members list -->
+    {% if members %}
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead class="text-xs uppercase tracking-wider text-slate-500">
+                <tr>
+                    <th class="py-2 pr-4 font-semibold">Name</th>
+                    <th class="py-2 pr-4 font-semibold">Type</th>
+                    <th class="py-2 pr-4 font-semibold">Role / Dept</th>
+                    <th class="py-2 pr-4 font-semibold">Assigned Task</th>
+                    <th class="py-2 pr-4 font-semibold">Status</th>
+                    <th class="py-2 text-right font-semibold">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in members %}
+                <tr class="align-middle">
+                    <td class="py-3 pr-4">
+                        <div class="font-semibold text-white">{{ m.name }}</div>
+                        {% if m.github_username %}
+                        <a href="https://github.com/{{ m.github_username }}" target="_blank" rel="noopener" class="text-xs text-orange-300 hover:underline">@{{ m.github_username }}</a>
+                        {% endif %}
+                    </td>
+                    <td class="py-3 pr-4 text-xs text-slate-300">{{ m.get_member_type_display }}</td>
+                    <td class="py-3 pr-4">
+                        <div class="text-xs text-slate-200">{{ m.role_title|default:"—" }}</div>
+                        {% if m.department %}
+                        <div class="text-[11px] text-slate-500">{{ m.department }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="py-3 pr-4 text-xs text-slate-300 max-w-xs">{{ m.assigned_task|default:"—" }}</td>
+                    <td class="py-3 pr-4">
+                        <form method="post" action="{% url 'accounts:team_update_status' m.pk %}">
+                            {% csrf_token %}
+                            <select name="status" onchange="this.form.submit()" class="bg-[#0b0d12] text-xs rounded px-2 py-1 focus:outline-none cursor-pointer" style="color: {% if m.status == 'active' %}#4ade80{% elif m.status == 'on_leave' %}#fb923c{% else %}#94a3b8{% endif %};">
+                                <option value="active" {% if m.status == 'active' %}selected{% endif %}>Active</option>
+                                <option value="on_leave" {% if m.status == 'on_leave' %}selected{% endif %}>On Leave</option>
+                                <option value="inactive" {% if m.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                            </select>
+                        </form>
+                    </td>
+                    <td class="py-3 text-right">
+                        {% if user.is_superuser %}
+                        <form method="post" action="{% url 'accounts:team_delete_member' m.pk %}" class="inline" onsubmit="return confirm('Remove {{ m.name|escapejs }}?');">
+                            {% csrf_token %}
+                            <button type="submit" class="text-xs text-red-400 hover:underline cursor-pointer">Delete</button>
+                        </form>
+                        {% else %}
+                        <span class="text-[11px] text-slate-500">Super Admin only</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-sm text-slate-400 text-center py-10">No team members yet. Click <strong class="text-white">Add Member</strong> to add your first employee or contributor.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('addMemberForm');
+    const toggleBtn = document.getElementById('toggleAddMemberBtn');
+    const cancelBtn = document.getElementById('cancelAddMemberBtn');
+    if (toggleBtn && form) {
+        toggleBtn.addEventListener('click', () => form.classList.toggle('hidden'));
+    }
+    if (cancelBtn && form) {
+        cancelBtn.addEventListener('click', () => form.classList.add('hidden'));
+    }
+});
+</script>
+{% endblock %}

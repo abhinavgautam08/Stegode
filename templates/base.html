@@ -203,6 +203,7 @@
                         <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:my_friends' %}"><i class="bi bi-people text-orange-300 w-4 text-center"></i>My Friends</a></li>
                         {% if user.is_staff %}
                         <li class="my-1 border-t border-white/10"></li>
+                        <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:team_dashboard' %}"><i class="bi bi-diagram-3 text-orange-300 w-4 text-center"></i>Team &amp; Contributors</a></li>
                         <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock text-orange-300 w-4 text-center"></i>Admin Panel</a></li>
                         {% endif %}
                         <li class="my-1 border-t border-white/10"></li>
@@ -559,6 +560,7 @@
                 <li><a href="{% url 'accounts:friend_requests' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-person-plus text-orange-300 w-4 text-center"></i><span>Friend Requests</span></a></li>
                 <li><a href="{% url 'accounts:notifications' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-bell text-orange-300 w-4 text-center"></i><span>Notifications</span></a></li>
                 {% if user.is_staff %}
+                <li><a href="{% url 'accounts:team_dashboard' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-diagram-3 text-orange-300 w-4 text-center"></i><span>Team &amp; Contributors</span></a></li>
                 <li><a href="{% url 'admin:index' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-shield-lock text-orange-300 w-4 text-center"></i><span>Admin Panel</span></a></li>
                 {% endif %}
                 {% else %}
