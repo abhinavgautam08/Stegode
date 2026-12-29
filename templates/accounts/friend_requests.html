@@ -5,18 +5,18 @@
 {% block content %}
 <div class="max-w-5xl mx-auto px-2 sm:px-4 py-4">
     <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
-        <h1 class="text-3xl font-bold text-white">Friend <span class="edu-qld-hand-semibold text-orange-300">Requests</span></h1>
-        <div class="lg-segmented" id="friendRequestsTabs" role="tablist">
-            <button class="lg-segmented-item is-active" id="received-tab" data-state="active" data-target="#received" type="button" role="tab" aria-controls="received" aria-selected="true">
+        <h1 class="text-2xl sm:text-3xl font-bold text-white">Friend <span class="edu-qld-hand-semibold text-orange-300">Requests</span></h1>
+        <div class="flex items-center gap-5" id="friendRequestsTabs" role="tablist">
+            <button class="text-sm font-semibold text-orange-300 transition-colors cursor-pointer" id="received-tab" data-state="active" data-target="#received" type="button" role="tab" aria-controls="received" aria-selected="true">
                 Received
                 {% if received_requests %}
-                <span class="ml-1.5 px-2 py-0.5 bg-red-500/80 text-white rounded-full text-xs">{{ received_requests|length }}</span>
+                <span class="ml-1 text-xs font-normal text-slate-400">({{ received_requests|length }})</span>
                 {% endif %}
             </button>
-            <button class="lg-segmented-item" id="sent-tab" data-state="inactive" data-target="#sent" type="button" role="tab" aria-controls="sent" aria-selected="false">
+            <button class="text-sm font-semibold text-slate-400 hover:text-white transition-colors cursor-pointer" id="sent-tab" data-state="inactive" data-target="#sent" type="button" role="tab" aria-controls="sent" aria-selected="false">
                 Sent
                 {% if sent_requests %}
-                <span class="ml-1.5 px-2 py-0.5 bg-orange-500/80 text-white rounded-full text-xs">{{ sent_requests|length }}</span>
+                <span class="ml-1 text-xs font-normal text-slate-400">({{ sent_requests|length }})</span>
                 {% endif %}
             </button>
         </div>
@@ -44,15 +44,15 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap gap-2">
-                        <a href="/{{ request.sender.username }}" class="lg-btn lg-btn-sm flex-1">
-                            <i class="bi bi-person-badge"></i> Profile
+                    <div class="flex flex-wrap items-center gap-4 text-xs font-medium pt-1">
+                        <a href="/{{ request.sender.username }}" class="text-slate-300 hover:text-white transition-colors">
+                            <i class="bi bi-person-badge mr-1"></i>Profile
                         </a>
-                        <button class="lg-btn lg-btn-filled lg-btn-sm accept-request-btn flex-1" data-username="{{ request.sender.username }}">
-                            <i class="bi bi-check-lg"></i> Accept
+                        <button class="text-orange-300 hover:underline accept-request-btn cursor-pointer" data-username="{{ request.sender.username }}">
+                            <i class="bi bi-check-lg mr-0.5"></i>Accept
                         </button>
-                        <button class="lg-btn lg-btn-destructive lg-btn-sm reject-request-btn flex-1" data-username="{{ request.sender.username }}">
-                            <i class="bi bi-x-lg"></i> Reject
+                        <button class="text-red-400 hover:underline reject-request-btn cursor-pointer" data-username="{{ request.sender.username }}">
+                            <i class="bi bi-x-lg mr-0.5"></i>Reject
                         </button>
                     </div>
                 </div>
@@ -86,12 +86,12 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap gap-2">
-                        <a href="/{{ request.receiver.username }}" class="lg-btn lg-btn-sm flex-1">
-                            <i class="bi bi-person-badge"></i> View Profile
+                    <div class="flex flex-wrap items-center gap-4 text-xs font-medium pt-1">
+                        <a href="/{{ request.receiver.username }}" class="text-slate-300 hover:text-white transition-colors">
+                            <i class="bi bi-person-badge mr-1"></i>View Profile
                         </a>
-                        <button class="lg-btn lg-btn-destructive lg-btn-sm cancel-request-btn flex-1" data-username="{{ request.receiver.username }}">
-                            <i class="bi bi-x-circle"></i> Cancel
+                        <button class="text-red-400 hover:underline cancel-request-btn cursor-pointer" data-username="{{ request.receiver.username }}">
+                            <i class="bi bi-x-circle mr-1"></i>Cancel
                         </button>
                     </div>
                 </div>
@@ -119,11 +119,13 @@
 
                 tabs.forEach(t => {
                     t.dataset.state = 'inactive';
-                    t.classList.remove('is-active');
+                    t.classList.remove('text-orange-300');
+                    t.classList.add('text-slate-400');
                     t.setAttribute('aria-selected', 'false');
                 });
                 tab.dataset.state = 'active';
-                tab.classList.add('is-active');
+                tab.classList.remove('text-slate-400');
+                tab.classList.add('text-orange-300');
                 tab.setAttribute('aria-selected', 'true');
 
                 tabContents.forEach(content => {

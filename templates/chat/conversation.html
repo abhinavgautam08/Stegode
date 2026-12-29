@@ -5,16 +5,21 @@
 {% block content %}
 <div class="max-w-3xl mx-auto px-2 sm:px-4 py-2">
     <div class="lg-surface rounded-lg overflow-hidden flex flex-col" style="height: calc(100vh - 200px); min-height: 460px;">
-        <!-- Header -->
+        <!-- Header with online dot & live typing status -->
         <div class="px-4 sm:px-5 py-3.5 border-b border-white/15 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
                 <a href="{% url 'chat:inbox' %}" class="flex items-center justify-center text-slate-200 hover:text-orange-300 flex-shrink-0" title="Back to inbox">
                     <i class="bi bi-arrow-left"></i>
                 </a>
-                <img src="{% if other.profile_picture %}{{ other.profile_picture.url }}{% else %}/static/img/default-profile.png{% endif %}" alt="{{ other.username }}" class="w-10 h-10 rounded-full object-cover border border-white/25 flex-shrink-0">
+                <div class="relative flex-shrink-0">
+                    <img src="{% if other.profile_picture %}{{ other.profile_picture.url }}{% else %}/static/img/default-profile.png{% endif %}" alt="{{ other.username }}" class="w-10 h-10 rounded-full object-cover border border-white/25">
+                    <span id="onlineDot" title="{% if other_online %}Online{% else %}Offline{% endif %}" class="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-[#16171d]" style="background-color: {% if other_online %}#4ade80{% else %}#64748b{% endif %};"></span>
+                </div>
                 <div class="min-w-0">
                     <a href="/{{ other.username }}/" class="font-semibold text-white hover:text-orange-300 truncate block">{{ other.full_name|default:other.username }}</a>
-                    <small class="text-xs text-slate-400">@{{ other.username }}</small>
+                    <small id="statusText" class="text-xs text-slate-400">
+                        {% if other_online %}Online{% else %}@{{ other.username }}{% endif %}
+                    </small>
                 </div>
             </div>
         </div>
@@ -24,9 +29,26 @@
             {% for msg in messages_list %}
             <div class="flex {% if msg.sender_id == user.id %}justify-end{% else %}justify-start{% endif %}" data-msg-id="{{ msg.id }}">
                 <div class="max-w-[78%] rounded-lg px-4 py-2.5 text-sm leading-relaxed {% if msg.sender_id == user.id %}bg-orange-400 text-slate-950 font-medium{% else %}bg-white/10 text-slate-100 border border-white/15{% endif %}">
+                    {% if msg.attachment %}
+                        {% if msg.is_image_attachment %}
+                        <a href="{{ msg.attachment.url }}" target="_blank" rel="noopener" class="block mb-2">
+                            <img src="{{ msg.attachment.url }}" alt="{{ msg.attachment_name }}" class="max-h-56 rounded-md object-cover border border-black/10" loading="lazy">
+                        </a>
+                        {% else %}
+                        <a href="{{ msg.attachment.url }}" target="_blank" rel="noopener" class="flex items-center gap-2 mb-2 px-2.5 py-1.5 rounded text-xs underline {% if msg.sender_id == user.id %}bg-black/10 text-slate-950{% else %}bg-white/10 text-orange-200{% endif %}">
+                            <i class="bi bi-paperclip"></i>
+                            <span class="truncate">{{ msg.attachment_name }}</span>
+                        </a>
+                        {% endif %}
+                    {% endif %}
+                    {% if msg.body %}
                     <p class="whitespace-pre-wrap break-words">{{ msg.body }}</p>
-                    <small class="block text-[10px] mt-1 {% if msg.sender_id == user.id %}text-slate-900/70 text-right{% else %}text-slate-400{% endif %}">
-                        {{ msg.created_at|date:"H:i" }}
+                    {% endif %}
+                    <small class="flex items-center gap-1 text-[10px] mt-1 {% if msg.sender_id == user.id %}text-slate-900/70 justify-end{% else %}text-slate-400{% endif %}">
+                        <span>{{ msg.created_at|date:"H:i" }}</span>
+                        {% if msg.sender_id == user.id %}
+                        <i class="bi {% if msg.is_read %}bi-check2-all{% else %}bi-check2{% endif %} msg-receipt" aria-label="{% if msg.is_read %}Read{% else %}Sent{% endif %}"></i>
+                        {% endif %}
                     </small>
                 </div>
             </div>
@@ -35,10 +57,25 @@
             {% endfor %}
         </div>
 
+        <!-- Selected attachment preview bar -->
+        <div id="filePreview" class="hidden px-4 py-2 border-t border-white/10 text-xs text-slate-300 flex items-center justify-between gap-2">
+            <span class="truncate"><i class="bi bi-paperclip text-orange-300 mr-1"></i><span id="filePreviewName"></span></span>
+            <button type="button" id="clearFileBtn" class="text-slate-400 hover:text-red-400 cursor-pointer" title="Remove file">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <!-- Error message bar for uploads -->
+        <div id="chatError" class="hidden px-4 py-1.5 text-xs text-red-300 border-t border-red-400/20"></div>
+
         <!-- Composer -->
-        <form id="chatForm" method="post" action="{% url 'chat:conversation_detail' conversation.pk %}" class="p-3 sm:p-4 border-t border-white/15 flex items-center gap-2.5">
+        <form id="chatForm" method="post" enctype="multipart/form-data" action="{% url 'chat:conversation_detail' conversation.pk %}" class="p-3 sm:p-4 border-t border-white/15 flex items-center gap-2">
             {% csrf_token %}
-            <input type="text" id="chatInput" name="body" autocomplete="off" maxlength="2000" required placeholder="Type a message..." class="lg-input flex-1 !py-2.5">
+            <label for="chatFile" class="text-slate-300 hover:text-orange-300 p-2 cursor-pointer flex-shrink-0" title="Attach image or file (max 5 MB)">
+                <i class="bi bi-paperclip text-lg"></i>
+            </label>
+            <input type="file" id="chatFile" name="attachment" class="hidden" accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.md,.zip,.csv,.json">
+            <input type="text" id="chatInput" name="body" autocomplete="off" maxlength="2000" placeholder="Type a message..." class="lg-input flex-1 !py-2.5">
             <button type="submit" class="lg-btn lg-btn-filled !px-5 !py-2.5 flex-shrink-0">
                 <i class="bi bi-send-fill"></i>
             </button>
@@ -55,9 +92,23 @@ document.addEventListener('DOMContentLoaded', function() {
     const list = document.getElementById('messagesList');
     const form = document.getElementById('chatForm');
     const input = document.getElementById('chatInput');
-    const apiUrl = "{% url 'chat:messages_api' conversation.pk %}";
-    let lastId = 0;
+    const fileInput = document.getElementById('chatFile');
+    const filePreview = document.getElementById('filePreview');
+    const filePreviewName = document.getElementById('filePreviewName');
+    const clearFileBtn = document.getElementById('clearFileBtn');
+    const chatError = document.getElementById('chatError');
+    const onlineDot = document.getElementById('onlineDot');
+    const statusText = document.getElementById('statusText');
 
+    const apiUrl = "{% url 'chat:messages_api' conversation.pk %}";
+    const typingUrl = "{% url 'chat:typing_api' conversation.pk %}";
+    const otherHandle = "@{{ other.username }}";
+    const csrf = form.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    let lastId = 0;
+    let lastTypingPing = 0;
+
+    // Remember the newest message already shown on screen.
     list.querySelectorAll('[data-msg-id]').forEach(el => {
         const id = parseInt(el.dataset.msgId, 10);
         if (id > lastId) lastId = id;
@@ -67,6 +118,70 @@ document.addEventListener('DOMContentLoaded', function() {
         list.scrollTop = list.scrollHeight;
     }
     scrollToBottom();
+
+    function showError(text) {
+        if (!text) {
+            chatError.textContent = '';
+            chatError.classList.add('hidden');
+            return;
+        }
+        chatError.textContent = text;
+        chatError.classList.remove('hidden');
+    }
+
+    // Show the chosen file name before sending.
+    fileInput.addEventListener('change', function() {
+        if (fileInput.files && fileInput.files[0]) {
+            filePreviewName.textContent = fileInput.files[0].name;
+            filePreview.classList.remove('hidden');
+            showError('');
+        } else {
+            filePreview.classList.add('hidden');
+        }
+    });
+
+    clearFileBtn.addEventListener('click', function() {
+        fileInput.value = '';
+        filePreview.classList.add('hidden');
+    });
+
+    // Tell the server we are typing (at most once every 3 seconds).
+    input.addEventListener('input', function() {
+        const now = Date.now();
+        if (now - lastTypingPing < 3000) return;
+        lastTypingPing = now;
+        fetch(typingUrl, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrf,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        }).catch(() => {});
+    });
+
+    function updateStatus(isOnline, isTyping) {
+        onlineDot.style.backgroundColor = isOnline ? '#4ade80' : '#64748b';
+        onlineDot.title = isOnline ? 'Online' : 'Offline';
+        if (isTyping) {
+            statusText.textContent = 'typing...';
+            statusText.style.color = 'var(--lg-accent, #fb923c)';
+        } else {
+            statusText.textContent = isOnline ? 'Online' : otherHandle;
+            statusText.style.color = '';
+        }
+    }
+
+    function updateReceipts(readIds) {
+        if (!Array.isArray(readIds)) return;
+        readIds.forEach(id => {
+            const icon = document.querySelector(`[data-msg-id="${id}"] .msg-receipt`);
+            if (icon) {
+                icon.classList.remove('bi-check2');
+                icon.classList.add('bi-check2-all');
+                icon.setAttribute('aria-label', 'Read');
+            }
+        });
+    }
 
     function appendMessage(m) {
         if (document.querySelector(`[data-msg-id="${m.id}"]`)) return;
@@ -83,16 +198,54 @@ document.addEventListener('DOMContentLoaded', function() {
                 ? 'bg-orange-400 text-slate-950 font-medium'
                 : 'bg-white/10 text-slate-100 border border-white/15');
 
-        const p = document.createElement('p');
-        p.className = 'whitespace-pre-wrap break-words';
-        p.textContent = m.body;
+        if (m.attachment_url) {
+            const link = document.createElement('a');
+            link.href = m.attachment_url;
+            link.target = '_blank';
+            link.rel = 'noopener';
 
-        const time = document.createElement('small');
-        time.className = 'block text-[10px] mt-1 ' + (m.is_mine ? 'text-slate-900/70 text-right' : 'text-slate-400');
-        time.textContent = m.created_at;
+            if (m.is_image) {
+                link.className = 'block mb-2';
+                const img = document.createElement('img');
+                img.src = m.attachment_url;
+                img.alt = m.attachment_name || 'Attachment';
+                img.className = 'max-h-56 rounded-md object-cover border border-black/10';
+                link.appendChild(img);
+            } else {
+                link.className = 'flex items-center gap-2 mb-2 px-2.5 py-1.5 rounded text-xs underline ' +
+                    (m.is_mine ? 'bg-black/10 text-slate-950' : 'bg-white/10 text-orange-200');
+                const icon = document.createElement('i');
+                icon.className = 'bi bi-paperclip';
+                const label = document.createElement('span');
+                label.className = 'truncate';
+                label.textContent = m.attachment_name || 'Download file';
+                link.appendChild(icon);
+                link.appendChild(label);
+            }
+            bubble.appendChild(link);
+        }
 
-        bubble.appendChild(p);
-        bubble.appendChild(time);
+        if (m.body) {
+            const p = document.createElement('p');
+            p.className = 'whitespace-pre-wrap break-words';
+            p.textContent = m.body;
+            bubble.appendChild(p);
+        }
+
+        const meta = document.createElement('small');
+        meta.className = 'flex items-center gap-1 text-[10px] mt-1 ' +
+            (m.is_mine ? 'text-slate-900/70 justify-end' : 'text-slate-400');
+        const timeSpan = document.createElement('span');
+        timeSpan.textContent = m.created_at;
+        meta.appendChild(timeSpan);
+
+        if (m.is_mine) {
+            const receipt = document.createElement('i');
+            receipt.className = 'bi ' + (m.is_read ? 'bi-check2-all' : 'bi-check2') + ' msg-receipt';
+            meta.appendChild(receipt);
+        }
+
+        bubble.appendChild(meta);
         row.appendChild(bubble);
         list.appendChild(row);
         if (m.id > lastId) lastId = m.id;
@@ -102,12 +255,17 @@ document.addEventListener('DOMContentLoaded', function() {
     form.addEventListener('submit', function(e) {
         e.preventDefault();
         const text = input.value.trim();
-        if (!text) return;
+        const file = fileInput.files && fileInput.files[0];
+        if (!text && !file) return;
 
-        const csrf = form.querySelector('[name=csrfmiddlewaretoken]').value;
+        showError('');
         const body = new FormData();
-        body.append('body', text);
+        if (text) body.append('body', text);
+        if (file) body.append('attachment', file);
+
         input.value = '';
+        fileInput.value = '';
+        filePreview.classList.add('hidden');
 
         fetch(form.action, {
             method: 'POST',
@@ -117,22 +275,30 @@ document.addEventListener('DOMContentLoaded', function() {
             },
             body: body,
         })
-        .then(r => r.json())
-        .then(m => { if (m && m.id) appendMessage(m); })
-        .catch(() => { form.submit(); });
+        .then(r => r.json().then(data => ({ ok: r.ok, data })))
+        .then(({ ok, data }) => {
+            if (!ok) {
+                showError(data.error || 'Could not send message.');
+                return;
+            }
+            if (data && data.id) appendMessage(data);
+        })
+        .catch(() => { showError('Network error. Please try again.'); });
     });
 
+    // Poll every 4 seconds only while this browser tab is visible.
     setInterval(function() {
         if (document.hidden) return;
         fetch(`${apiUrl}?after=${lastId}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(r => r.ok ? r.json() : null)
             .then(data => {
-                if (data && data.messages) {
-                    data.messages.forEach(appendMessage);
-                }
+                if (!data) return;
+                if (data.messages) data.messages.forEach(appendMessage);
+                updateReceipts(data.read_ids);
+                updateStatus(data.other_online, data.other_typing);
             })
             .catch(() => {});
-    }, 6000);
+    }, 4000);
 });
 </script>
 {% endblock %}

@@ -4,19 +4,52 @@
 Routes (see chat/urls.py):
 - /chat/                     -> Inbox listing conversations & friends
 - /chat/with/<username>/     -> Open or create a chat with another user
-- /chat/<id>/                -> Full conversation page + send message (POST)
-- /chat/<id>/messages/       -> JSON polling endpoint for new messages
+- /chat/<id>/                -> Full conversation page + send message/file (POST)
+- /chat/<id>/messages/       -> JSON polling endpoint for new messages, online & typing
+- /chat/<id>/typing/         -> Tiny cache-only ping when a user is typing
 """
 
+import os
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.core.cache import cache
 from django.db.models import Q
 from django.http import JsonResponse, Http404
 from django.utils import timezone
 
 from accounts.models import CustomUser
 from .models import Conversation, Message
+
+# Simple safety limits for chat file uploads
+MAX_CHAT_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
+ALLOWED_CHAT_EXTENSIONS = {
+    '.png', '.jpg', '.jpeg', '.gif', '.webp',
+    '.pdf', '.txt', '.md', '.zip', '.csv', '.json',
+}
+
+
+def _online_key(user_id):
+    return f'chat_online:{user_id}'
+
+
+def _typing_key(convo_id, user_id):
+    return f'chat_typing:{convo_id}:{user_id}'
+
+
+def _serialize_message(msg, current_user_id):
+    """Turn a Message model into a simple dictionary for JavaScript."""
+    return {
+        'id': msg.id,
+        'sender': msg.sender.username,
+        'body': msg.body,
+        'attachment_url': msg.attachment.url if msg.attachment else '',
+        'attachment_name': msg.attachment_name(),
+        'is_image': msg.is_image_attachment(),
+        'is_mine': msg.sender_id == current_user_id,
+        'is_read': msg.is_read,
+        'created_at': msg.created_at.strftime('%H:%M'),
+    }
 
 
 @login_required
@@ -35,6 +68,7 @@ def inbox(request):
             'other': other,
             'last_message': last_msg,
             'unread': unread,
+            'is_online': bool(cache.get(_online_key(other.id))),
         })
 
     friends = request.user.friends.all()
@@ -61,21 +95,43 @@ def conversation_detail(request, pk):
         raise Http404("Conversation not found")
 
     other = convo.other_user(request.user)
+    # Mark this user as online in cache for 60 seconds (no database write needed).
+    cache.set(_online_key(request.user.id), True, timeout=60)
 
     if request.method == 'POST':
         body = request.POST.get('body', '').strip()
-        if body:
-            msg = Message.objects.create(conversation=convo, sender=request.user, body=body[:2000])
+        uploaded = request.FILES.get('attachment')
+        is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
+        # Validate optional file upload so unsafe or huge files are rejected early.
+        if uploaded:
+            ext = os.path.splitext(uploaded.name)[1].lower()
+            if ext not in ALLOWED_CHAT_EXTENSIONS:
+                err = 'That file type is not allowed in chat.'
+                if is_ajax:
+                    return JsonResponse({'error': err}, status=400)
+                messages.error(request, err)
+                return redirect('chat:conversation_detail', pk=convo.pk)
+            if uploaded.size > MAX_CHAT_FILE_SIZE:
+                err = 'File is too large. Maximum size is 5 MB.'
+                if is_ajax:
+                    return JsonResponse({'error': err}, status=400)
+                messages.error(request, err)
+                return redirect('chat:conversation_detail', pk=convo.pk)
+
+        if body or uploaded:
+            msg = Message.objects.create(
+                conversation=convo,
+                sender=request.user,
+                body=body[:2000],
+                attachment=uploaded,
+            )
+            # Clear typing status right after sending a message.
+            cache.delete(_typing_key(convo.pk, request.user.id))
             convo.updated_at = timezone.now()
             convo.save(update_fields=['updated_at'])
-            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-                return JsonResponse({
-                    'id': msg.id,
-                    'sender': msg.sender.username,
-                    'body': msg.body,
-                    'is_mine': True,
-                    'created_at': msg.created_at.strftime('%H:%M'),
-                })
+            if is_ajax:
+                return JsonResponse(_serialize_message(msg, request.user.id))
         return redirect('chat:conversation_detail', pk=convo.pk)
 
     # Mark incoming messages as read
@@ -86,7 +142,23 @@ def conversation_detail(request, pk):
         'conversation': convo,
         'other': other,
         'messages_list': msgs,
+        'other_online': bool(cache.get(_online_key(other.id))),
     })
+
+
+@login_required
+def typing_api(request, pk):
+    """Save a tiny 5-second cache flag so the other person sees 'typing...'."""
+    if request.method != 'POST':
+        return JsonResponse({'ok': False}, status=405)
+
+    convo = get_object_or_404(Conversation, pk=pk)
+    if request.user.id not in (convo.user1_id, convo.user2_id):
+        return JsonResponse({'error': 'Forbidden'}, status=403)
+
+    cache.set(_online_key(request.user.id), True, timeout=60)
+    cache.set(_typing_key(convo.pk, request.user.id), True, timeout=5)
+    return JsonResponse({'ok': True})
 
 
 @login_required
@@ -94,6 +166,9 @@ def messages_api(request, pk):
     convo = get_object_or_404(Conversation, pk=pk)
     if request.user.id not in (convo.user1_id, convo.user2_id):
         return JsonResponse({'error': 'Forbidden'}, status=403)
+
+    other = convo.other_user(request.user)
+    cache.set(_online_key(request.user.id), True, timeout=60)
 
     after_id = request.GET.get('after', '0')
     try:
@@ -105,14 +180,14 @@ def messages_api(request, pk):
     # Mark fetched incoming messages as read
     new_msgs.exclude(sender=request.user).filter(is_read=False).update(is_read=True)
 
-    data = [
-        {
-            'id': m.id,
-            'sender': m.sender.username,
-            'body': m.body,
-            'is_mine': m.sender_id == request.user.id,
-            'created_at': m.created_at.strftime('%H:%M'),
-        }
-        for m in new_msgs
-    ]
-    return JsonResponse({'messages': data})
+    # Also return IDs of my messages that the other person has read (for ✓✓).
+    read_ids = list(
+        convo.messages.filter(sender=request.user, is_read=True).values_list('id', flat=True)[:200]
+    )
+
+    return JsonResponse({
+        'messages': [_serialize_message(m, request.user.id) for m in new_msgs],
+        'read_ids': read_ids,
+        'other_online': bool(cache.get(_online_key(other.id))),
+        'other_typing': bool(cache.get(_typing_key(convo.pk, other.id))),
+    })

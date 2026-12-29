@@ -42,4 +42,7 @@ urlpatterns = [
     path('securityauth/', views.setup_totp, name='setup_totp'),
     path('securityauth/disable/', views.disable_totp, name='disable_totp'),
     path('verify-totp/', views.verify_totp, name='verify_totp'),
+
+    # Session security
+    path('sessions/logout-others/', views.logout_other_sessions, name='logout_other_sessions'),
 ]

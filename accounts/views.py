@@ -17,6 +17,10 @@ from django.contrib.auth.decorators import login_required
 from django.views import View
 from django.http import HttpResponse, JsonResponse
 from django.core.cache import cache
+from django.core.mail import send_mail
+from django.conf import settings
+from django.contrib.sessions.models import Session
+from django.utils import timezone
 from django.urls import reverse
 from django.db.models import Q
 
@@ -26,6 +30,7 @@ import io
 import qrcode
 import secrets
 
+from utils.rate_limit import get_client_ip, is_rate_limited, clear_rate_limit
 from .forms import (
     CustomUserCreationForm,
     CustomAuthenticationForm,
@@ -33,7 +38,7 @@ from .forms import (
     ProfileUpdateForm,
     UserSearchForm,
 )
-from .models import CustomUser, FriendRequest, Notification
+from .models import CustomUser, FriendRequest, Notification, OTP
 from blog.models import BlogPost
 
 def register(request):
@@ -50,12 +55,22 @@ def register(request):
 
 def user_login(request):
     if request.method == 'POST':
+        client_ip = get_client_ip(request)
+        # Slow down repeated login guesses (max 8 attempts every 5 minutes).
+        if is_rate_limited('login', client_ip, limit=8, window_seconds=300):
+            messages.error(request, 'Too many login attempts. Please wait 5 minutes and try again.')
+            return render(request, 'accounts/login.html', {
+                'form': CustomAuthenticationForm(),
+                'is_returning_user': request.COOKIES.get('stegode_returning_user') == '1',
+            })
+
         form = CustomAuthenticationForm(request, data=request.POST)
         if form.is_valid():
             username = form.cleaned_data.get('username')
             password = form.cleaned_data.get('password')
             user = authenticate(username=username, password=password)
             if user is not None:
+                clear_rate_limit('login', client_ip)
                 if user.totp_enabled:
                     request.session['mfa_user_id'] = user.id
                     return render(request, 'accounts/verify_totp.html', {'username': user.username})
@@ -181,6 +196,11 @@ def disable_totp(request):
 
 def verify_totp(request):
     if request.method == 'POST':
+        client_ip = get_client_ip(request)
+        if is_rate_limited('totp', client_ip, limit=6, window_seconds=300):
+            messages.error(request, 'Too many 2FA attempts. Please wait 5 minutes.')
+            return redirect('accounts:login')
+
         otp_code = request.POST.get('otp_code')
         user_id = request.session.get('mfa_user_id')
 
@@ -355,27 +375,138 @@ def mark_all_notifications_read(request):
         messages.success(request, 'All notifications marked as read.')
     return redirect('accounts:notifications')
 
+def _send_otp_email(user, otp_code, purpose):
+    """Send a 6-digit verification code using Django's SMTP settings."""
+    if not getattr(settings, 'EMAIL_HOST_USER', None):
+        return False
+    subject = 'Stegode Password Reset Code' if purpose == 'password_reset' else 'Stegode Verification Code'
+    body = (
+        f"Hi {user.full_name or user.username},\n\n"
+        f"Your 6-digit Stegode code is: {otp_code}\n\n"
+        "This code expires in 10 minutes. If you did not request it, you can safely ignore this email."
+    )
+    try:
+        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=False)
+        return True
+    except Exception:
+        return False
+
+
 def verify_otp(request, user_id, purpose):
-    return HttpResponse(f"Verify OTP for user {user_id} for {purpose} (Placeholder)")
+    if purpose == 'password_reset':
+        return redirect('accounts:reset_password_confirm', user_id=user_id)
+    messages.info(request, 'Please sign in to continue.')
+    return redirect('accounts:login')
+
 
 def resend_otp(request, user_id, purpose):
-    return HttpResponse(f"Resend OTP for user {user_id} for {purpose} (Placeholder)")
+    """Create and email a fresh 6-digit OTP code (rate-limited)."""
+    client_ip = get_client_ip(request)
+    if is_rate_limited('resend_otp', f"{client_ip}:{user_id}", limit=3, window_seconds=600):
+        messages.error(request, 'Too many code requests. Please wait 10 minutes.')
+        return redirect('accounts:reset_password_confirm', user_id=user_id)
+
+    user = get_object_or_404(CustomUser, pk=user_id)
+    # Mark older unused codes for this purpose as used.
+    OTP.objects.filter(user=user, purpose=purpose, is_used=False).update(is_used=True)
+    otp = OTP.objects.create(user=user, otp_code=OTP.generate_otp(), purpose=purpose)
+    sent = _send_otp_email(user, otp.otp_code, purpose)
+    if sent:
+        messages.success(request, 'A new 6-digit verification code has been emailed to you.')
+    else:
+        messages.warning(request, 'Email server is not configured yet. Please contact the admin.')
+    return redirect('accounts:reset_password_confirm', user_id=user.id)
+
 
 def forgot_password(request):
     if request.method == 'POST':
+        client_ip = get_client_ip(request)
+        if is_rate_limited('forgot_pw', client_ip, limit=5, window_seconds=600):
+            messages.error(request, 'Too many reset requests. Please wait 10 minutes.')
+            return redirect('accounts:forgot_password')
+
         form = CustomPasswordResetForm(request.POST)
         if form.is_valid():
-            messages.success(
-                request,
-                "If an account exists with that email, password reset instructions have been sent.",
-            )
+            email = form.cleaned_data['email']
+            user = CustomUser.objects.filter(email__iexact=email).first()
+            if user:
+                OTP.objects.filter(user=user, purpose='password_reset', is_used=False).update(is_used=True)
+                otp = OTP.objects.create(user=user, otp_code=OTP.generate_otp(), purpose='password_reset')
+                _send_otp_email(user, otp.otp_code, 'password_reset')
+                messages.success(request, 'If an account exists with that email, a 6-digit reset code has been sent.')
+                return redirect('accounts:reset_password_confirm', user_id=user.id)
+            messages.success(request, 'If an account exists with that email, a 6-digit reset code has been sent.')
             return redirect('accounts:login')
     else:
         form = CustomPasswordResetForm()
     return render(request, 'accounts/forgot_password.html', {'form': form})
 
+
 def reset_password_confirm(request, user_id):
-    return HttpResponse(f"Reset Password Confirm for user {user_id} (Placeholder)")
+    """Verify the 6-digit OTP code and let the user pick a new password."""
+    reset_user = get_object_or_404(CustomUser, pk=user_id)
+    if request.method == 'POST':
+        client_ip = get_client_ip(request)
+        if is_rate_limited('reset_confirm', f"{client_ip}:{user_id}", limit=6, window_seconds=300):
+            messages.error(request, 'Too many invalid code attempts. Please wait 5 minutes.')
+            return redirect('accounts:reset_password_confirm', user_id=user_id)
+
+        otp_code = request.POST.get('otp_code', '').strip()
+        new_password = request.POST.get('new_password', '')
+        confirm_password = request.POST.get('confirm_password', '')
+
+        if len(new_password) < 8:
+            messages.error(request, 'Password must be at least 8 characters long.')
+            return render(request, 'accounts/reset_password_confirm.html', {'reset_user': reset_user})
+        if new_password != confirm_password:
+            messages.error(request, 'Passwords do not match.')
+            return render(request, 'accounts/reset_password_confirm.html', {'reset_user': reset_user})
+
+        otp = OTP.objects.filter(
+            user=reset_user,
+            otp_code=otp_code,
+            purpose='password_reset',
+            is_used=False,
+        ).order_by('-created_at').first()
+
+        if not otp or not otp.is_valid():
+            messages.error(request, 'Invalid or expired 6-digit code. Please request a new one.')
+            return render(request, 'accounts/reset_password_confirm.html', {'reset_user': reset_user})
+
+        reset_user.set_password(new_password)
+        reset_user.save(update_fields=['password'])
+        otp.is_used = True
+        otp.save(update_fields=['is_used'])
+        clear_rate_limit('reset_confirm', f"{client_ip}:{user_id}")
+        messages.success(request, 'Your password has been updated. You can now sign in.')
+        return redirect('accounts:login')
+
+    return render(request, 'accounts/reset_password_confirm.html', {'reset_user': reset_user})
+
+
+@login_required
+def logout_other_sessions(request):
+    """Sign out this account from every other browser/device."""
+    if request.method != 'POST':
+        return redirect('accounts:profile')
+
+    current_key = request.session.session_key
+    user_id_str = str(request.user.pk)
+    removed = 0
+
+    for session in Session.objects.filter(expire_date__gt=timezone.now()):
+        if session.session_key == current_key:
+            continue
+        data = session.get_decoded()
+        if str(data.get('_auth_user_id')) == user_id_str:
+            session.delete()
+            removed += 1
+
+    if removed:
+        messages.success(request, f'Logged out from {removed} other active device(s).')
+    else:
+        messages.info(request, 'No other active devices found.')
+    return redirect('accounts:profile')
 
 @login_required
 def user_profile_by_username(request, username):
@@ -432,6 +563,11 @@ def qr_login(request):
     """Display a short-lived QR code for signing into this browser session."""
     if request.user.is_authenticated:
         return redirect('blog:home')
+
+    # Limit QR creation so bots cannot spam the cache.
+    if is_rate_limited('qr_login', get_client_ip(request), limit=12, window_seconds=300):
+        messages.error(request, 'Too many QR requests. Please wait a few minutes.')
+        return redirect('accounts:login')
 
     token = secrets.token_urlsafe(32)
     cache.set(_qr_cache_key(token), {'status': 'pending', 'user_id': None}, timeout=QR_LOGIN_TTL)
