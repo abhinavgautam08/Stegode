@@ -5,8 +5,8 @@
 # Authentication, security, encryption, and user accounts
 /accounts/                  @abhinavgautam08
 /utils/encryption.py        @abhinavgautam08
-/blog_project/settings.py   @abhinavgautam08
-/blog_project/urls.py       @abhinavgautam08
+/config/settings.py         @abhinavgautam08
+/config/urls.py             @abhinavgautam08
 
 # Admin panel look and access
 /templates/admin/                  @abhinavgautam08

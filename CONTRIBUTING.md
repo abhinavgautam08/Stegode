@@ -55,7 +55,7 @@ Make sure:
 
 To keep Stegode safe for everyone, please **do not edit** these areas unless the maintainer asked you to. Pull requests touching them require owner review (enforced via `.github/CODEOWNERS`):
 
-- **Auth & security:** `accounts/`, `utils/encryption.py`, `blog_project/settings.py`, `blog_project/urls.py`
+- **Auth & security:** `accounts/`, `utils/encryption.py`, `config/settings.py`, `config/urls.py`
 - **Admin panel:** `templates/admin/`, `static/css/admin-northern-lights.css`
 - **Deployment & config:** `.github/`, `.gitignore`, `Dockerfile`, `compose.yaml`, `start.sh`, `Procfile`, `requirements.txt`, `runtime.txt`, `embarko.json`
 

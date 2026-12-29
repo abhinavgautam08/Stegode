@@ -23,7 +23,7 @@ fi
 
 "$PY" manage.py migrate --noinput || echo "[start.sh] migrate skipped"
 
-exec "$GUNICORN" blog_project.wsgi:application \
+exec "$GUNICORN" config.wsgi:application \
     --chdir "$APP_DIR" \
     --bind "0.0.0.0:${PORT:-8000}" \
     --workers 1 \

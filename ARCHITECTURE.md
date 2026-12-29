@@ -12,7 +12,7 @@ A quick map for contributors so you can find the right file in seconds.
 | **`hub`** | `/hub/` | `Repository`, `RepoFile`, `Issue` | Code repositories, file browser/editor, inline `README.md`, issues & labels |
 | **`meetings`** | `/meetings/` | `Meeting` | Meeting room codes, scheduling, browser camera/mic/screen-share preview |
 | **`utils`** | — | — | Automatic WebP image conversion (`image_utils.py`) & `WebPConversionTestCase` |
-| **`blog_project`** | — | — | `settings.py`, root `urls.py`, `wsgi.py`, `asgi.py`, GraphQL `schema.py` |
+| **`config`** | — | — | `settings.py`, root `urls.py`, `wsgi.py`, `asgi.py`, GraphQL `schema.py` |
 
 ## 2. Templates & UI Design Systems
 
@@ -24,7 +24,7 @@ A quick map for contributors so you can find the right file in seconds.
 
 ## 3. Performance & Security
 
-- **Compression & Caching:** `GZipMiddleware` + Django `LocMemCache` (`blog_project/settings.py`).
+- **Compression & Caching:** `GZipMiddleware` + Django `LocMemCache` (`config/settings.py`).
 - **IP Geolocation:** `accounts/middleware.py` skips private/loopback IPs and caches public lookups for 24h.
 - **Queries:** `select_related` and `set()`-based lookups prevent N+1 queries on `home`, `post_detail`, and user search.
 - **Images:** Uploaded avatars and post images auto-convert to WebP via Pillow (`utils/image_utils.py`).

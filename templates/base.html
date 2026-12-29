@@ -339,7 +339,7 @@
                     <ul class="space-y-1.5 text-sm text-slate-300/80">
                         <li><a href="{% url 'accounts:forgot_password' %}" class="hover:text-orange-300 transition">Reset Password</a></li>
                         <li><a href="{% url 'accounts:qr_login' %}" class="hover:text-orange-300 transition">QR Login</a></li>
-                        <li><a href="https://github.com/abhinavgautam08/Stegode/issues" target="_blank" rel="noopener" class="hover:text-orange-300 transition">Good First Issues</a></li>
+                        <li><a href="https://github.com/abhinavgautam08/Stegode/issues" target="_blank" rel="noopener" class="hover:text-orange-300 transition">Issues</a></li>
                     </ul>
                 </div>
 
@@ -355,38 +355,38 @@
                         <span class="text-xs text-slate-500">Configure links in Admin → Site Settings.</span>
                         {% endfor %}
                     </div>
-                    <p class="text-xs text-slate-400 mt-3">
+                    {% if request.resolver_match.url_name != 'contributors' %}
+                    <div class="flex flex-wrap items-center gap-2 mt-3 text-xs">
+                        <a href="{% url 'blog:contributors' %}" class="text-orange-300 font-semibold whitespace-nowrap hover:underline">
+                            Contributors <span id="footerContributorsCount" class="text-slate-400 font-normal">(1)</span>
+                        </a>
+                        <div id="footerContributorsList" class="flex items-center gap-1.5">
+                            <a href="https://github.com/abhinavgautam08" target="_blank" rel="noopener" title="@abhinavgautam08" class="block w-5 h-5 rounded overflow-hidden border border-white/15 bg-[#0b0d12]">
+                                <img src="https://github.com/abhinavgautam08.png?size=64" alt="abhinavgautam08" class="w-full h-full object-cover" loading="lazy">
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <p class="text-xs text-slate-400 mt-2">
                         Tip: Press <kbd class="px-1.5 py-0.5 text-[11px] bg-white/10 border border-white/20 rounded">Ctrl+K</kbd> anytime to search.
                     </p>
                 </div>
             </div>
-
-            <div class="sg-metallic-line my-3"></div>
-
-            <!-- Compact Open Source & Contributors Row -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <span class="sg-tag text-xs"><i class="bi bi-github"></i> Open Source · MIT</span>
-                    <span class="text-slate-400">Help shape Stegode</span>
-                    <a href="https://github.com/abhinavgautam08/Stegode" target="_blank" rel="noopener" class="text-slate-300">View Repo</a>
-                </div>
-                <div class="flex items-center gap-2.5 flex-shrink-0">
-                    <a href="{% url 'blog:contributors' %}" class="text-orange-300 font-semibold whitespace-nowrap">
-                        Contributors <span id="footerContributorsCount" class="text-slate-400 font-normal">(1)</span>
-                    </a>
-                    <div id="footerContributorsList" class="flex items-center gap-1.5">
-                        <a href="https://github.com/abhinavgautam08" target="_blank" rel="noopener" title="@abhinavgautam08" class="block w-6 h-6 rounded overflow-hidden border border-white/15 bg-[#0b0d12]">
-                            <img src="https://github.com/abhinavgautam08.png?size=64" alt="abhinavgautam08" class="w-full h-full object-cover" loading="lazy">
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="sg-metallic-line mt-3 mb-2.5"></div>
             {% endif %}
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
-                <p>&copy; {% now "Y" %} Stegode. All rights reserved.</p>
-                <p>Built for developers, creators &amp; teams.</p>
+            <div class="flex flex-col md:flex-row items-center justify-between gap-y-2 gap-x-6 text-xs text-slate-400 {% if not user.is_authenticated %}mt-6{% endif %}">
+                <div class="flex items-center gap-2 whitespace-nowrap">
+                    <span>&copy; {% now "Y" %} Stegode. All rights reserved.</span>
+                    <span class="text-slate-600" aria-hidden="true">&middot;</span>
+                    <a href="https://github.com/abhinavgautam08/Stegode/blob/main/LICENSE" target="_blank" rel="noopener" class="text-slate-300 hover:text-orange-300 hover:underline transition">License</a>
+                </div>
+                <div class="flex items-center gap-2 whitespace-nowrap">
+                    <span>Built for developers, creators &amp; teams.</span>
+                    <span class="text-slate-600" aria-hidden="true">&middot;</span>
+                    <span>
+                        With love by
+                        <a href="https://x.com/abhinavgautam08" target="_blank" rel="noopener" class="text-orange-300 font-medium hover:underline">@abhinavgautam08</a>
+                    </span>
+                </div>
             </div>
         </div>
     </footer>

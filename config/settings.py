@@ -70,7 +70,7 @@ MIDDLEWARE = [
     'accounts.middleware.IPTrackingMiddleware',
 ]
 
-ROOT_URLCONF = 'blog_project.urls'
+ROOT_URLCONF = 'config.urls'
 
 TEMPLATES = [
     {
@@ -90,10 +90,10 @@ TEMPLATES = [
 ]
 
 GRAPHENE = {
-    "SCHEMA": "blog_project.schema.schema"
+    "SCHEMA": "config.schema.schema"
 }
 
-WSGI_APPLICATION = 'blog_project.wsgi.application'
+WSGI_APPLICATION = 'config.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases

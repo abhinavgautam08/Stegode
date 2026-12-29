@@ -440,23 +440,6 @@ select.lg-input option {
     opacity: 0.58;
 }
 
-.sg-footer-wordmark-wrap::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 58%;
-    height: 1px;
-    background: linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(251, 146, 60, 0.35) 30%,
-        rgba(254, 215, 170, 0.45) 50%,
-        rgba(251, 146, 60, 0.35) 70%,
-        rgba(255, 255, 255, 0) 100%
-    );
-}
-
 .sg-footer-wordmark {
     display: block;
     font-size: clamp(4.25rem, 15.5vw, 13rem);
