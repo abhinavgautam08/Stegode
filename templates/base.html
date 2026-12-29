@@ -15,8 +15,7 @@
     {% block extra_css %}
 <style>
     .dot-grid-bg {
-        background-image: radial-gradient(circle, rgba(0, 213, 255, 0.24) 1px, transparent 1px); 
-        background-size: 20px 20px;
+        background-color: #111115;
     }
     #navbarNav.is-open,
     #mobileSearchContainer.is-open {
@@ -27,9 +26,9 @@
 </style>
 {% endblock %}
 </head>
-<body data-theme="dark" style="background-color: #0a0a0a;" class="bg-dark text-white min-h-screen flex flex-col dot-grid-bg {% if request.resolver_match.url_name == 'home' %}home-page{% endif %}">
+<body data-theme="dark" style="background-color: #111115;" class="bg-dark text-white min-h-screen flex flex-col dot-grid-bg {% if request.resolver_match.url_name == 'home' %}home-page{% endif %}">
     <!-- Navigation -->
-    <nav class="relative z-[1000] w-11/12 max-w-6xl mx-auto my-3 sm:my-4 py-1.5 lg-toolbar shadow-2xl rounded-2xl lg:rounded-full transition-all duration-300 ease-in-out">
+    <nav class="relative z-[1000] w-11/12 max-w-6xl mx-auto my-3 py-2 lg-toolbar rounded-lg transition-all duration-300 ease-in-out">
         <div class="container mx-auto flex items-center justify-between px-4">
             <a class="text-base font-bold tracking-wide py-0.5 px-2 rounded-md transition-transform duration-300 hover:scale-105 rainbow-text" href="{% url 'blog:home' %}">Stegode</a>
 
@@ -100,7 +99,7 @@
         </div>
 
         <!-- Mobile Menu (Hidden by default) -->
-        <div id="navbarNav" class="absolute top-full left-0 w-full mt-2 bg-[#0c111d]/95 backdrop-blur-2xl border border-white/20 z-[1100] py-4 px-4 lg:hidden rounded-2xl shadow-2xl transition-all duration-300 ease-in-out opacity-0 -translate-y-4 pointer-events-none">
+        <div id="navbarNav" class="absolute top-full left-0 w-full mt-2 bg-[#141418] border border-white/15 z-[1100] py-4 px-4 lg:hidden rounded-lg shadow-2xl transition-all duration-300 ease-in-out opacity-0 -translate-y-4 pointer-events-none">
             <ul class="flex flex-col items-start space-y-2 text-base">
                                 <li><a class="flex items-center px-3 py-2 text-white hover:bg-dark-mobile-menu-hover transition-colors duration-200 rounded-md w-full" href="{% url 'blog:home' %}"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-7-4h4m-4-4h4" /></svg>Home</a></li>
                 {% if user.is_authenticated %}
@@ -118,7 +117,7 @@
         </div>
 
         <!-- Mobile Search Box (Hidden by default) -->
-        <div id="mobileSearchContainer" class="absolute top-full left-0 w-full mt-2 bg-[#0c111d]/95 backdrop-blur-2xl border border-white/20 z-[1100] p-4 lg:hidden rounded-2xl shadow-2xl transition-all duration-300 ease-in-out opacity-0 -translate-y-4 pointer-events-none">
+        <div id="mobileSearchContainer" class="absolute top-full left-0 w-full mt-2 bg-[#141418] border border-white/15 z-[1100] p-4 lg:hidden rounded-lg shadow-2xl transition-all duration-300 ease-in-out opacity-0 -translate-y-4 pointer-events-none">
             <form class="flex" action="{% url 'blog:home' %}" method="get">
                 <div class="relative flex-grow">
                     <input class="w-full px-4 py-2 text-sm rounded-full border border-white bg-dark-glass-bg backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-dark-alert focus:border-search-border text-white" type="search" name="q" placeholder="Search..." aria-label="Search">
