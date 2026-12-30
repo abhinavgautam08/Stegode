@@ -324,7 +324,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                 {% for user_result in users %}
                 <div class="sg-card p-4 flex items-center space-x-4">
-                    <img src="{% if user_result.profile_picture %}{{ user_result.profile_picture.url }}{% else %}/static/img/default-profile.png{% endif %}" alt="{{ user_result.username }}" class="w-12 h-12 rounded-full object-cover border border-white/15" loading="lazy">
+                    <img src="https://github.com/{{ user_result.username }}.png?size=96" onerror="this.style.display='none';" alt="{{ user_result.username }}" class="w-12 h-12 rounded-full object-cover border border-white/15" loading="lazy">
                     <div>
                         <p class="text-white font-semibold">{{ user_result.full_name }}</p>
                         <small class="text-slate-400">@{{ user_result.username }}</small>

@@ -298,10 +298,11 @@
     </main>
 
     <!-- Footer -->
-    <footer class="lg-layer mt-auto relative overflow-hidden {% if user.is_authenticated %}py-3{% else %}pt-4 pb-4{% endif %}">
+    <footer id="siteFooter" class="lg-layer mt-auto relative overflow-hidden {% if user.is_authenticated %}py-3{% else %}pt-6 pb-4{% endif %}">
         {% if not user.is_authenticated %}
         <div class="sg-footer-wordmark-wrap" aria-hidden="true">
-            <span class="sg-footer-wordmark">Stegode</span>
+            <span class="sg-cta-word">{{ site_settings.footer_wordmark|default:"Stegode" }}</span>
+            <span class="sg-cta-word sg-cta-word-glow" id="footerWordGlow">{{ site_settings.footer_wordmark|default:"Stegode" }}</span>
         </div>
         {% endif %}
         <div class="relative z-10 w-11/12 max-w-6xl mx-auto px-4 text-white">
@@ -313,7 +314,7 @@
                         Stegode
                     </a>
                     <p class="text-sm text-slate-300/80 leading-relaxed">
-                        Code, share, connect, and meet — all in one workspace.
+                        {{ site_settings.footer_tagline|default:"Code, share, connect, and meet — all in one workspace." }}
                     </p>
                 </div>
 
@@ -623,6 +624,21 @@
                     e.preventDefault();
                     window.location.href = list[activeIndex].href;
                 }
+            });
+        })();
+        // Reveal footer wordmark outline around cursor
+        (function() {
+            const footer = document.getElementById('siteFooter');
+            const glow = document.getElementById('footerWordGlow');
+            if (!footer || !glow) return;
+            footer.addEventListener('pointermove', function(e) {
+                const rect = glow.getBoundingClientRect();
+                glow.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+                glow.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+                glow.style.opacity = '1';
+            });
+            footer.addEventListener('pointerleave', function() {
+                glow.style.opacity = '0';
             });
         })();
     </script>

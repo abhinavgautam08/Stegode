@@ -114,6 +114,9 @@ class SiteSettingsAdmin(admin.ModelAdmin):
         ('UI Theme Colors (live across entire site & admin)', {
             'fields': ('accent_color', 'accent_strong_color', 'bg_color', 'surface_color'),
         }),
+        ('Footer Branding (editable live)', {
+            'fields': ('footer_wordmark', 'footer_tagline'),
+        }),
         ('Social Connect Buttons (leave blank to hide)', {
             'fields': (
                 'github_url',

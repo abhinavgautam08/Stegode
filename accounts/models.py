@@ -256,6 +256,20 @@ class SiteSettings(models.Model):
         help_text='Card & panel surface color hex (default #16171d).',
     )
 
+    # Editable footer branding
+    footer_wordmark = models.CharField(
+        max_length=40,
+        default='Stegode',
+        blank=True,
+        help_text='Giant outlined wordmark shown behind the footer.',
+    )
+    footer_tagline = models.CharField(
+        max_length=160,
+        default='Code, share, connect, and meet — all in one workspace.',
+        blank=True,
+        help_text='Short tagline shown in the footer.',
+    )
+
     # Social connect links — leave blank to hide a button from the site footer
     github_url = models.URLField(blank=True, default='https://github.com/abhinavgautam08/Stegode')
     discord_url = models.URLField(blank=True, default='')

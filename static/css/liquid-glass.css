@@ -795,3 +795,30 @@ a:hover .bi-github,
 button:hover .bi-github {
     opacity: 1;
 }
+
+/* Outlined wordmark revealed by cursor */
+.sg-cta-word-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+    line-height: 0.9;
+}
+.sg-cta-word {
+    font-size: clamp(4rem, 15vw, 11rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.14);
+    user-select: none;
+}
+.sg-cta-word-glow {
+    position: absolute;
+    -webkit-text-stroke: 1.5px var(--lg-accent, #fb923c);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(circle 160px at var(--mx, 50%) var(--my, 50%), #000 0%, transparent 72%);
+    mask-image: radial-gradient(circle 160px at var(--mx, 50%) var(--my, 50%), #000 0%, transparent 72%);
+}
