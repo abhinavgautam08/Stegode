@@ -105,20 +105,50 @@ try:
 except OSError:
     DATA_DIR = BASE_DIR
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': DATA_DIR / 'db.sqlite3',
-    }
-}
+# Database: uses PostgreSQL if DATABASE_URL is set, otherwise SQLite.
+DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
+if DATABASE_URL:
+    from urllib.parse import urlparse, parse_qs
 
-# Lightweight in-memory cache for landing stats & IP geolocation lookups
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'stegode-cache',
+    _db = urlparse(DATABASE_URL)
+    _db_options = {k: v[0] for k, v in parse_qs(_db.query).items() if v}
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': (_db.path or '').lstrip('/'),
+            'USER': _db.username or '',
+            'PASSWORD': _db.password or '',
+            'HOST': _db.hostname or 'localhost',
+            'PORT': str(_db.port or 5432),
+            'CONN_MAX_AGE': 60,
+            'OPTIONS': _db_options,
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': DATA_DIR / 'db.sqlite3',
+        }
+    }
+
+# Cache: uses Redis if REDIS_URL is set (Django built-in backend), otherwise LocMemCache.
+REDIS_URL = os.getenv('REDIS_URL', '').strip()
+if REDIS_URL:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': REDIS_URL,
+            'KEY_PREFIX': 'stegode',
+        }
+    }
+else:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'stegode-cache',
+        }
+    }
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators

@@ -26,3 +26,5 @@ qrcode
 gunicorn
 whitenoise
 cryptography
+redis
+psycopg[binary]
