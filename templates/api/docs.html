@@ -159,8 +159,8 @@ console.log(me);</pre>
             <button type="button" data-copy="{{ request.scheme }}://{{ request.get_host }}/mcp/" class="api-copy-btn text-xs text-slate-400 hover:text-white cursor-pointer">Copy MCP URL</button>
         </div>
         <p class="text-xs text-slate-400 mb-3">
-            Connect AI agents (Antigravity, Claude, Cursor, Codex) to <code class="text-orange-300 font-mono">/mcp/</code>.
-            Read tools (<code>get_stats</code>, <code>list_posts</code>, <code>list_repos</code>, <code>get_user</code>) are public; write tools (<code>create_post</code>, <code>open_issue</code>, <code>open_pr</code>) use your Bearer token.
+            Connect AI agents (Antigravity, Claude, Cursor, Codex) to <code class="text-orange-300 font-mono">/mcp/</code> (<strong>v2.0 · 33 tools</strong>):
+            public reads (posts, repos, files, issues, PRs, users, contributors), authenticated actions (posts, comments, likes, bookmarks, repos, files, issues, PRs, chat, friends, meetings, notifications), and staff team tools.
         </p>
         <pre class="p-4 rounded-md bg-[#0b0d12] text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">{
   "mcpServers": {
