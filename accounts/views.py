@@ -742,6 +742,9 @@ def _get_github_contributor_info(github_login):
     if not github_login:
         return None
     cache_key = 'stegode_gh_contributors_map_v1'
+    if not github_login:
+        return None
+    cache_key = 'gh_contributors_map_v2'
     cmap = cache.get(cache_key)
     if cmap is None:
         cmap = {}
@@ -749,8 +752,11 @@ def _get_github_contributor_info(github_login):
             import requests
             resp = requests.get(
                 'https://api.github.com/repos/abhinavgautam08/Stegode/contributors?per_page=100',
-                headers={'Accept': 'application/vnd.github+json'},
-                timeout=2,
+                headers={
+                    'Accept': 'application/vnd.github+json',
+                    'User-Agent': 'Stegode-App',
+                },
+                timeout=6,
             )
             if resp.status_code == 200:
                 for entry in resp.json():
@@ -759,10 +765,17 @@ def _get_github_contributor_info(github_login):
                         cmap[login_name] = {'login': entry.get('login'), 'contributions': entry.get('contributions', 0)}
                 cache.set(cache_key, cmap, timeout=1800)  # 30 min
             else:
-                cache.set(cache_key, cmap, timeout=300)  # avoid hammering on rate limit
+                cache.set(cache_key, cmap, timeout=60)  # retry soon on rate limit
         except Exception:
-            cache.set(cache_key, cmap, timeout=300)
-    return cmap.get(github_login.lower())
+            cache.set(cache_key, cmap, timeout=60)
+
+    info = cmap.get(github_login.lower())
+    if info:
+        return info
+    # Fallback: recognize contributors registered in Team Management (/accounts/team/)
+    if TeamMember.objects.filter(member_type='contributor', github_username__iexact=github_login).exists():
+        return {'login': github_login, 'contributions': 0}
+    return None
 
 
 def github_login(request):
