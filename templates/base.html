@@ -173,12 +173,10 @@
                 {% if user.is_authenticated %}
                 <div class="relative group">
                     <a class="flex items-center px-3 py-1 text-white hover:text-primary transition-colors duration-200 rounded-md cursor-pointer" id="navbarDropdown" role="button" title="{{ user.username }}">
-                        {% if user.profile_picture %}
-                        <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}" class="w-8 h-8 rounded-full object-cover border-2 border-gray-700 shadow-md" loading="lazy">
+                        {% if user.profile_picture and 'default' not in user.profile_picture.name %}
+                        <img src="{{ user.profile_picture.url }}" onerror="if(!this.dataset.ghTried){this.dataset.ghTried='1';this.src='https://github.com/{{ user.username }}.png?size=64';}" alt="{{ user.username }}" class="w-8 h-8 rounded-full object-cover border border-white/15">
                         {% else %}
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                        </svg>
+                        <img src="https://github.com/{{ user.username }}.png?size=64" onerror="this.onerror=null;this.style.display='none';" alt="{{ user.username }}" class="w-8 h-8 rounded-full object-cover border border-white/15">
                         {% endif %}
                     </a>
                     <ul class="absolute right-0 mt-2 w-56 bg-[#141418] rounded-md shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-[1100] py-1 text-sm">
