@@ -1,64 +1,32 @@
 {% extends 'base.html' %}
-{% load widget_tweaks %}
 
 {% block title %}Login - Stegode{% endblock %}
 
 {% block content %}
-<div class="max-w-md mx-auto px-2 py-8">
- <div class="p-8 sm:p-10">
- <div class="text-center mb-6">
- <div class="flex items-center justify-center mx-auto mb-4">
- <i class="bi bi-box-arrow-in-right text-2xl text-orange-300"></i>
- </div>
- {% if is_returning_user %}
- <h2 class="text-3xl font-bold text-white mb-1">Welcome <span class="edu-qld-hand-semibold text-orange-300">Back</span></h2>
- <p class="text-sm text-slate-300/80">Sign in to continue to Stegode.</p>
- {% else %}
- <h2 class="text-3xl font-bold text-white mb-1"><span class="edu-qld-hand-semibold text-orange-300">Welcome</span></h2>
- <p class="text-sm text-slate-300/80">Sign in to get started.</p>
- {% endif %}
- </div>
+<div class="max-w-sm mx-auto px-2 py-14 text-center">
+    <i class="bi bi-github text-4xl text-orange-300 mb-4 inline-block"></i>
 
- <form method="post" novalidate>
- {% csrf_token %}
+    {% if is_returning_user %}
+    <h2 class="text-3xl font-bold text-white mb-2">Welcome <span class="edu-qld-hand-semibold text-orange-300">Back</span></h2>
+    <p class="text-sm text-slate-400 mb-7">Sign in with your GitHub account to continue.</p>
+    {% else %}
+    <h2 class="text-3xl font-bold text-white mb-2"><span class="edu-qld-hand-semibold text-orange-300">Welcome</span></h2>
+    <p class="text-sm text-slate-400 mb-7">Sign in with your GitHub account to get started.</p>
+    {% endif %}
 
- {% for field in form %}
- <div class="mb-4">
- <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-slate-200 mb-1.5">{{ field.label }}</label>
- {{ field|add_class:"lg-input" }}
- {% if field.errors %}
- <div class="text-red-400 text-xs mt-1">
- {% for error in field.errors %}
- <small>{{ error }}</small>
- {% endfor %}
- </div>
- {% endif %}
- </div>
- {% endfor %}
+    <a href="{% url 'accounts:github_login' %}" class="lg-btn lg-btn-filled w-full !py-3 inline-flex items-center justify-center gap-2.5 text-base">
+        <i class="bi bi-github text-lg"></i> Continue with GitHub
+    </a>
 
- <button type="submit" class="lg-btn lg-btn-filled w-full mt-2">
- <i class="bi bi-box-arrow-in-right"></i> Login
- </button>
+    <p class="mt-6 text-xs text-slate-400">
+        New here? Signing in with GitHub creates your account automatically.
+    </p>
 
- <div class="flex flex-wrap items-center justify-center gap-4 mt-4 text-sm">
- <a href="{% url 'accounts:forgot_password' %}" class="text-orange-300 hover:underline">Forgot Password?</a>
- <span class="text-slate-600">·</span>
- <a href="{% url 'accounts:qr_login' %}" class="text-slate-300 hover:text-orange-300 inline-flex items-center gap-1.5">
- <i class="bi bi-qr-code"></i> QR Login
- </a>
- <span class="text-slate-600">·</span>
- <a href="{% url 'accounts:github_login' %}" class="text-slate-200 hover:text-orange-300 inline-flex items-center gap-1.5 font-semibold">
- <i class="bi bi-github"></i> GitHub
- </a>
- </div>
- </form>
-
- <hr class="my-6 border-white/15">
- <p class="text-center text-sm text-slate-300/80">
- Don't have an account?
- <a href="{% url 'accounts:register' %}" class="text-orange-300 font-semibold hover:underline">Register</a>
- </p>
- </div>
+    <div class="mt-5 text-xs">
+        <a href="{% url 'accounts:qr_login' %}" class="text-slate-400 hover:text-orange-300 inline-flex items-center gap-1.5 transition-colors">
+            <i class="bi bi-qr-code"></i> Login with QR
+        </a>
+    </div>
 </div>
 {% endblock %}
 

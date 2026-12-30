@@ -42,49 +42,20 @@ from .models import CustomUser, FriendRequest, Notification, OTP, TeamMember
 from blog.models import BlogPost
 
 def register(request):
+    # Registration is GitHub-only; ignore direct form POSTs.
     if request.method == 'POST':
-        form = CustomUserCreationForm(request.POST)
-        if form.is_valid():
-            form.save()
-            username = form.cleaned_data.get('username')
-            messages.success(request, f'Account created for {username}! You can now log in.')
-            return redirect('accounts:login')
-    else:
-        form = CustomUserCreationForm()
-    return render(request, 'accounts/register.html', {'form': form})
+        messages.info(request, 'Please sign up using your GitHub account.')
+        return redirect('accounts:github_login')
+    return render(request, 'accounts/register.html')
+
 
 def user_login(request):
+    # User login is GitHub-only (Django Admin keeps its own login form at /admin/login/).
     if request.method == 'POST':
-        client_ip = get_client_ip(request)
-        # Slow down repeated login guesses (max 8 attempts every 5 minutes).
-        if is_rate_limited('login', client_ip, limit=8, window_seconds=300):
-            messages.error(request, 'Too many login attempts. Please wait 5 minutes and try again.')
-            return render(request, 'accounts/login.html', {
-                'form': CustomAuthenticationForm(),
-                'is_returning_user': request.COOKIES.get('stegode_returning_user') == '1',
-            })
-
-        form = CustomAuthenticationForm(request, data=request.POST)
-        if form.is_valid():
-            username = form.cleaned_data.get('username')
-            password = form.cleaned_data.get('password')
-            user = authenticate(username=username, password=password)
-            if user is not None:
-                clear_rate_limit('login', client_ip)
-                if user.totp_enabled:
-                    request.session['mfa_user_id'] = user.id
-                    return render(request, 'accounts/verify_totp.html', {'username': user.username})
-                else:
-                    login(request, user)
-                    response = redirect('blog:home')
-                    response.set_cookie('stegode_returning_user', '1', max_age=365 * 24 * 60 * 60, httponly=True, samesite='Lax')
-                    return response
-            else:
-                messages.error(request, 'Invalid username or password.')
-    else:
-        form = CustomAuthenticationForm()
+        messages.info(request, 'Please sign in using your GitHub account.')
+        return redirect('accounts:github_login')
     is_returning_user = request.COOKIES.get('stegode_returning_user') == '1'
-    return render(request, 'accounts/login.html', {'form': form, 'is_returning_user': is_returning_user})
+    return render(request, 'accounts/login.html', {'is_returning_user': is_returning_user})
 
 def user_logout(request):
     logout(request)
@@ -908,6 +879,18 @@ def github_callback(request):
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
         if gh_login:
             request.session['github_login'] = gh_login
+
+        # Save the user's GitHub profile picture if they still have the default avatar.
+        avatar_url = (profile_data.get('avatar_url') or '').strip()
+        pic_name = user.profile_picture.name if user.profile_picture else ''
+        if avatar_url and (not pic_name or 'default' in pic_name):
+            try:
+                from django.core.files.base import ContentFile
+                img_resp = requests.get(avatar_url, timeout=5)
+                if img_resp.status_code == 200 and len(img_resp.content) <= 2 * 1024 * 1024:
+                    user.profile_picture.save(f'{user.username}.png', ContentFile(img_resp.content), save=True)
+            except Exception:
+                pass
         if is_new:
             messages.success(request, f'Welcome to Stegode, @{user.username}!')
         else:

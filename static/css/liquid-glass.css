@@ -193,11 +193,11 @@ body {
     box-shadow: var(--lg-shadow);
 }
 
-/* Top Navbar (open container-free sticky header sitting on matte charcoal) */
+/* Top navbar */
 .lg-toolbar {
-    background: rgba(17, 17, 21, 0.92) !important;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: var(--lg-bg, #111115) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
@@ -466,8 +466,8 @@ select.lg-input option {
 .sg-frame-band {
     position: relative;
     width: 100%;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: none;
+    border-bottom: none;
 }
 
 .sg-frame-inner {
