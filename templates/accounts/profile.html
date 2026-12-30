@@ -12,7 +12,7 @@
         <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
             <div class="flex-shrink-0 text-center">
                 <div class="w-24 h-24 sm:w-28 sm:h-28 mx-auto overflow-hidden rounded-full border border-white/15 bg-[#16171d] flex items-center justify-center">
-                    <img src="{% if user.profile_picture and 'default' not in user.profile_picture.name %}{{ user.profile_picture.url }}{% else %}https://github.com/{{ user.username }}.png?size=200{% endif %}" onerror="if(!this.dataset.ghTried){this.dataset.ghTried='1';this.src='https://github.com/{{ user.username }}.png?size=200';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" alt="{{ user.username }}" class="w-full h-full object-cover">
+                    <img src="https://github.com/{{ user.username }}.png?size=200" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" alt="{{ user.username }}" class="w-full h-full object-cover">
                     <span class="hidden w-full h-full items-center justify-center text-3xl font-bold text-orange-300 uppercase">{{ user.username|slice:":1" }}</span>
                 </div>
             </div>
