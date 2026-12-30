@@ -222,8 +222,15 @@ class MyFriendsView(View):
         return login_required(super().dispatch)(request, *args, **kwargs)
 
     def get(self, request):
+        query = request.GET.get('q', '').strip()
         friends = request.user.friends.all()
-        return render(request, 'accounts/my_friends.html', {'friends': friends})
+        if query:
+            clean_query = query.lstrip('@')
+            friends = friends.filter(
+                Q(username__icontains=clean_query) |
+                Q(full_name__icontains=query)
+            )
+        return render(request, 'accounts/my_friends.html', {'friends': friends, 'query': query})
 
 def find_friends(request):
     return HttpResponse("Find Friends Page (Placeholder)")

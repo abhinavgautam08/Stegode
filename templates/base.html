@@ -162,7 +162,7 @@
             <!-- Desktop Search and Auth Links -->
             <div class="hidden lg:flex items-center gap-3">
                 {% if user.is_authenticated or request.resolver_match.url_name == 'contributors' %}
-                <form class="flex" id="headerSearchForm" action="{% if request.resolver_match.app_name == 'hub' %}{% url 'hub:index' %}{% elif request.resolver_match.app_name == 'meetings' %}{% url 'meetings:index' %}{% elif request.resolver_match.url_name == 'contributors' %}{% url 'blog:contributors' %}{% else %}{% url 'blog:home' %}{% endif %}" method="{% if request.resolver_match.app_name == 'meetings' %}post{% else %}get{% endif %}">
+                <form class="flex" id="headerSearchForm" action="{% if request.resolver_match.app_name == 'hub' %}{% url 'hub:index' %}{% elif request.resolver_match.app_name == 'meetings' %}{% url 'meetings:index' %}{% elif request.resolver_match.url_name == 'contributors' %}{% url 'blog:contributors' %}{% elif request.resolver_match.url_name == 'my_friends' %}{% url 'accounts:my_friends' %}{% else %}{% url 'blog:home' %}{% endif %}" method="{% if request.resolver_match.app_name == 'meetings' %}post{% else %}get{% endif %}">
                     {% if request.resolver_match.app_name == 'meetings' %}{% csrf_token %}{% endif %}
                     <div class="relative flex items-center flex-grow">
                         {% if request.resolver_match.app_name == 'hub' %}
@@ -171,8 +171,10 @@
                         <span class="text-[10px] font-semibold uppercase tracking-wide text-orange-300 mr-2 flex-shrink-0">Code</span>
                         {% elif request.resolver_match.url_name == 'contributors' %}
                         <span class="text-[10px] font-semibold uppercase tracking-wide text-orange-300 mr-2 flex-shrink-0">GitHub</span>
+                        {% elif request.resolver_match.url_name == 'my_friends' %}
+                        <span class="text-[10px] font-semibold uppercase tracking-wide text-orange-300 mr-2 flex-shrink-0">Friends</span>
                         {% endif %}
-                        <input class="w-36 px-1 py-0.5 pr-6 text-xs bg-transparent border-b border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-orange-300/60 {% if request.resolver_match.app_name == 'meetings' %}font-mono{% endif %}" type="{% if request.resolver_match.app_name == 'meetings' %}text{% else %}search{% endif %}" name="{% if request.resolver_match.app_name == 'meetings' %}code{% else %}q{% endif %}" value="{% if request.resolver_match.app_name == 'hub' %}{{ q }}{% elif request.resolver_match.url_name == 'contributors' %}{{ request.GET.q }}{% endif %}" placeholder="{% if request.resolver_match.app_name == 'hub' %}Search repos...{% elif request.resolver_match.app_name == 'meetings' %}Room code...{% elif request.resolver_match.url_name == 'contributors' %}GitHub user...{% else %}Search (Ctrl+K){% endif %}" aria-label="Search" id="desktopSearchInput">
+                        <input class="w-36 px-1 py-0.5 pr-6 text-xs bg-transparent border-b border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-orange-300/60 {% if request.resolver_match.app_name == 'meetings' %}font-mono{% endif %}" type="{% if request.resolver_match.app_name == 'meetings' %}text{% else %}search{% endif %}" name="{% if request.resolver_match.app_name == 'meetings' %}code{% else %}q{% endif %}" value="{% if request.resolver_match.app_name == 'hub' %}{{ q }}{% elif request.resolver_match.url_name == 'contributors' or request.resolver_match.url_name == 'my_friends' %}{{ request.GET.q }}{% endif %}" placeholder="{% if request.resolver_match.app_name == 'hub' %}Search repos...{% elif request.resolver_match.app_name == 'meetings' %}Room code...{% elif request.resolver_match.url_name == 'contributors' %}GitHub user...{% elif request.resolver_match.url_name == 'my_friends' %}Search friends...{% else %}Search (Ctrl+K){% endif %}" aria-label="Search" id="desktopSearchInput">
                         <button class="absolute right-0 top-0 h-full px-2.5 text-slate-400 rounded-r-md bg-transparent focus:outline-none" type="submit">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
@@ -206,8 +208,8 @@
                     </ul>
                 </div>
                 {% else %}
-                <a href="{% url 'accounts:github_login' %}" class="sg-btn-primary !py-1.5 !px-4 text-sm inline-flex items-center gap-1.5">
-                    <i class="bi bi-github"></i> Continue with GitHub
+                <a href="{% url 'accounts:github_login' %}" aria-label="Continue with GitHub" class="sg-btn-primary !py-1.5 !px-4 text-sm inline-flex items-center gap-1.5">
+                    Continue with <i class="bi bi-github"></i>
                 </a>
                 {% endif %}
                 {% endblock %}
@@ -258,10 +260,10 @@
 
         <!-- Mobile Search Box (Hidden by default) -->
         <div id="mobileSearchContainer" class="absolute top-full left-0 w-full mt-2 bg-[#141418] border border-white/15 z-[1100] p-4 lg:hidden rounded-lg shadow-2xl transition-all duration-300 ease-in-out opacity-0 -translate-y-4 pointer-events-none">
-            <form class="flex" action="{% if request.resolver_match.app_name == 'hub' %}{% url 'hub:index' %}{% elif request.resolver_match.app_name == 'meetings' %}{% url 'meetings:index' %}{% elif request.resolver_match.url_name == 'contributors' %}{% url 'blog:contributors' %}{% else %}{% url 'blog:home' %}{% endif %}" method="{% if request.resolver_match.app_name == 'meetings' %}post{% else %}get{% endif %}">
+            <form class="flex" action="{% if request.resolver_match.app_name == 'hub' %}{% url 'hub:index' %}{% elif request.resolver_match.app_name == 'meetings' %}{% url 'meetings:index' %}{% elif request.resolver_match.url_name == 'contributors' %}{% url 'blog:contributors' %}{% elif request.resolver_match.url_name == 'my_friends' %}{% url 'accounts:my_friends' %}{% else %}{% url 'blog:home' %}{% endif %}" method="{% if request.resolver_match.app_name == 'meetings' %}post{% else %}get{% endif %}">
                 {% if request.resolver_match.app_name == 'meetings' %}{% csrf_token %}{% endif %}
                 <div class="relative flex-grow">
-                    <input class="w-full px-3.5 py-2 pr-10 text-sm rounded-md border border-white/15 bg-[#0b0d12] text-white placeholder-slate-500 focus:outline-none focus:border-orange-300/60 {% if request.resolver_match.app_name == 'meetings' %}font-mono{% endif %}" type="{% if request.resolver_match.app_name == 'meetings' %}text{% else %}search{% endif %}" name="{% if request.resolver_match.app_name == 'meetings' %}code{% else %}q{% endif %}" value="{% if request.resolver_match.app_name == 'hub' %}{{ q }}{% elif request.resolver_match.url_name == 'contributors' %}{{ request.GET.q }}{% endif %}" placeholder="{% if request.resolver_match.app_name == 'hub' %}Search repos...{% elif request.resolver_match.app_name == 'meetings' %}Join room code...{% elif request.resolver_match.url_name == 'contributors' %}GitHub username...{% else %}Search...{% endif %}" aria-label="Search">
+                    <input class="w-full px-3.5 py-2 pr-10 text-sm rounded-md border border-white/15 bg-[#0b0d12] text-white placeholder-slate-500 focus:outline-none focus:border-orange-300/60 {% if request.resolver_match.app_name == 'meetings' %}font-mono{% endif %}" type="{% if request.resolver_match.app_name == 'meetings' %}text{% else %}search{% endif %}" name="{% if request.resolver_match.app_name == 'meetings' %}code{% else %}q{% endif %}" value="{% if request.resolver_match.app_name == 'hub' %}{{ q }}{% elif request.resolver_match.url_name == 'contributors' or request.resolver_match.url_name == 'my_friends' %}{{ request.GET.q }}{% endif %}" placeholder="{% if request.resolver_match.app_name == 'hub' %}Search repos...{% elif request.resolver_match.app_name == 'meetings' %}Join room code...{% elif request.resolver_match.url_name == 'contributors' %}GitHub username...{% elif request.resolver_match.url_name == 'my_friends' %}Search friends...{% else %}Search...{% endif %}" aria-label="Search">
                     <button class="absolute right-0 top-0 h-full px-3 text-slate-400 hover:text-orange-300 rounded-r-md bg-transparent focus:outline-none" type="submit">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
@@ -335,7 +337,7 @@
                         <li><a href="{% url 'api_docs' %}" class="hover:text-orange-300 transition">API</a></li>
                         <li><a href="{% url 'blog:about' %}" class="hover:text-orange-300 transition">About</a></li>
                         <li><a href="{% url 'blog:contact' %}" class="hover:text-orange-300 transition">Contact</a></li>
-                        <li><a href="{% url 'accounts:qr_login' %}" class="hover:text-orange-300 transition">QR Login</a></li>
+                        <li><a href="{% url 'accounts:login' %}" class="hover:text-orange-300 transition">Login</a></li>
                         <li><a href="https://github.com/abhinavgautam08/Stegode/issues" target="_blank" rel="noopener" class="hover:text-orange-300 transition">Issues</a></li>
                     </ul>
                 </div>

@@ -33,11 +33,11 @@
         <div class="sg-metallic-line my-6"></div>
 
         <div class="flex items-center justify-center gap-5 text-sm">
-            <a href="{% url 'accounts:login' %}" class="text-orange-300 font-semibold">
-                <i class="bi bi-arrow-left mr-1"></i> Password Login
+            <a href="{% url 'accounts:github_login' %}" class="text-orange-300 font-semibold hover:underline">
+                <i class="bi bi-github mr-1"></i> GitHub Login
             </a>
             <span class="text-slate-600">·</span>
-            <a href="{% url 'accounts:qr_login' %}" class="text-slate-300">
+            <a href="{% url 'accounts:qr_login' %}" class="text-slate-300 hover:text-white transition">
                 <i class="bi bi-arrow-clockwise mr-1"></i> New Code
             </a>
         </div>

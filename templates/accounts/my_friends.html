@@ -30,7 +30,12 @@
     {% else %}
     <div class="text-slate-400 px-2 py-8 text-center text-sm">
         <i class="bi bi-people text-3xl text-slate-500 mb-2 block"></i>
+        {% if query %}
+        <p class="mb-2">No friends found matching "{{ query }}".</p>
+        <a href="{% url 'accounts:my_friends' %}" class="text-xs text-orange-300 hover:underline">Clear search</a>
+        {% else %}
         <p>You don't have any friends yet. Find friends using the search box above.</p>
+        {% endif %}
     </div>
     {% endif %}
 </div>
