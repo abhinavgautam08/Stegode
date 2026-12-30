@@ -42,11 +42,8 @@ from .models import CustomUser, FriendRequest, Notification, OTP, TeamMember
 from blog.models import BlogPost
 
 def register(request):
-    # Registration is GitHub-only; ignore direct form POSTs.
-    if request.method == 'POST':
-        messages.info(request, 'Please sign up using your GitHub account.')
-        return redirect('accounts:github_login')
-    return render(request, 'accounts/register.html')
+    # Unified GitHub OAuth handles both sign-up and sign-in.
+    return redirect('accounts:github_login')
 
 
 def user_login(request):
