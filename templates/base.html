@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Stegode{% endblock %}</title>
     {% load static %}
+    {% block meta %}
+    <meta name="description" content="Stegode — Code Under One Roof. Social feed, direct chat, code repositories, and video meetings.">
+    <meta property="og:site_name" content="Stegode">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Stegode — Code Under One Roof">
+    <meta property="og:description" content="Social feed, direct chat, code repositories, and video meetings in one workspace.">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/stegode-banner.svg' %}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Stegode — Code Under One Roof">
+    <meta name="twitter:description" content="Social feed, direct chat, code repositories, and video meetings in one workspace.">
+    {% endblock %}
     {% block favicon %}
     <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
     {% endblock %}
@@ -368,7 +380,7 @@
                     <a href="https://github.com/abhinavgautam08/Stegode/blob/main/LICENSE" target="_blank" rel="noopener" class="hover:text-orange-300 transition">License</a>
                 </div>
                 <span class="whitespace-nowrap">
-                    Built by <a href="https://x.com/abhinavgautam08" target="_blank" rel="noopener" class="text-orange-300 hover:underline">@abhinavgautam08</a>
+                    Built by <a href="https://x.com/abhinavgautam08" target="_blank" rel="noopener" class="text-orange-300 hover:underline">Abhinav Adarsh</a>
                 </span>
             </div>
         </div>

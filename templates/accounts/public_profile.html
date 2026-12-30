@@ -1,7 +1,21 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ profile_user.username }} - Stegode{% endblock %}
+{% block title %}{{ profile_user.full_name|default:profile_user.username }} (@{{ profile_user.username }}) — Stegode{% endblock %}
+
+{% block meta %}
+<meta name="description" content="{{ profile_user.full_name|default:profile_user.username }} (@{{ profile_user.username }}) · {{ profile_user.role_name }} on Stegode.">
+<meta property="og:site_name" content="Stegode">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="{{ profile_user.full_name|default:profile_user.username }} (@{{ profile_user.username }})">
+<meta property="og:description" content="{{ profile_user.role_name }} on Stegode — Code Under One Roof.">
+<meta property="og:url" content="{{ request.build_absolute_uri }}">
+<meta property="og:image" content="https://github.com/{{ profile_user.username }}.png?size=400">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ profile_user.full_name|default:profile_user.username }} (@{{ profile_user.username }})">
+<meta name="twitter:description" content="{{ profile_user.role_name }} on Stegode — Code Under One Roof.">
+<meta name="twitter:image" content="https://github.com/{{ profile_user.username }}.png?size=400">
+{% endblock %}
 
 {% block favicon %}
 {% if profile_user.profile_picture %}
