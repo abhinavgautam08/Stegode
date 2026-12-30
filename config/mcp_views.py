@@ -501,7 +501,7 @@ def _call_tool(request, name, args):
 def mcp_endpoint(request):
     if request.method == "GET":
         return JsonResponse({
-            "name": "stegode-mcp",
+            "name": "stegode",
             "version": MCP_VERSION,
             "protocolVersion": MCP_PROTOCOL_VERSION,
             "transport": "streamable-http",
@@ -531,7 +531,7 @@ def mcp_endpoint(request):
         return _rpc_result(req_id, {
             "protocolVersion": MCP_PROTOCOL_VERSION,
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "stegode-mcp", "version": MCP_VERSION},
+            "serverInfo": {"name": "stegode", "version": MCP_VERSION},
         })
 
     if method == "notifications/initialized":
