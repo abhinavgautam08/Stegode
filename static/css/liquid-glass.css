@@ -88,29 +88,28 @@ body {
     border: none;
 }
 
-/* Crisp rectangular light-blue halftone spotlight container */
+/* Launcher spotlight container (open, container-free) */
 .sg-hub-panel {
-    background-color: #211108;
-    background-image:
-        radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.3), transparent 65%),
-        radial-gradient(rgba(251, 146, 60, 0.2) 1px, transparent 1px);
-    background-size: 100% 100%, 8px 8px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 4px;
-    padding: 2.75rem 2rem 2.25rem;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    border-radius: 0;
+    padding: 0.75rem 0;
+    box-shadow: none !important;
 }
 
 .sg-search-bar {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.35rem;
     width: 100%;
-    max-width: 100%;
-    background: #07090d;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 8px;
-    padding: 0.5rem 0.5rem 0.5rem 0.85rem;
+    max-width: 24rem;
+    margin: 0 auto;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 0;
+    padding: 0.25rem 0.1rem;
     overflow: hidden;
 }
 .sg-search-bar:focus-within {
@@ -784,4 +783,15 @@ main.sg-frame-band .sg-frame-band .sg-frame-inner {
     .lg-segmented-item {
         transition: none !important;
     }
+}
+
+/* Minimal GitHub icon across all pages */
+.bi-github {
+    font-size: 0.78em;
+    opacity: 0.7;
+    transition: opacity 0.15s ease;
+}
+a:hover .bi-github,
+button:hover .bi-github {
+    opacity: 1;
 }

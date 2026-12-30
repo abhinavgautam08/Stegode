@@ -79,25 +79,20 @@
         </div>
         <div class="sg-drift-fade" aria-hidden="true"></div>
 
-        <!-- Centered Arched Doorway -->
+        <!-- Arched doorway -->
         <div class="sg-arch-door">
-            <span class="sg-tag mb-4">
-                <span class="w-1.5 h-1.5 rounded-full bg-orange-300"></span>
-                Social, Code &amp; Meetings
-            </span>
-
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.15] mx-auto mb-3">
                 Build, share &amp; meet — <span class="edu-qld-hand-semibold font-semibold text-orange-300 sg-signal-type">connected</span>
             </h1>
 
             <p class="text-sm sm:text-base text-slate-400 max-w-md mx-auto leading-relaxed">
-                One workspace for posts, chat, code, and video meetings.
+                Code Under One Roof — posts, chat, repos, and video meetings.
             </p>
         </div>
     </section>
 
     <!-- Launcher Panel -->
-    <div class="sg-frame-band text-left mb-8">
+    <div class="sg-frame-band text-left mb-5">
         <div class="sg-frame-inner">
             <span class="sg-frame-tick sg-frame-tick-tl" aria-hidden="true"></span>
             <span class="sg-frame-tick sg-frame-tick-tr" aria-hidden="true"></span>
@@ -366,14 +361,11 @@
         </div>
         {% endif %}
         {% else %}
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3">
-            <div>
-                <h2 class="text-2xl sm:text-3xl font-bold text-left">Latest Posts from the <span class="edu-qld-hand-semibold text-orange-300">Community</span></h2>
-                <p class="text-slate-400 text-sm mt-1">Read what members are sharing right now.</p>
-            </div>
+        <div class="flex items-center justify-between mb-5 gap-3">
+            <h2 class="text-xl sm:text-2xl font-bold text-left">Latest <span class="edu-qld-hand-semibold text-orange-300">Posts</span></h2>
             {% if user.is_authenticated %}
-            <a href="{% url 'blog:create_post' %}" class="sg-btn-primary !py-2 !px-4 text-sm">
-                <i class="bi bi-plus-circle"></i> Publish a post
+            <a href="{% url 'blog:create_post' %}" class="sg-btn-primary !py-1.5 !px-3 text-xs">
+                <i class="bi bi-plus-circle"></i> New Post
             </a>
             {% endif %}
         </div>
