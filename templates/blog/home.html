@@ -79,8 +79,19 @@
         </div>
         <div class="sg-drift-fade" aria-hidden="true"></div>
 
-        <!-- Arched doorway -->
+        <!-- Curved text hero -->
         <div class="sg-arch-door">
+            <svg viewBox="0 0 600 72" class="w-full max-w-lg mx-auto mb-1 overflow-visible pointer-events-none select-none" aria-hidden="true">
+                <defs>
+                    <path id="sgHeroArcTop" d="M 40 62 Q 300 4 560 62" />
+                </defs>
+                <text fill="var(--lg-accent, #fb923c)" font-size="13" font-weight="600" letter-spacing="4" opacity="0.88">
+                    <textPath href="#sgHeroArcTop" startOffset="50%" text-anchor="middle">
+                        SOCIAL · CODE · CHAT · MEETINGS
+                    </textPath>
+                </text>
+            </svg>
+
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.15] mx-auto mb-3">
                 Build, share &amp; meet — <span class="edu-qld-hand-semibold font-semibold text-orange-300 sg-signal-type">connected</span>
             </h1>
@@ -88,6 +99,17 @@
             <p class="text-sm sm:text-base text-slate-400 max-w-md mx-auto leading-relaxed">
                 Code Under One Roof — posts, chat, repos, and video meetings.
             </p>
+
+            <svg viewBox="0 0 600 58" class="w-full max-w-md mx-auto mt-1 overflow-visible pointer-events-none select-none" aria-hidden="true">
+                <defs>
+                    <path id="sgHeroArcBottom" d="M 60 8 Q 300 56 540 8" />
+                </defs>
+                <text fill="#94a3b8" font-size="11" font-weight="500" letter-spacing="5" opacity="0.78">
+                    <textPath href="#sgHeroArcBottom" startOffset="50%" text-anchor="middle">
+                        OPEN SOURCE · MIT LICENSE · STEGODE
+                    </textPath>
+                </text>
+            </svg>
         </div>
     </section>
 
