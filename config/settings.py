@@ -150,6 +150,10 @@ else:
         }
     }
 
+# Read sessions from cache first (Upstash Redis / LocMemCache) and persist to DB.
+# Cuts a remote Postgres query from every single page load.
+SESSION_ENGINE = 'django.contrib.sessions.backends.cached_db'
+
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
@@ -194,7 +198,7 @@ try:
         'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
         'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
     }
-    WHITENOISE_MAX_AGE = 604800  # Cache static assets for 7 days in browsers
+    WHITENOISE_MAX_AGE = 2592000  # Cache static assets for 30 days in browsers
 except ImportError:
     pass
 

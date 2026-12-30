@@ -8,6 +8,7 @@ SKIP_PREFIXES = (
     '/static/',
     '/media/',
     '/favicon.ico',
+    '/api/',
     '/accounts/qr-login/status/',
 )
 
@@ -18,7 +19,7 @@ class IPTrackingMiddleware:
 
     def __call__(self, request):
         path = request.path
-        if path.startswith(SKIP_PREFIXES) or path.endswith('/messages/'):
+        if path.startswith(SKIP_PREFIXES) or path.endswith('/messages/') or path.endswith('/signal/'):
             request.client_ip = None
             request.client_location = None
             return self.get_response(request)
