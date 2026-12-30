@@ -9,7 +9,7 @@ from graphene_django.views import GraphQLView
 from django.views.decorators.csrf import csrf_exempt
 from accounts.decorators import admin_required
 from accounts.views import user_profile_by_username
-from . import api_views
+from . import api_views, mcp_views
 
 urlpatterns = [
     path('admin/admin_interface/theme/', RedirectView.as_view(url='/admin/accounts/sitesettings/1/change/', permanent=False)),
@@ -27,6 +27,8 @@ urlpatterns = [
     path('api/posts/create/', api_views.api_create_post, name='api_create_post'),
     path('api/repos/', api_views.api_repos, name='api_repos'),
     path('api/users/<str:username>/', api_views.api_user, name='api_user'),
+    # Lightweight MCP Server (JSON-RPC 2.0 over HTTP)
+    path('mcp/', mcp_views.mcp_endpoint, name='mcp_endpoint'),
     path("ql", csrf_exempt(admin_required(GraphQLView.as_view(graphiql=True)))),
     
     # Serve media files even when DEBUG=False (lightweight single-process hosting)

@@ -152,6 +152,28 @@ const me = await fetch("{{ base_url }}auth/me/", {
 console.log(me);</pre>
     </div>
 
+    <!-- MCP server config -->
+    <div class="mt-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+            <h2 class="text-lg font-bold text-white">MCP <span class="edu-qld-hand-semibold text-orange-300">Server</span></h2>
+            <button type="button" data-copy="{{ request.scheme }}://{{ request.get_host }}/mcp/" class="api-copy-btn text-xs text-slate-400 hover:text-white cursor-pointer">Copy MCP URL</button>
+        </div>
+        <p class="text-xs text-slate-400 mb-3">
+            Connect AI agents (Antigravity, Claude, Cursor, Codex) to <code class="text-orange-300 font-mono">/mcp/</code>.
+            Read tools (<code>get_stats</code>, <code>list_posts</code>, <code>list_repos</code>, <code>get_user</code>) are public; write tools (<code>create_post</code>, <code>open_issue</code>, <code>open_pr</code>) use your Bearer token.
+        </p>
+        <pre class="p-4 rounded-md bg-[#0b0d12] text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">{
+  "mcpServers": {
+    "stegode": {
+      "url": "{{ request.scheme }}://{{ request.get_host }}/mcp/",
+      "headers": {
+        "Authorization": "Bearer YOUR_TOKEN"
+      }
+    }
+  }
+}</pre>
+    </div>
+
     <!-- Live JSON response viewer -->
     <div id="apiOutputWrap" class="hidden mt-6">
         <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
