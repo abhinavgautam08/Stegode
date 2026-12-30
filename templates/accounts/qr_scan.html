@@ -7,27 +7,30 @@
     <h1 class="text-2xl sm:text-3xl font-bold text-white mb-1">
         Scan <span class="edu-qld-hand-semibold text-orange-300">QR Login</span>
     </h1>
-    <p class="text-xs text-slate-400 mb-5">Point your camera at the QR code shown on your other device.</p>
+    <!-- Auto-detected device hint -->
+    <p id="deviceHint" class="text-xs text-slate-400 mb-5"></p>
 
-    <!-- Camera preview -->
-    <div id="scannerBox" class="relative bg-black/60 rounded-lg overflow-hidden aspect-square max-w-[300px] mx-auto mb-4 flex items-center justify-center">
-        <video id="qrVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
-        <div id="qrReaderFallback" class="w-full h-full hidden"></div>
-        <p id="qrStatus" class="text-xs text-slate-300 px-4">Click <strong class="text-white">Start Scanner</strong> to open your camera.</p>
+    <!-- Primary scanner block -->
+    <div id="scannerSection">
+        <div id="scannerBox" class="relative bg-black/60 rounded-lg overflow-hidden aspect-square max-w-[300px] mx-auto mb-4 flex items-center justify-center">
+            <video id="qrVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+            <div id="qrReaderFallback" class="w-full h-full hidden"></div>
+            <p id="qrStatus" class="text-xs text-slate-300 px-4">Click <strong class="text-white">Start Scanner</strong> to open your camera.</p>
+        </div>
+
+        <div class="flex items-center justify-center gap-5 text-sm font-semibold mb-6">
+            <button type="button" id="startScanBtn" class="lg-btn lg-btn-filled lg-btn-sm">
+                <i class="bi bi-qr-code-scan"></i> Start Scanner
+            </button>
+            <button type="button" id="stopScanBtn" class="hidden text-slate-400 hover:text-white cursor-pointer text-xs">
+                Stop
+            </button>
+        </div>
     </div>
 
-    <div class="flex items-center justify-center gap-5 text-sm font-semibold mb-6">
-        <button type="button" id="startScanBtn" class="lg-btn lg-btn-filled lg-btn-sm">
-            <i class="bi bi-qr-code-scan"></i> Start Scanner
-        </button>
-        <button type="button" id="stopScanBtn" class="hidden text-slate-400 hover:text-white cursor-pointer text-xs">
-            Stop
-        </button>
-    </div>
-
-    <!-- Manual fallback -->
-    <form id="manualQrForm" class="flex items-center gap-2 max-w-[300px] mx-auto">
-        <input type="text" id="manualQrInput" placeholder="Or paste QR link / token" class="lg-input !py-1.5 !px-3 text-xs flex-1">
+    <!-- Paste link / token -->
+    <form id="manualQrForm" class="flex items-center gap-2 max-w-[300px] mx-auto mb-6">
+        <input type="text" id="manualQrInput" placeholder="Paste QR link or token" class="lg-input !py-2 !px-3 text-xs flex-1">
         <button type="submit" class="text-xs font-semibold text-orange-300 hover:underline cursor-pointer whitespace-nowrap">Open</button>
     </form>
 </div>
@@ -43,6 +46,21 @@ document.addEventListener('DOMContentLoaded', function() {
     const stopBtn = document.getElementById('stopScanBtn');
     const manualForm = document.getElementById('manualQrForm');
     const manualInput = document.getElementById('manualQrInput');
+    const scannerSection = document.getElementById('scannerSection');
+    const deviceHint = document.getElementById('deviceHint');
+
+    // Auto-detect mobile vs desktop and show the friendliest flow first.
+    const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+        || (navigator.maxTouchPoints > 1 && window.innerWidth < 900);
+
+    if (isMobile) {
+        deviceHint.textContent = 'Mobile detected — point your rear camera at the QR code on your other screen.';
+    } else {
+        deviceHint.textContent = 'Desktop detected — paste the QR link/token below, or use your webcam.';
+        // Move the paste form above the webcam scanner on desktop.
+        scannerSection.parentNode.insertBefore(manualForm, scannerSection);
+        manualInput.focus();
+    }
 
     let stream = null;
     let rafId = null;

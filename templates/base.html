@@ -187,7 +187,6 @@
                             <div class="text-xs text-slate-400 truncate">@{{ user.username }}</div>
                         </li>
                         <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:profile' %}"><i class="bi bi-person text-orange-300 w-4 text-center"></i>Profile</a></li>
-                        <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:qr_scan' %}"><i class="bi bi-qr-code-scan text-orange-300 w-4 text-center"></i>Scan QR Login</a></li>
                         <li><a class="flex items-center justify-between px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:notifications' %}"><span class="flex items-center gap-2.5"><i class="bi bi-bell text-orange-300 w-4 text-center"></i>Notifications</span>{% if unread_notifications_count %}<span class="text-[11px] text-orange-300 font-bold">{{ unread_notifications_count }}</span>{% endif %}</a></li>
                         <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'blog:saved_posts' %}"><i class="bi bi-bookmark text-orange-300 w-4 text-center"></i>Saved Posts</a></li>
                         <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:my_friends' %}"><i class="bi bi-people text-orange-300 w-4 text-center"></i>My Friends</a></li>
@@ -226,19 +225,19 @@
         <div id="navbarNav" class="absolute top-full left-0 w-full bg-[#141418] border-b border-white/12 z-[1100] py-3 px-4 lg:hidden shadow-2xl transition-all duration-200 ease-in-out opacity-0 -translate-y-2 pointer-events-none">
             <ul class="flex flex-col space-y-0.5 text-sm">
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'blog:home' %}"><i class="bi bi-house text-orange-300 w-4 text-center"></i>Home</a></li>
-                <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'blog:about' %}"><i class="bi bi-info-circle text-orange-300 w-4 text-center"></i>About</a></li>
-                <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'blog:contact' %}"><i class="bi bi-envelope text-orange-300 w-4 text-center"></i>Contact</a></li>
-                <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'blog:contributors' %}"><i class="bi bi-github text-orange-300 w-4 text-center"></i>Contributors</a></li>
+                <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'hub:index' %}"><i class="bi bi-code-slash text-orange-300 w-4 text-center"></i>Dev Hub</a></li>
+                <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'api_docs' %}"><i class="bi bi-braces text-orange-300 w-4 text-center"></i>API</a></li>
                 {% if user.is_authenticated %}
                 <li class="my-1 border-t border-white/10"></li>
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'accounts:profile' %}"><i class="bi bi-person text-orange-300 w-4 text-center"></i>Profile</a></li>
+                <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'accounts:qr_scan' %}"><i class="bi bi-qr-code-scan text-orange-300 w-4 text-center"></i>Scan QR Login</a></li>
                 <li><a class="flex items-center justify-between px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'accounts:notifications' %}"><span class="flex items-center gap-2.5"><i class="bi bi-bell text-orange-300 w-4 text-center"></i>Notifications</span>{% if unread_notifications_count %}<span class="text-xs text-orange-300 font-bold">{{ unread_notifications_count }}</span>{% endif %}</a></li>
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'chat:inbox' %}"><i class="bi bi-chat-dots text-orange-300 w-4 text-center"></i>Messages</a></li>
-                <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'hub:index' %}"><i class="bi bi-code-slash text-orange-300 w-4 text-center"></i>Dev Hub</a></li>
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'meetings:index' %}"><i class="bi bi-camera-video text-orange-300 w-4 text-center"></i>Meetings</a></li>
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'blog:saved_posts' %}"><i class="bi bi-bookmark text-orange-300 w-4 text-center"></i>Saved Posts</a></li>
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'accounts:my_friends' %}"><i class="bi bi-people text-orange-300 w-4 text-center"></i>My Friends</a></li>
                 {% if user.is_staff %}
+                <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'accounts:team_dashboard' %}"><i class="bi bi-diagram-3 text-orange-300 w-4 text-center"></i>Team &amp; Contributors</a></li>
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock text-orange-300 w-4 text-center"></i>Admin Panel</a></li>
                 {% endif %}
                 <li class="my-1 border-t border-white/10"></li>

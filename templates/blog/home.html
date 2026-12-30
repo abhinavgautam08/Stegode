@@ -99,49 +99,14 @@
             <span class="sg-frame-tick sg-frame-tick-bl" aria-hidden="true"></span>
             <span class="sg-frame-tick sg-frame-tick-br" aria-hidden="true"></span>
             <div class="sg-hub-panel text-left">
-                <form action="{% url 'blog:home' %}" method="get" class="sg-search-bar max-w-2xl mx-auto mb-6">
-                    <i class="bi bi-search text-slate-500"></i>
-                    <input type="search" name="q" placeholder="Search posts, people, or topics...">
-                    <button type="submit" class="sg-btn-primary !py-2 !px-4 text-xs">Search</button>
+                <form action="{% url 'blog:home' %}" method="get" class="sg-search-bar">
+                    <i class="bi bi-search text-slate-500 text-xs"></i>
+                    <input type="search" name="q" placeholder="Search posts or topics...">
+                    <button type="submit" class="sg-btn-primary !py-1 !px-2 text-xs">Search</button>
                 </form>
-
-                <div class="flex flex-wrap items-center justify-center gap-6">
-                    <a href="#latest-posts" class="sg-btn-outline text-sm">
-                        <i class="bi bi-journal-richtext text-orange-300"></i> Community Feed
-                    </a>
-                    <a href="{% url 'chat:inbox' %}" class="sg-btn-outline text-sm">
-                        <i class="bi bi-chat-dots text-orange-300"></i> Direct Chat
-                    </a>
-                    <a href="{% url 'hub:index' %}" class="sg-btn-outline text-sm">
-                        <i class="bi bi-code-slash text-orange-300"></i> Dev Hub
-                    </a>
-                    <a href="{% url 'meetings:index' %}" class="sg-btn-outline text-sm">
-                        <i class="bi bi-camera-video text-orange-300"></i> Meetings
-                    </a>
-                </div>
             </div>
         </div>
     </div>
-
-    <!-- ==================== STATS ROW ==================== -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/10 py-4 mb-14 border-b border-white/10">
-        <div class="py-3 px-4 text-center">
-            <div class="text-3xl font-bold text-white">{{ total_posts }}</div>
-            <div class="text-xs text-slate-400 mt-1">Public Posts</div>
-        </div>
-        <div class="py-3 px-4 text-center">
-            <div class="text-3xl font-bold text-white">{{ total_users }}</div>
-            <div class="text-xs text-slate-400 mt-1">Members</div>
-        </div>
-        <div class="py-3 px-4 text-center">
-            <div class="text-3xl font-bold text-white">{{ total_comments }}</div>
-            <div class="text-xs text-slate-400 mt-1">Comments</div>
-        </div>
-        <div class="py-3 px-4 text-center">
-            <div class="text-3xl font-bold text-orange-300">4 Live</div>
-            <div class="text-xs text-slate-400 mt-1">Unified Modules</div>
-        </div>
-    </section>
 
     <!-- ==================== HOW DOES IT WORK? ==================== -->
     <section id="how-it-works" class="mb-16">
