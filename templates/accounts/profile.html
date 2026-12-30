@@ -223,8 +223,8 @@
                     <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Social Profile Links</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2.5">
                         <div>
-                            <label for="id_github_url" class="block text-xs text-slate-300 mb-1"><i class="bi bi-github mr-1 text-orange-300"></i>GitHub</label>
-                            <input type="url" class="lg-input !py-1.5 !px-3 text-xs" id="id_github_url" name="github_url" value="{{ user.github_url }}" placeholder="https://github.com/username">
+                            <label for="id_github_url" class="block text-xs text-slate-300 mb-1"><i class="bi bi-github mr-1 text-orange-300"></i>GitHub <span class="text-[10px] text-slate-500">(auto-synced)</span></label>
+                            <input type="url" class="lg-input !py-1.5 !px-3 text-xs opacity-70 cursor-not-allowed" id="id_github_url" name="github_url" value="{% if user.github_url %}{{ user.github_url }}{% else %}https://github.com/{{ user.username }}{% endif %}" readonly>
                         </div>
                         <div>
                             <label for="id_linkedin_url" class="block text-xs text-slate-300 mb-1"><i class="bi bi-linkedin mr-1 text-orange-300"></i>LinkedIn</label>

@@ -898,6 +898,11 @@ def github_callback(request):
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
         if gh_login:
             request.session['github_login'] = gh_login
+            # Auto-fill the user's GitHub profile link on sign-in / sign-up.
+            gh_profile_url = f'https://github.com/{gh_login}'
+            if user.github_url != gh_profile_url:
+                user.github_url = gh_profile_url
+                user.save(update_fields=['github_url'])
 
         # Sync GitHub profile picture if missing, default, or broken on disk.
         avatar_url = (profile_data.get('avatar_url') or '').strip()
