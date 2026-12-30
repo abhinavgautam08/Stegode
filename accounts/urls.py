@@ -10,6 +10,7 @@ urlpatterns = [
     path('github/login/', views.github_login, name='github_login'),
     path('github/callback/', views.github_callback, name='github_callback'),
     path('qr-login/', views.qr_login, name='qr_login'),
+    path('qr-scan/', views.qr_scan, name='qr_scan'),
     path('qr-login/status/<str:token>/', views.qr_login_status, name='qr_login_status'),
     path('qr-login/confirm/<str:token>/', views.qr_login_confirm, name='qr_login_confirm'),
     path('logout/', views.user_logout, name='logout'),

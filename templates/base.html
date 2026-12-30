@@ -187,6 +187,7 @@
                             <div class="text-xs text-slate-400 truncate">@{{ user.username }}</div>
                         </li>
                         <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:profile' %}"><i class="bi bi-person text-orange-300 w-4 text-center"></i>Profile</a></li>
+                        <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:qr_scan' %}"><i class="bi bi-qr-code-scan text-orange-300 w-4 text-center"></i>Scan QR Login</a></li>
                         <li><a class="flex items-center justify-between px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:notifications' %}"><span class="flex items-center gap-2.5"><i class="bi bi-bell text-orange-300 w-4 text-center"></i>Notifications</span>{% if unread_notifications_count %}<span class="text-[11px] text-orange-300 font-bold">{{ unread_notifications_count }}</span>{% endif %}</a></li>
                         <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'blog:saved_posts' %}"><i class="bi bi-bookmark text-orange-300 w-4 text-center"></i>Saved Posts</a></li>
                         <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:my_friends' %}"><i class="bi bi-people text-orange-300 w-4 text-center"></i>My Friends</a></li>
@@ -543,6 +544,7 @@
                 <li><a href="{% url 'blog:user_posts' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-stickies text-orange-300 w-4 text-center"></i><span>My Posts</span></a></li>
                 <li><a href="{% url 'blog:saved_posts' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-bookmark text-orange-300 w-4 text-center"></i><span>Saved Posts</span></a></li>
                 <li><a href="{% url 'accounts:profile' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-person-circle text-orange-300 w-4 text-center"></i><span>My Profile</span></a></li>
+                <li><a href="{% url 'accounts:qr_scan' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-qr-code-scan text-orange-300 w-4 text-center"></i><span>Scan QR Login</span></a></li>
                 <li><a href="{% url 'accounts:friend_requests' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-person-plus text-orange-300 w-4 text-center"></i><span>Friend Requests</span></a></li>
                 <li><a href="{% url 'accounts:notifications' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-bell text-orange-300 w-4 text-center"></i><span>Notifications</span></a></li>
                 {% if user.is_staff %}

@@ -707,6 +707,12 @@ def qr_login_status(request, token):
 
 
 @login_required
+def qr_scan(request):
+    """In-app camera scanner to approve a QR Login session from another device."""
+    return render(request, 'accounts/qr_scan.html')
+
+
+@login_required
 def qr_login_confirm(request, token):
     """Opened on the already logged-in device after scanning the QR code."""
     key = _qr_cache_key(token)
