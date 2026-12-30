@@ -76,7 +76,7 @@ class Issue(models.Model):
 
 
 class PullRequest(models.Model):
-    """Propose a file addition or edit inside a repo with diff review & merge."""
+    # Proposed file addition or edit with diff review & merge.
     STATUS_CHOICES = (
         ('open', 'Open'),
         ('merged', 'Merged'),
@@ -101,7 +101,7 @@ class PullRequest(models.Model):
 
 
 class PRComment(models.Model):
-    """Review comment left on a Pull Request."""
+    # Comment left during pull request review.
     pull_request = models.ForeignKey(PullRequest, on_delete=models.CASCADE, related_name='comments')
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='pr_comments')
     body = models.TextField(max_length=2000)

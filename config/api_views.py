@@ -1,10 +1,6 @@
-"""
-Public read-only JSON API for Stegode.
-
-Only safe, public data is returned (no emails, phones, IPs, private posts,
-or private repositories). All JSON endpoints share a simple rate limit of
-60 requests per minute per IP.
-"""
+# Public & token-auth JSON API.
+# Read endpoints share only public fields (no emails, phones, IPs, or private items).
+# All endpoints are limited to 60 requests/min per IP.
 
 import json
 
@@ -28,12 +24,12 @@ _token_signer = TimestampSigner(salt='stegode-api-token-v1')
 
 
 def _make_api_token(user):
-    """Create a signed Bearer token for an authenticated user."""
+    # Sign a 7-day Bearer token with Django's SECRET_KEY.
     return _token_signer.sign(str(user.pk))
 
 
 def _get_token_user(request):
-    """Read `Authorization: Bearer <token>` and return the active user or None."""
+    # Look up the user from `Authorization: Bearer <token>`.
     auth_header = request.headers.get('Authorization', '')
     if not auth_header.startswith('Bearer '):
         return None
@@ -55,7 +51,7 @@ def _parse_json_body(request):
 
 
 def _check_limit(request):
-    """Return a 429 JSON response when an IP exceeds the API rate limit."""
+    # Return 429 if this IP hit the per-minute limit.
     if is_rate_limited('public_api', get_client_ip(request), limit=API_RATE_LIMIT, window_seconds=API_WINDOW_SECONDS):
         return JsonResponse(
             {'error': 'Rate limit exceeded. Max 60 requests per minute.'},

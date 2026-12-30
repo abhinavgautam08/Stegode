@@ -93,7 +93,7 @@ def toggle_meeting(request, code):
 
 @login_required
 def delete_meeting(request, code):
-    """Remove a hosted meeting from history (host or staff only)."""
+    # Remove a meeting from history (host or staff only).
     meeting = get_object_or_404(Meeting, code=code)
     if request.method == 'POST' and (request.user == meeting.host or request.user.is_staff):
         title = meeting.title
@@ -104,12 +104,9 @@ def delete_meeting(request, code):
 
 @login_required
 def signal_api(request, code):
-    """
-    Lightweight WebRTC signaling relay using LocMemCache (no Redis/Channels needed).
-
-    - GET  ?peer=<id> -> heartbeat, list active peers, and pop your pending signals
-    - POST JSON {action, peer, to?, data?} -> join, leave, or relay offer/answer/ice
-    """
+    # Cache-based WebRTC signaling relay (no Redis/Channels needed).
+    # GET  ?peer=<id> -> heartbeat, peer list, and pending signals
+    # POST JSON       -> join, leave, or forward offer/answer/ice
     get_object_or_404(Meeting, code=code)
 
     if request.method == 'GET':
