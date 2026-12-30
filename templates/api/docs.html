@@ -152,6 +152,31 @@ const me = await fetch("{{ base_url }}auth/me/", {
 console.log(me);</pre>
     </div>
 
+    <!-- ChatGPT & AI Plugins -->
+    <div class="mt-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+            <h2 class="text-lg font-bold text-white">ChatGPT &amp; AI <span class="edu-qld-hand-semibold text-orange-300">Plugins</span></h2>
+            <div class="flex items-center gap-4 text-xs">
+                <button type="button" data-copy="{{ request.scheme }}://{{ request.get_host }}/openapi.json" class="api-copy-btn text-slate-400 hover:text-white cursor-pointer">Copy OpenAPI URL</button>
+                <button type="button" data-copy="{{ request.scheme }}://{{ request.get_host }}/.well-known/ai-plugin.json" class="api-copy-btn text-slate-400 hover:text-white cursor-pointer">Copy Manifest URL</button>
+            </div>
+        </div>
+        <p class="text-xs text-slate-400 mb-3">
+            Import <code class="text-orange-300 font-mono">/openapi.json</code> into ChatGPT Custom GPT Actions, OpenWebUI, Dify, LangChain, or any OpenAPI 3.1 tool loader.
+            For write actions (like publishing posts), set Authentication to <strong>API Key → Bearer</strong> using a token from <a href="{% url 'accounts:tokens' %}" class="text-orange-300 hover:underline">/accounts/tokens/</a>.
+        </p>
+        <div class="space-y-1.5 text-xs font-mono text-slate-300">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-orange-300 font-bold">OPENAPI</span>
+                <a href="/openapi.json" target="_blank" rel="noopener" class="hover:text-white underline">{{ request.scheme }}://{{ request.get_host }}/openapi.json</a>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-orange-300 font-bold">MANIFEST</span>
+                <a href="/.well-known/ai-plugin.json" target="_blank" rel="noopener" class="hover:text-white underline">{{ request.scheme }}://{{ request.get_host }}/.well-known/ai-plugin.json</a>
+            </div>
+        </div>
+    </div>
+
     <!-- MCP server config -->
     <div class="mt-8">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-2">

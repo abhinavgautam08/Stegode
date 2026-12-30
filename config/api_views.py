@@ -298,3 +298,217 @@ def api_create_post(request):
         'privacy': post.privacy,
         'url': request.build_absolute_uri(f'/post/{post.slug}/'),
     }, status=201)
+
+
+def _with_cors(response):
+    response['Access-Control-Allow-Origin'] = '*'
+    response['Access-Control-Allow-Methods'] = 'GET, OPTIONS'
+    response['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
+    return response
+
+
+def api_openapi(request):
+    """Dynamic OpenAPI 3.1 schema for ChatGPT Actions and other AI platforms."""
+    if request.method == 'OPTIONS':
+        return _with_cors(JsonResponse({}))
+
+    origin = request.build_absolute_uri('/').rstrip('/')
+    schema = {
+        'openapi': '3.1.0',
+        'info': {
+            'title': 'Stegode API',
+            'version': '1.0.0',
+            'description': (
+                'Community developer platform API for Stegode — public stats, blog posts, '
+                'Dev Hub repositories, public user profiles, and authenticated post publishing.'
+            ),
+        },
+        'servers': [{'url': origin, 'description': 'Stegode server'}],
+        'components': {
+            'securitySchemes': {
+                'BearerAuth': {
+                    'type': 'http',
+                    'scheme': 'bearer',
+                    'description': 'Personal Access Token (stg_...) created at /accounts/tokens/.',
+                }
+            }
+        },
+        'paths': {
+            '/api/stats/': {
+                'get': {
+                    'operationId': 'getStats',
+                    'summary': 'Get public Stegode platform counts',
+                    'security': [],
+                    'responses': {
+                        '200': {
+                            'description': 'Public counts for posts, repos, members, and comments.',
+                            'content': {'application/json': {'schema': {'type': 'object'}}},
+                        }
+                    },
+                }
+            },
+            '/api/posts/': {
+                'get': {
+                    'operationId': 'listPosts',
+                    'summary': 'List or search latest public blog posts',
+                    'security': [],
+                    'parameters': [
+                        {
+                            'name': 'limit',
+                            'in': 'query',
+                            'required': False,
+                            'schema': {'type': 'integer', 'minimum': 1, 'maximum': 50, 'default': 10},
+                            'description': 'Maximum number of posts to return.',
+                        },
+                        {
+                            'name': 'q',
+                            'in': 'query',
+                            'required': False,
+                            'schema': {'type': 'string'},
+                            'description': 'Search keyword matching title or content.',
+                        },
+                    ],
+                    'responses': {
+                        '200': {
+                            'description': 'List of public blog posts.',
+                            'content': {'application/json': {'schema': {'type': 'object'}}},
+                        }
+                    },
+                }
+            },
+            '/api/posts/create/': {
+                'post': {
+                    'operationId': 'createPost',
+                    'summary': 'Publish a new blog post as the authenticated user',
+                    'security': [{'BearerAuth': []}],
+                    'requestBody': {
+                        'required': True,
+                        'content': {
+                            'application/json': {
+                                'schema': {
+                                    'type': 'object',
+                                    'required': ['title', 'content'],
+                                    'properties': {
+                                        'title': {'type': 'string', 'maxLength': 200},
+                                        'content': {'type': 'string'},
+                                        'privacy': {
+                                            'type': 'string',
+                                            'enum': ['public', 'private'],
+                                            'default': 'public',
+                                        },
+                                    },
+                                }
+                            }
+                        },
+                    },
+                    'responses': {
+                        '201': {
+                            'description': 'Created blog post.',
+                            'content': {'application/json': {'schema': {'type': 'object'}}},
+                        },
+                        '401': {'description': 'Missing or invalid Bearer token.'},
+                        '403': {'description': 'Read-only token cannot create posts.'},
+                    },
+                }
+            },
+            '/api/repos/': {
+                'get': {
+                    'operationId': 'listRepos',
+                    'summary': 'List or search public Dev Hub repositories',
+                    'security': [],
+                    'parameters': [
+                        {
+                            'name': 'limit',
+                            'in': 'query',
+                            'required': False,
+                            'schema': {'type': 'integer', 'minimum': 1, 'maximum': 50, 'default': 20},
+                            'description': 'Maximum number of repositories to return.',
+                        },
+                        {
+                            'name': 'q',
+                            'in': 'query',
+                            'required': False,
+                            'schema': {'type': 'string'},
+                            'description': 'Search keyword matching name, description, or language.',
+                        },
+                    ],
+                    'responses': {
+                        '200': {
+                            'description': 'List of public repositories.',
+                            'content': {'application/json': {'schema': {'type': 'object'}}},
+                        }
+                    },
+                }
+            },
+            '/api/users/{username}/': {
+                'get': {
+                    'operationId': 'getUserProfile',
+                    'summary': 'Get safe public profile fields for a username',
+                    'security': [],
+                    'parameters': [
+                        {
+                            'name': 'username',
+                            'in': 'path',
+                            'required': True,
+                            'schema': {'type': 'string'},
+                            'description': 'Stegode username.',
+                        }
+                    ],
+                    'responses': {
+                        '200': {
+                            'description': 'Public profile summary.',
+                            'content': {'application/json': {'schema': {'type': 'object'}}},
+                        },
+                        '404': {'description': 'User not found.'},
+                    },
+                }
+            },
+            '/api/auth/me/': {
+                'get': {
+                    'operationId': 'getMe',
+                    'summary': 'Get the authenticated user profile',
+                    'security': [{'BearerAuth': []}],
+                    'responses': {
+                        '200': {
+                            'description': 'Authenticated user info.',
+                            'content': {'application/json': {'schema': {'type': 'object'}}},
+                        },
+                        '401': {'description': 'Missing or invalid Bearer token.'},
+                    },
+                }
+            },
+        },
+    }
+    return _with_cors(JsonResponse(schema))
+
+
+def api_ai_plugin(request):
+    """AI plugin manifest for ChatGPT and OpenAPI-compatible AI platforms."""
+    if request.method == 'OPTIONS':
+        return _with_cors(JsonResponse({}))
+
+    origin = request.build_absolute_uri('/').rstrip('/')
+    manifest = {
+        'schema_version': 'v1',
+        'name_for_human': 'Stegode',
+        'name_for_model': 'stegode',
+        'description_for_human': 'Browse Stegode posts, Dev Hub repositories, stats, and profiles — or publish posts with your token.',
+        'description_for_model': (
+            'Use Stegode to read public platform stats, search blog posts, search Dev Hub repositories, '
+            'and look up public user profiles. With a Bearer Personal Access Token (stg_...), you can '
+            'also read the authenticated user profile and publish blog posts.'
+        ),
+        'auth': {
+            'type': 'user_http',
+            'authorization_type': 'bearer',
+        },
+        'api': {
+            'type': 'openapi',
+            'url': f'{origin}/openapi.json',
+            'is_user_authenticated': False,
+        },
+        'logo_url': 'https://github.com/abhinavgautam08.png?size=200',
+        'contact_email': 'abhinava8mar@gmail.com',
+        'legal_info_url': f'{origin}/api/',
+    }
+    return _with_cors(JsonResponse(manifest))

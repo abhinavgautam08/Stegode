@@ -20,6 +20,8 @@ urlpatterns = [
     path('meetings/', include('meetings.urls')),
     # Public & token-auth JSON API
     path('api/', api_views.api_docs, name='api_docs'),
+    path('openapi.json', api_views.api_openapi, name='api_openapi'),
+    path('.well-known/ai-plugin.json', api_views.api_ai_plugin, name='api_ai_plugin'),
     path('api/auth/login/', api_views.api_login, name='api_login'),
     path('api/auth/me/', api_views.api_me, name='api_me'),
     path('api/stats/', api_views.api_stats, name='api_stats'),
