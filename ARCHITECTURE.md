@@ -6,33 +6,43 @@ A quick map for contributors so you can find the right file in seconds.
 
 | App | URL Prefix | Models / Helpers | Responsibility |
 | --- | --- | --- | --- |
-| **`config`** | — | `settings.py`, `urls.py`, `wsgi.py`, `asgi.py`, `schema.py` | Root Django config, security headers, static/media routing, GraphQL |
-| **`accounts`** | `/accounts/` & `/<username>/` | `CustomUser`, `OTP`, `FriendRequest`, `Notification`, `SiteSettings` | Auth, GitHub OAuth, QR login, OTP password reset, 2FA, session logout, roles (`Super Admin → Admin → User`), live Admin theme/social links, IP middleware |
-| **`blog`** | `/` | `BlogPost`, `Comment`, `PostLike`, `SavedPost`, `templatetags/stegode_text.py` | Landing page, logged-in feed, search (`?q=`), Markdown/code blocks, `@mention` notifications, likes, bookmarks, ranked `/contributors/` page |
-| **`chat`** | `/chat/` | `Conversation`, `Message` | 1-to-1 messaging, 5 MB file/image attachments, online dot & typing indicator (`LocMemCache`), read receipts (`✓`/`✓✓`), 4s polling |
-| **`hub`** | `/hub/` | `Repository`, `RepoFile`, `Issue` | Public/private repos, full file CRUD (`create`/`edit`/`delete`), README previews, issues & labels |
-| **`meetings`** | `/meetings/` | `Meeting` | Meeting room codes, scheduling, browser camera/mic/screen-share preview |
+| **`config`** | `/api/` & root | `settings.py`, `urls.py`, `wsgi.py`, `asgi.py`, `schema.py`, `api_views.py` | Root Django config, optional Postgres/Redis setup, Public & Bearer-token JSON API, GraphQL |
+| **`accounts`** | `/accounts/` & `/<username>/` | `CustomUser`, `OTP`, `FriendRequest`, `Notification`, `SiteSettings`, `TeamMember` | GitHub-only auth, QR login + device-aware scanner, 2FA, OTP reset, roles (`Super Admin → Admin → User`), live Admin theme & footer branding, Team Management, friends search, IP middleware |
+| **`blog`** | `/` | `BlogPost`, `Comment`, `PostLike`, `SavedPost`, `templatetags/stegode_text.py` | Curved-text hero, minimal feed, search (`?q=`), Markdown/code blocks, `@mention` notifications, ranked `/contributors/` leaderboard |
+| **`chat`** | `/chat/` | `Conversation`, `Message` | Container-free 1-to-1 messaging, 5 MB file/image attachments, Redis/cache online dot & typing indicator, read receipts (`✓`/`✓✓`), single-query inbox |
+| **`hub`** | `/hub/` | `Repository`, `RepoFile`, `Issue`, `PullRequest`, `PRComment` | Public/private repos, file CRUD, PRs with `difflib` diff viewer, review comments & merge, issues & labels |
+| **`meetings`** | `/meetings/` | `Meeting` | Meeting rooms, multi-user WebRTC signaling relay (`/meetings/<code>/signal/`), screen share, delete history |
 | **`utils`** | — | `image_utils.py`, `encryption.py`, `rate_limit.py` | WebP image conversion, Fernet text encryption (`enc:` prefix), cache-based rate limiter |
 
-## 2. Frontend & Design System
+## 2. Database & Cache Layer
 
-- **Prebuilt Tailwind CSS (`static/css/tailwind.css`)**: Compiled from `tailwind.config.js` + `static/css/tailwind-input.css` via `npx tailwindcss@3 ... --minify` (no CDN warning, fast page loads).
-- **Main site (`templates/base.html`)**: Matte charcoal & warm orange styling (`static/css/liquid-glass.css`), live `SiteSettings` CSS overrides (`#sg-dynamic-theme`), `Zeyada` logo, `Edu QLD Hand` accents, blueprint frame lines (`.sg-frame-band`), **Signal Type** animation, global **`Ctrl+K` Command Palette**, and dynamic favicon.
-- **Django Admin (`templates/admin/`)**: Matte charcoal login (with QR Login link), compact dashboard, and singleton `SiteSettings` form for **Super Admins** only.
-- **Profile Badges**: **Super Admin** = white tick (`#f8fafc`), **Admin** = green tick (`#4ade80`), **User** = blue tick (`#60a5fa`), plus hexagonal `</>` GitHub contributor badge.
+- **Database (`config/settings.py`):**
+  - If **`DATABASE_URL`** is set → **Neon PostgreSQL** (`django.db.backends.postgresql`, `psycopg[binary]`, `CONN_MAX_AGE=60`, SSL query params preserved).
+  - Otherwise → local **SQLite** (`DATA_DIR/db.sqlite3`).
+- **Cache & Real-Time Relay (`config/settings.py`):**
+  - If **`REDIS_URL`** is set → **Upstash Redis** via Django 5.2's built-in `RedisCache` (`rediss://` TLS, `KEY_PREFIX='stegode'`).
+  - Otherwise → **`LocMemCache`** (zero setup for local dev).
+  - Stores: rate limits, QR login tokens, chat online/typing presence, WebRTC peer heartbeats & signal inboxes, landing stats, unread notification counts, and `SiteSettings`.
 
-## 3. Security, Privacy & Performance
+## 3. Frontend & Design System
 
-- **Auth Lockdown**: `post_detail`, all `hub/*` views, `user_profile_by_username`, `chat/*`, and `meetings/*` require `@login_required`; guest `/?q=` search never exposes member records.
-- **Encryption at Rest**: `CustomUser.set_totp_secret()` / `get_totp_secret()` encrypt 2FA secrets with Fernet (`utils/encryption.py`), keeping backward compatibility for older plain-text values.
-- **OTP & Rate Limiting**: `OTP.generate_otp()` uses `secrets.choice`; `utils/rate_limit.py` throttles login, 2FA, QR login, OTP resend, and password reset using `LocMemCache`.
-- **Sessions & Cookies**: `HttpOnly`, `SameSite=Lax`, 7-day expiry, production HTTPS/HSTS flags, plus `POST /accounts/sessions/logout-others/` to revoke other devices.
-- **Performance on Embarko**: `GZipMiddleware`, `WhiteNoise` 7-day caching, `LocMemCache` for landing stats / unread counts / chat presence / rate limits, single-worker low-RAM Gunicorn (`start.sh`), and polling paused when `document.hidden`.
-- **Owner Protection**: `.github/CODEOWNERS` protects `accounts/`, `utils/encryption.py`, `config/`, `templates/admin/`, `.github/`, Docker/deploy files, `requirements.txt`, and `embarko.json`.
+- **Prebuilt Tailwind CSS (`static/css/tailwind.css`)**: Compiled from `tailwind.config.js` + `static/css/tailwind-input.css` via `npx tailwindcss@3 ... --minify` (tiny ~29.5 kB bundle, zero CDN warning).
+- **Main site (`templates/base.html`)**: Seamless matte charcoal layout (`static/css/liquid-glass.css`), live `SiteSettings` overrides (`#sg-dynamic-theme`), **cursor-revealed outlined footer wordmark**, `Zeyada` logo, `Edu QLD Hand` accents, **Signal Type** animation, global **`Ctrl+K` Command Palette**, and Open Graph / Twitter share cards.
+- **Avatars & Contributor Stats**: Live GitHub CDN avatars (`https://github.com/<username>.png`) with clean initial fallback everywhere (zero local `media/` avatar bloat); compact right-side **year commit heatmap** cached 30 min in `sessionStorage` on both `/accounts/profile/` and `/<username>/`.
+- **Profile Badges**: **Super Admin** = white tick (`#f8fafc`), **Admin** = green tick (`#4ade80`), **User** = blue tick (`#60a5fa`), plus hexagonal `</>` contributor badge.
+- **QR Scanner (`templates/accounts/qr_scan.html`)**: Auto-detects mobile (camera-first via native `BarcodeDetector` + `html5-qrcode` fallback) vs. desktop (paste-first).
 
-## 4. Testing, CI/CD & Deployment
+## 4. Security, Performance & Access Control
 
-- **Automated Tests**: `python manage.py test accounts hub blog` runs **13 tests** covering role hierarchy, auth lockdown, encryption, rate limiting, OTPs, Hub CRUD/privacy, XSS-safe Markdown, and `@mention` notifications.
-- **`.github/workflows/ci.yml`**: Runs `manage.py check` and `makemigrations --check --dry-run` on every PR and push to `main`.
-- **`.github/workflows/deploy-embarko.yml`**: Builds `embarko.json` from `secrets.EMBARKO_APP_ID`, collects static files, packages the app, and deploys to **https://stegode.embarko.app/** using `secrets.EMBARKO_DEPLOY_TOKEN` (scheduled 4×/day IST + manual trigger).
-- **`compose.yaml` & `Dockerfile`**: Local Docker Compose with live code bind mount (`runserver`) and production container image (`gunicorn config.wsgi:application`).
+- **Public vs. Private:** Guests can read public posts, public repos, public profiles (email/phone hidden), `/contributors/`, `/about/`, `/contact/`, and `/api/`. Private data and write actions require `@login_required` or `Bearer` token auth.
+- **Encryption at Rest:** `CustomUser.set_totp_secret()` / `get_totp_secret()` encrypt 2FA secrets with Fernet (`utils/encryption.py`).
+- **Rate Limiting & Sessions:** `utils/rate_limit.py` protects auth, 2FA, QR, OTP, and `/api/` endpoints. Cookies use `HttpOnly`, `SameSite=Lax`, and HTTPS/HSTS flags in production; `POST /accounts/sessions/logout-others/` revokes other active sessions in chunked batches.
+- **Query & Asset Efficiency:** Single-query chat inbox (`Subquery` + `OuterRef` + `Count`), chunked session iteration (`.iterator(chunk_size=200)`), `GZipMiddleware`, 7-day WhiteNoise static caching, and polling paused when `document.hidden`.
+- **Owner Protection:** `.github/CODEOWNERS` protects `accounts/`, `utils/encryption.py`, `config/`, `templates/admin/`, `.github/`, Docker/deploy files, `requirements.txt`, and `embarko.json`.
+
+## 5. Testing, CI/CD & Deployment
+
+- **Automated Tests:** `python manage.py test accounts hub blog` runs **13 tests** covering role hierarchy, public/private access, encryption, rate limiting, OTPs, Hub CRUD/privacy, XSS-safe Markdown, and `@mention` notifications.
+- **`.github/workflows/ci.yml`:** Runs `manage.py check` and `makemigrations --check --dry-run` on every PR and push to `main`.
+- **`.github/workflows/deploy-embarko.yml`:** Generates `embarko.json` from `secrets.EMBARKO_APP_ID`, collects static files, packages the app, and deploys to **https://stegode.embarko.app/** twice daily (`12:00 PM` & `6:00 PM IST`) using `secrets.EMBARKO_DEPLOY_TOKEN`.
+- **`compose.yaml` & `Dockerfile`:** Local Docker Compose with live bind mount and production Gunicorn container image.

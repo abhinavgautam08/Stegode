@@ -8,7 +8,7 @@ A plain-English guide to every **Data Structure & Algorithm (DSA)** concept actu
 
 | DSA Concept | Simple Meaning | Where It's Used in Stegode | Time Complexity |
 | --- | --- | --- | --- |
-| **Hash Map (`dict` / Cache)** | Label → value lookup box | `LocMemCache` for rate limits (`utils/rate_limit.py`), QR login (`accounts/views.py`), chat online/typing status (`chat/views.py`), site settings (`accounts/models.py`) | **O(1)** average |
+| **Hash Map (`dict` / Redis Cache)** | Label → value lookup box | **Upstash Redis** (`REDIS_URL`) or `LocMemCache` for rate limits (`utils/rate_limit.py`), QR login (`accounts/views.py`), chat online/typing status (`chat/views.py`), WebRTC signaling (`meetings/views.py`), site settings (`accounts/models.py`) | **O(1)** average |
 | **Hash Set (`set`)** | Bag of unique items for instant "is it inside?" checks | Excluding friends/pending requests in search & deduplicating `@mentions` (`blog/views.py`) | **O(1)** lookup |
 | **Sorted Cursor / Filter** | Ask only for items newer than the last ID you saw | Chat polling `?after=<last_id>` (`chat/views.py`) | **O(log n + k)** |
 | **Sliding Window / Fixed Window Counter** | Count tries inside a time window, block if too high | Login, 2FA, QR, and OTP rate limiting (`utils/rate_limit.py`) | **O(1)** |
@@ -18,6 +18,10 @@ A plain-English guide to every **Data Structure & Algorithm (DSA)** concept actu
 | **Cryptographic Hashing (`SHA-256`)** | Turn any text into a fixed 32-byte fingerprint | Building a Fernet encryption key from `SECRET_KEY` (`utils/encryption.py`) | **O(n)** |
 | **Database Index + Canonical Ordering** | Always store pairs in `(small_id, big_id)` order so duplicates can't exist | 1-to-1 chat room lookup (`Conversation.get_or_create_between` in `chat/models.py`) | **O(log n)** |
 | **Client-Side Array Filtering** | Loop through a tiny list in the browser as you type | `Ctrl+K` Command Palette (`templates/base.html`) & Contributors leaderboard sort/filter (`templates/blog/contributors.html`) | **O(n)** / **O(n log n)** |
+| **Subquery + Aggregation** | Combine multiple counts/lookups into 1 SQL query instead of a loop | Chat inbox (`chat/views.py` `inbox`) eliminating `2N+1` queries | **O(1)** queries |
+| **Chunked Streaming (`iterator`)** | Process large tables in small fixed batches to save RAM | `logout_other_sessions` & session counter (`accounts/views.py`) | **O(1)** RAM |
+| **Unified Diff (`difflib`)** | Compare old and new file lines to show `+` / `-` changes | Hub Pull Requests diff viewer (`hub/views.py` `pr_detail`) | **O(n + m)** typical |
+| **Bucket Counting (Date Hash Map)** | Count how many commits happened on each `YYYY-MM-DD` date | Year commit heatmap (`templates/accounts/profile.html` & `public_profile.html`) | **O(n)** |
 
 ---
 
@@ -29,6 +33,7 @@ Think of a **Hash Map** like a locker room: if you know the locker number (the *
 - **QR Login (`accounts/views.py`):** Each QR code gets a secret random token key (`qr_login:<token>`) pointing to `{'status': 'pending', 'user_id': None}`. Checking or claiming it takes **O(1)** time, and we delete it right after use so it works only once.
 - **Online & Typing Status (`chat/views.py`):** Instead of writing to the database every second, we save tiny expiring keys (`chat_online:<user_id>` for 60s, `chat_typing:<convo_id>:<user_id>` for 5s).
 - **Rate Limiter (`utils/rate_limit.py`):** Stores `rl:<bucket>:<ip> -> count`. One lookup tells us if a bot is spamming login or OTPs.
+- **WebRTC Signaling Relay (`meetings/views.py`):** Keeps active peers (`meeting_peers:<code>`) and pending offer/answer/ICE queues (`meeting_inbox:<code>:<peer>`) in Redis/cache with short 30s TTLs — zero database writes.
 
 ### 2. Hash Set (`set`) — Instant **O(1)** Duplicate & Membership Check
 Checking `if x in my_list` scans item by item (**O(n)**). Checking `if x in my_set` jumps straight to the answer (**O(1)**).
