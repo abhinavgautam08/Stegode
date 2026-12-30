@@ -30,12 +30,9 @@
                 {% for request in received_requests %}
                 <div class="border-b border-white/10 py-4 flex flex-col justify-between gap-3">
                     <div class="flex items-center gap-4">
-                        <div class="w-14 h-14 rounded-full overflow-hidden border-2 border-white/25 flex-shrink-0">
-                            {% if request.sender.profile_picture %}
-                            <img src="{{ request.sender.profile_picture.url }}" alt="{{ request.sender.username }}" class="w-full h-full object-cover" loading="lazy">
-                            {% else %}
-                            <img src="/static/img/default-profile.png" alt="{{ request.sender.username }}" class="w-full h-full object-cover" loading="lazy">
-                            {% endif %}
+                        <div class="w-14 h-14 rounded-full overflow-hidden border border-white/15 bg-[#16171d] flex-shrink-0 flex items-center justify-center">
+                            <img src="https://github.com/{{ request.sender.username }}.png?size=96" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" alt="{{ request.sender.username }}" class="w-full h-full object-cover" loading="lazy">
+                            <span class="hidden w-full h-full items-center justify-center text-lg font-bold text-orange-300 uppercase">{{ request.sender.username|slice:":1" }}</span>
                         </div>
                         <div class="min-w-0">
                             <h5 class="text-lg font-semibold text-white truncate">{{ request.sender.full_name }}</h5>
@@ -72,12 +69,9 @@
                 {% for request in sent_requests %}
                 <div class="border-b border-white/10 py-4 flex flex-col justify-between gap-3">
                     <div class="flex items-center gap-4">
-                        <div class="w-14 h-14 rounded-full overflow-hidden border-2 border-white/25 flex-shrink-0">
-                            {% if request.receiver.profile_picture %}
-                            <img src="{{ request.receiver.profile_picture.url }}" alt="{{ request.receiver.username }}" class="w-full h-full object-cover" loading="lazy">
-                            {% else %}
-                            <img src="/static/img/default-profile.png" alt="{{ request.receiver.username }}" class="w-full h-full object-cover" loading="lazy">
-                            {% endif %}
+                        <div class="w-14 h-14 rounded-full overflow-hidden border border-white/15 bg-[#16171d] flex-shrink-0 flex items-center justify-center">
+                            <img src="https://github.com/{{ request.receiver.username }}.png?size=96" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" alt="{{ request.receiver.username }}" class="w-full h-full object-cover" loading="lazy">
+                            <span class="hidden w-full h-full items-center justify-center text-lg font-bold text-orange-300 uppercase">{{ request.receiver.username|slice:":1" }}</span>
                         </div>
                         <div class="min-w-0">
                             <h5 class="text-lg font-semibold text-white truncate">{{ request.receiver.full_name }}</h5>

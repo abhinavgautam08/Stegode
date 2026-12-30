@@ -322,9 +322,6 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 <!-- Brand -->
                 <div>
-                    <a href="{% url 'blog:home' %}" class="zeyada-regular inline-block text-3xl leading-none font-normal tracking-wide text-orange-300 mb-2">
-                        Stegode
-                    </a>
                     <p class="text-sm text-slate-300/80 leading-relaxed">
                         {{ site_settings.footer_tagline|default:"Code, share, connect, and meet — all in one workspace." }}
                     </p>
@@ -367,19 +364,19 @@
                         </div>
                     </div>
                     {% endif %}
-                    <p class="text-xs text-slate-400 mt-2">
+                    <p class="hidden lg:block text-xs text-slate-400 mt-2">
                         Tip: Press <kbd class="px-1.5 py-0.5 text-[11px] bg-white/10 border border-white/20 rounded">Ctrl+K</kbd> anytime to search.
                     </p>
                 </div>
             </div>
             {% endif %}
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 {% if not user.is_authenticated %}mt-4{% endif %}">
-                <div class="flex items-center gap-2 whitespace-nowrap">
+            <div class="flex flex-row items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-400 whitespace-nowrap {% if not user.is_authenticated %}mt-4{% endif %}">
+                <div class="flex items-center gap-1.5 sm:gap-2">
                     <span>&copy; {% now "Y" %} Stegode</span>
                     <span class="text-slate-600" aria-hidden="true">&middot;</span>
                     <a href="https://github.com/abhinavgautam08/Stegode/blob/main/LICENSE" target="_blank" rel="noopener" class="hover:text-orange-300 transition">License</a>
                 </div>
-                <span class="whitespace-nowrap">
+                <span>
                     Built by <a href="https://x.com/abhinavgautam08" target="_blank" rel="noopener" class="text-orange-300 hover:underline">Abhinav Adarsh</a>
                 </span>
             </div>

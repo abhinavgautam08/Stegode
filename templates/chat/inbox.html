@@ -19,7 +19,7 @@
                 {% for item in convo_items %}
                 <a href="{% url 'chat:conversation_detail' item.conversation.pk %}" class="block border-b border-white/10 py-3.5 flex items-center justify-between gap-4">
                     <div class="flex items-center gap-3.5 min-w-0">
-                        <img src="{% if item.other.profile_picture %}{{ item.other.profile_picture.url }}{% else %}/static/img/default-profile.png{% endif %}" alt="{{ item.other.username }}" class="w-12 h-12 rounded-full object-cover border border-white/25 flex-shrink-0">
+                        <img src="https://github.com/{{ item.other.username }}.png?size=96" onerror="this.style.display='none';" alt="{{ item.other.username }}" class="w-12 h-12 rounded-full object-cover border border-white/15 flex-shrink-0">
                         <div class="min-w-0">
                             <p class="font-semibold text-white truncate">{{ item.other.full_name|default:item.other.username }}</p>
                             <p class="text-xs text-slate-300/80 truncate">
@@ -57,7 +57,7 @@
                     {% for friend in friends %}
                     <a href="{% url 'chat:start_conversation' friend.username %}" class="flex items-center justify-between gap-3 p-2 rounded-md hover:bg-white/10 transition">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <img src="{% if friend.profile_picture %}{{ friend.profile_picture.url }}{% else %}/static/img/default-profile.png{% endif %}" alt="{{ friend.username }}" class="w-9 h-9 rounded-full object-cover border border-white/20 flex-shrink-0">
+                            <img src="https://github.com/{{ friend.username }}.png?size=72" onerror="this.style.display='none';" alt="{{ friend.username }}" class="w-9 h-9 rounded-full object-cover border border-white/15 flex-shrink-0">
                             <span class="text-sm text-white truncate">{{ friend.full_name|default:friend.username }}</span>
                         </div>
                         <i class="bi bi-chat-left-text text-orange-300 text-sm"></i>
