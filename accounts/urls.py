@@ -48,6 +48,7 @@ urlpatterns = [
     path('sessions/logout-others/', views.logout_other_sessions, name='logout_other_sessions'),
 
     # Personal Access Tokens (API & MCP)
+    path('tokens/', views.tokens_view, name='tokens'),
     path('tokens/create/', views.create_api_token, name='create_api_token'),
     path('tokens/<int:token_id>/revoke/', views.revoke_api_token, name='revoke_api_token'),
 

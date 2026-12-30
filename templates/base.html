@@ -204,6 +204,7 @@
                         <li><a class="flex items-center justify-between px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:notifications' %}"><span class="flex items-center gap-2.5"><i class="bi bi-bell text-orange-300 w-4 text-center"></i>Notifications</span>{% if unread_notifications_count %}<span class="text-[11px] text-orange-300 font-bold">{{ unread_notifications_count }}</span>{% endif %}</a></li>
                         <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'blog:saved_posts' %}"><i class="bi bi-bookmark text-orange-300 w-4 text-center"></i>Saved Posts</a></li>
                         <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:my_friends' %}"><i class="bi bi-people text-orange-300 w-4 text-center"></i>My Friends</a></li>
+                        <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:tokens' %}"><i class="bi bi-key text-orange-300 w-4 text-center"></i>API &amp; MCP Tokens</a></li>
                         {% if user.is_staff %}
                         <li class="my-1 border-t border-white/10"></li>
                         <li><a class="flex items-center gap-2.5 px-3.5 py-1.5 text-slate-200 hover:bg-white/5 hover:text-orange-300" href="{% url 'accounts:team_dashboard' %}"><i class="bi bi-diagram-3 text-orange-300 w-4 text-center"></i>Team &amp; Contributors</a></li>
@@ -251,6 +252,7 @@
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'meetings:index' %}"><i class="bi bi-camera-video text-orange-300 w-4 text-center"></i>Meetings</a></li>
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'blog:saved_posts' %}"><i class="bi bi-bookmark text-orange-300 w-4 text-center"></i>Saved Posts</a></li>
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'accounts:my_friends' %}"><i class="bi bi-people text-orange-300 w-4 text-center"></i>My Friends</a></li>
+                <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'accounts:tokens' %}"><i class="bi bi-key text-orange-300 w-4 text-center"></i>API &amp; MCP Tokens</a></li>
                 {% if user.is_staff %}
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'accounts:team_dashboard' %}"><i class="bi bi-diagram-3 text-orange-300 w-4 text-center"></i>Team &amp; Contributors</a></li>
                 <li><a class="flex items-center gap-2.5 px-3 py-2 text-slate-200 hover:bg-white/5 rounded-md w-full" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock text-orange-300 w-4 text-center"></i>Admin Panel</a></li>
@@ -558,6 +560,7 @@
                 <li><a href="{% url 'accounts:qr_scan' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-qr-code-scan text-orange-300 w-4 text-center"></i><span>Scan QR Login</span></a></li>
                 <li><a href="{% url 'accounts:friend_requests' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-person-plus text-orange-300 w-4 text-center"></i><span>Friend Requests</span></a></li>
                 <li><a href="{% url 'accounts:notifications' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-bell text-orange-300 w-4 text-center"></i><span>Notifications</span></a></li>
+                <li><a href="{% url 'accounts:tokens' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-key text-orange-300 w-4 text-center"></i><span>API &amp; MCP Tokens</span></a></li>
                 {% if user.is_staff %}
                 <li><a href="{% url 'accounts:team_dashboard' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-diagram-3 text-orange-300 w-4 text-center"></i><span>Team &amp; Contributors</span></a></li>
                 <li><a href="{% url 'admin:index' %}" class="cmd-item flex items-center gap-3 px-4 py-2 text-slate-200 hover:bg-white/5"><i class="bi bi-shield-lock text-orange-300 w-4 text-center"></i><span>Admin Panel</span></a></li>

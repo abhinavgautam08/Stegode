@@ -110,8 +110,6 @@ def profile(request):
         'is_contributor': bool(contributor_info),
         'contributor_commits': contributor_info.get('contributions', 0) if contributor_info else 0,
         'other_sessions_count': other_sessions_count,
-        'api_tokens': user.api_tokens.all(),
-        'new_api_token': request.session.pop('new_api_token', None),
     }
     return render(request, 'accounts/profile.html', context)
 
@@ -506,19 +504,28 @@ def logout_other_sessions(request):
 
 
 @login_required
+def tokens_view(request):
+    """Manage Personal Access Tokens for API & MCP clients."""
+    return render(request, 'accounts/tokens.html', {
+        'api_tokens': request.user.api_tokens.all(),
+        'new_api_token': request.session.pop('new_api_token', None),
+    })
+
+
+@login_required
 def create_api_token(request):
     """Create a hashed Personal Access Token for API & MCP clients."""
     if request.method != 'POST':
-        return redirect('accounts:profile')
+        return redirect('accounts:tokens')
     name = request.POST.get('name', '').strip()
     scope = request.POST.get('scope', 'write')
     if not name:
         messages.error(request, 'Token name is required.')
-        return redirect('accounts:profile')
+        return redirect('accounts:tokens')
     _, raw_token = PersonalAccessToken.create_for_user(request.user, name, scope=scope)
     request.session['new_api_token'] = raw_token
     messages.success(request, 'Token created! Copy it now — it will not be shown again.')
-    return redirect('accounts:profile')
+    return redirect('accounts:tokens')
 
 
 @login_required
@@ -528,7 +535,7 @@ def revoke_api_token(request, token_id):
         deleted, _ = PersonalAccessToken.objects.filter(pk=token_id, user=request.user).delete()
         if deleted:
             messages.success(request, 'Token revoked.')
-    return redirect('accounts:profile')
+    return redirect('accounts:tokens')
 
 
 @login_required
