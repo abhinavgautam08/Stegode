@@ -27,9 +27,12 @@ from accounts.models import CustomUser, FriendRequest, Notification
 
 from django.utils import timezone
 import datetime
+from math import ceil
 import re
 
 MENTION_USERNAME_RE = re.compile(r'(?<![\w/])@([A-Za-z0-9_.-]{2,40})')
+
+READING_WORDS_PER_MINUTE = 200
 
 def home(request):
     # Show public posts or all posts for the logged-in user (select_related + .only() avoids N+1 and heavy columns)
@@ -146,8 +149,10 @@ def post_detail(request, slug):
     else:
         form = CommentForm()
     
+    reading_minutes = ceil(len(post.content.split()) / READING_WORDS_PER_MINUTE)
     context = {
         'post': post,
+        'reading_minutes': reading_minutes,
         'comments': comments,
         'form': form,
         'likes_count': likes_count,
