@@ -822,3 +822,52 @@ button:hover .bi-github {
     -webkit-mask-image: radial-gradient(circle 160px at var(--mx, 50%) var(--my, 50%), #000 0%, transparent 72%);
     mask-image: radial-gradient(circle 160px at var(--mx, 50%) var(--my, 50%), #000 0%, transparent 72%);
 }
+
+/* Compact contributor commit heatmap */
+.sg-profile-info-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+.sg-hm-wrap {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+.sg-hm-days {
+    display: grid;
+    grid-template-rows: repeat(7, 7px);
+    gap: 2px;
+    padding-top: 16px;
+    font-size: 8px;
+    line-height: 7px;
+    color: #64748b;
+}
+.sg-hm-months {
+    display: flex;
+    justify-content: space-between;
+    width: 475px;
+    font-size: 8px;
+    line-height: 12px;
+    margin-bottom: 4px;
+    color: #64748b;
+}
+.sg-heatmap-grid {
+    display: grid;
+    grid-template-rows: repeat(7, 7px);
+    grid-auto-flow: column;
+    grid-auto-columns: 7px;
+    gap: 2px;
+}
+.sg-hm-cell {
+    width: 7px;
+    height: 7px;
+    border-radius: 1.5px;
+    background: rgba(255, 255, 255, 0.06);
+}
+.sg-hm-l1 { background: color-mix(in srgb, var(--lg-accent, #4ade80) 28%, #16171d); }
+.sg-hm-l2 { background: color-mix(in srgb, var(--lg-accent, #4ade80) 52%, #16171d); }
+.sg-hm-l3 { background: color-mix(in srgb, var(--lg-accent, #4ade80) 76%, #16171d); }
+.sg-hm-l4 { background: var(--lg-accent, #4ade80); }

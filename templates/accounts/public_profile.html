@@ -41,24 +41,64 @@
                     {% endif %}
                 </div>
                 <p class="text-orange-300 text-lg mb-3">@{{ profile_user.username }}</p>
-                <div class="space-y-1 text-sm text-slate-200/90">
-                    {% if request.user.is_authenticated %}
-                    <p><strong class="text-white">Email:</strong> {{ profile_user.email }}</p>
-                    {% if not profile_user.phone_privacy and profile_user.phone %}
-                    <p><strong class="text-white">Phone:</strong> {{ profile_user.phone }}</p>
+                <div class="sg-profile-info-row">
+                    <div>
+                        <div class="space-y-1 text-sm text-slate-200/90">
+                            {% if request.user.is_authenticated %}
+                            <p><strong class="text-white">Email:</strong> {{ profile_user.email }}</p>
+                            {% if not profile_user.phone_privacy and profile_user.phone %}
+                            <p><strong class="text-white">Phone:</strong> {{ profile_user.phone }}</p>
+                            {% endif %}
+                            {% endif %}
+                            <p><strong class="text-white">Joined:</strong> {{ profile_user.date_joined|date:"F j, Y" }}</p>
+                        </div>
+                        {% if profile_user.social_links %}
+                        <div class="mt-3 flex flex-wrap items-center justify-center md:justify-start gap-4">
+                            {% for social in profile_user.social_links %}
+                            <a href="{{ social.url }}" target="_blank" rel="noopener" title="{{ social.name }}" aria-label="{{ social.name }}" class="text-slate-300 hover:text-orange-300 text-lg transition-colors">
+                                <i class="bi {{ social.icon }}"></i>
+                            </a>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if is_contributor %}
+                    <!-- Compact commit heatmap (right side) -->
+                    <div id="commitHeatmapSection" class="flex-shrink-0 text-left" data-gh-user="{{ profile_user.username }}">
+                        <p id="hmHeadline" class="text-xs font-semibold text-white mb-0.5">
+                            Loading commits on <span class="text-orange-300">Stegode</span>...
+                        </p>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[10px] text-slate-400 mb-2">
+                            <span id="hmBusiest"></span>
+                            <span id="hmAverage"></span>
+                        </div>
+                        <div class="overflow-x-auto pb-1">
+                            <div class="sg-hm-wrap">
+                                <div class="sg-hm-days">
+                                    <span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span>
+                                </div>
+                                <div>
+                                    <div id="hmMonths" class="sg-hm-months">
+                                        <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
+                                        <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+                                    </div>
+                                    <div id="hmGrid" class="sg-heatmap-grid"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-[9px] text-slate-500 mt-1">
+                            <span>0</span>
+                            <span class="sg-hm-cell"></span>
+                            <span class="sg-hm-cell sg-hm-l1"></span>
+                            <span class="sg-hm-cell sg-hm-l2"></span>
+                            <span class="sg-hm-cell sg-hm-l3"></span>
+                            <span class="sg-hm-cell sg-hm-l4"></span>
+                            <span id="hmLegendMax">commits/day</span>
+                        </div>
+                    </div>
                     {% endif %}
-                    {% endif %}
-                    <p><strong class="text-white">Joined:</strong> {{ profile_user.date_joined|date:"F j, Y" }}</p>
                 </div>
-                {% if profile_user.social_links %}
-                <div class="mt-3 flex flex-wrap items-center justify-center md:justify-start gap-4">
-                    {% for social in profile_user.social_links %}
-                    <a href="{{ social.url }}" target="_blank" rel="noopener" title="{{ social.name }}" aria-label="{{ social.name }}" class="text-slate-300 hover:text-orange-300 text-lg transition-colors">
-                        <i class="bi {{ social.icon }}"></i>
-                    </a>
-                    {% endfor %}
-                </div>
-                {% endif %}
 
                 {% if request.user.is_authenticated and not is_own_profile %}
                 <div class="mt-6 flex flex-wrap justify-center md:justify-start gap-3">
@@ -155,6 +195,93 @@
                 }
             });
         });
+        // Load contributor commit heatmap (cached 30 min)
+        const hmSection = document.getElementById('commitHeatmapSection');
+        if (hmSection) {
+            const ghUser = hmSection.dataset.ghUser;
+            const grid = document.getElementById('hmGrid');
+            const headline = document.getElementById('hmHeadline');
+            const busiestEl = document.getElementById('hmBusiest');
+            const avgEl = document.getElementById('hmAverage');
+            const legendMax = document.getElementById('hmLegendMax');
+            const year = new Date().getFullYear();
+            const cacheKey = `sg_hm_${ghUser}_${year}`;
+
+            function renderHeatmap(countsByDay) {
+                const start = new Date(year, 0, 1);
+                const end = new Date(year, 11, 31);
+                const startPad = start.getDay();
+                const cells = [];
+                let total = 0;
+                let maxDay = 0;
+                let maxDate = '';
+
+                for (let i = 0; i < startPad; i++) {
+                    const pad = document.createElement('span');
+                    pad.className = 'w-[7px] h-[7px]';
+                    cells.push(pad);
+                }
+
+                for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+                    const iso = d.toISOString().slice(0, 10);
+                    const c = countsByDay[iso] || 0;
+                    total += c;
+                    if (c > maxDay) { maxDay = c; maxDate = iso; }
+                    const cell = document.createElement('span');
+                    cell.className = 'sg-hm-cell';
+                    cell.title = `${iso}: ${c} commit${c === 1 ? '' : 's'}`;
+                    cells.push(cell);
+                }
+
+                grid.innerHTML = '';
+                cells.forEach(el => grid.appendChild(el));
+
+                if (maxDay > 0) {
+                    grid.querySelectorAll('.sg-hm-cell').forEach(el => {
+                        const m = el.title.match(/: (\d+) commit/);
+                        const c = m ? parseInt(m[1], 10) : 0;
+                        if (c > 0) {
+                            const r = c / maxDay;
+                            el.classList.add(r > 0.75 ? 'sg-hm-l4' : r > 0.5 ? 'sg-hm-l3' : r > 0.25 ? 'sg-hm-l2' : 'sg-hm-l1');
+                        }
+                    });
+                }
+
+                headline.textContent = `${total.toLocaleString()} commit${total === 1 ? '' : 's'} shipped on Stegode in ${year}.`;
+                if (maxDate) {
+                    const nice = new Date(maxDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+                    busiestEl.innerHTML = `Busiest day <strong class="text-white ml-1">${nice}, ${maxDay} commit${maxDay === 1 ? '' : 's'}</strong>`;
+                }
+                const weeks = Math.max(1, Math.ceil(((new Date() - start) / 86400000 + 1) / 7));
+                avgEl.innerHTML = `Average <strong class="text-white ml-1">${(total / weeks).toFixed(1)} commits a week</strong>`;
+                legendMax.textContent = `${maxDay}+ commits a day`;
+            }
+
+            try {
+                const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+                if (cached && Date.now() - cached.ts < 30 * 60 * 1000) {
+                    renderHeatmap(cached.data);
+                } else {
+                    fetch(`https://api.github.com/repos/abhinavgautam08/Stegode/commits?author=${encodeURIComponent(ghUser)}&since=${year}-01-01T00:00:00Z&per_page=100`)
+                        .then(r => r.ok ? r.json() : [])
+                        .then(commits => {
+                            const counts = {};
+                            if (Array.isArray(commits)) {
+                                commits.forEach(item => {
+                                    const dt = item && item.commit && item.commit.author && item.commit.author.date;
+                                    if (dt) {
+                                        const day = dt.slice(0, 10);
+                                        counts[day] = (counts[day] || 0) + 1;
+                                    }
+                                });
+                            }
+                            sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: counts }));
+                            renderHeatmap(counts);
+                        })
+                        .catch(() => { headline.textContent = 'Commit activity unavailable right now.'; });
+                }
+            } catch (e) {}
+        }
     });
 </script>
 {% endblock %}
