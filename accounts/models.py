@@ -137,10 +137,15 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         # Save the instance
         super().save(*args, **kwargs)
 
-        # Delete old profile picture after saving the new one, to prevent data loss if save fails
+        # Delete old custom profile picture (never delete the shared default avatar)
         if old_profile_picture and old_profile_picture != self.profile_picture:
-            if os.path.isfile(old_profile_picture.path):
-                os.remove(old_profile_picture.path)
+            old_name = old_profile_picture.name or ''
+            if old_name and 'default' not in old_name:
+                try:
+                    if os.path.isfile(old_profile_picture.path):
+                        os.remove(old_profile_picture.path)
+                except (OSError, ValueError):
+                    pass
     
     def can_change_username(self):
         """Check if user can change username (once every 6 months)"""

@@ -880,17 +880,35 @@ def github_callback(request):
         if gh_login:
             request.session['github_login'] = gh_login
 
-        # Save the user's GitHub profile picture if they still have the default avatar.
+        # Sync GitHub profile picture if missing, default, or broken on disk.
         avatar_url = (profile_data.get('avatar_url') or '').strip()
         pic_name = user.profile_picture.name if user.profile_picture else ''
-        if avatar_url and (not pic_name or 'default' in pic_name):
+        has_file_on_disk = False
+        if pic_name:
+            try:
+                import os
+                has_file_on_disk = os.path.isfile(user.profile_picture.path)
+            except (OSError, ValueError):
+                has_file_on_disk = False
+
+        if avatar_url and (not pic_name or 'default' in pic_name or not has_file_on_disk):
             try:
                 from django.core.files.base import ContentFile
-                img_resp = requests.get(avatar_url, timeout=5)
+                from PIL import Image
+                img_resp = requests.get(avatar_url, timeout=8)
                 if img_resp.status_code == 200 and len(img_resp.content) <= 2 * 1024 * 1024:
-                    user.profile_picture.save(f'{user.username}.png', ContentFile(img_resp.content), save=True)
-            except Exception:
-                pass
+                    img = Image.open(io.BytesIO(img_resp.content)).convert('RGB')
+                    img.thumbnail((256, 256))
+                    webp_buf = io.BytesIO()
+                    img.save(webp_buf, format='WEBP', quality=85)
+                    user.profile_picture.save(
+                        f'{user.username}.webp',
+                        ContentFile(webp_buf.getvalue()),
+                        save=True,
+                    )
+            except Exception as err:
+                import logging
+                logging.getLogger(__name__).warning('GitHub avatar sync failed for %s: %s', user.username, err)
         if is_new:
             messages.success(request, f'Welcome to Stegode, @{user.username}!')
         else:
