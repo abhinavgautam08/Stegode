@@ -2,11 +2,9 @@ name: Deploy to Embarko
 
 on:
   schedule:
-    # Auto-deploy 4 times daily (IST = UTC+05:30) to stay within Embarko's 5/day free limit:
-    - cron: "30 22 * * *" # 4:00 AM IST
+    # Auto-deploy twice daily during daytime (IST = UTC+05:30)
     - cron: "30 6 * * *"  # 12:00 PM IST
     - cron: "30 12 * * *" # 6:00 PM IST
-    - cron: "30 16 * * *" # 10:00 PM IST
   workflow_dispatch:
 
 jobs:
