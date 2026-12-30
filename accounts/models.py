@@ -366,3 +366,43 @@ class TeamMember(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.get_member_type_display()})"
+
+
+class PersonalAccessToken(models.Model):
+    """Hashed API & MCP token so GitHub-only users can authenticate external tools."""
+    SCOPE_CHOICES = (
+        ('read', 'Read only'),
+        ('write', 'Read & write'),
+    )
+
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='api_tokens')
+    name = models.CharField(max_length=80)
+    prefix = models.CharField(max_length=12)
+    # Only the SHA-256 hash is stored — never the raw secret token.
+    token_hash = models.CharField(max_length=64, unique=True)
+    scope = models.CharField(max_length=10, choices=SCOPE_CHOICES, default='write')
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    @staticmethod
+    def hash_token(raw_token):
+        import hashlib
+        return hashlib.sha256(raw_token.encode('utf-8')).hexdigest()
+
+    @classmethod
+    def create_for_user(cls, user, name, scope='write'):
+        raw_token = 'stg_' + secrets.token_urlsafe(32)
+        obj = cls.objects.create(
+            user=user,
+            name=name[:80],
+            prefix=raw_token[:10],
+            token_hash=cls.hash_token(raw_token),
+            scope=scope if scope in ('read', 'write') else 'write',
+        )
+        return obj, raw_token
+
+    def __str__(self):
+        return f"{self.user.username} — {self.name} ({self.prefix}...)"

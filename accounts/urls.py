@@ -47,6 +47,10 @@ urlpatterns = [
     # Session security
     path('sessions/logout-others/', views.logout_other_sessions, name='logout_other_sessions'),
 
+    # Personal Access Tokens (API & MCP)
+    path('tokens/create/', views.create_api_token, name='create_api_token'),
+    path('tokens/<int:token_id>/revoke/', views.revoke_api_token, name='revoke_api_token'),
+
     # Employee & Contributor management (Admin / Super Admin)
     path('team/', views.team_dashboard, name='team_dashboard'),
     path('team/<int:member_id>/status/', views.team_update_status, name='team_update_status'),

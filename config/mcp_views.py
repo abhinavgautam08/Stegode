@@ -314,6 +314,11 @@ def _call_tool(request, name, args):
             "social_links": auth_user.social_links(),
         })
 
+    # Reject write tools when using a read-only Personal Access Token.
+    if name not in ("list_saved_posts", "list_notifications", "list_friends", "list_conversations", "list_meetings", "list_team"):
+        if getattr(request, "api_token_scope", "write") == "read":
+            return _tool_text({"error": "This token is read-only. Create a Read & write token in Profile."}, is_error=True)
+
     if name == "create_post":
         title = str(args.get("title", "")).strip()
         content = str(args.get("content", "")).strip()

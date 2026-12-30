@@ -10,9 +10,10 @@ from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 
-from accounts.models import CustomUser
+from accounts.models import CustomUser, PersonalAccessToken
 from blog.models import BlogPost, Comment
 from hub.models import Repository
 from utils.rate_limit import clear_rate_limit, get_client_ip, is_rate_limited
@@ -30,16 +31,29 @@ def _make_api_token(user):
 
 def _get_token_user(request):
     # Look up the user from `Authorization: Bearer <token>`.
+    # Supports both Personal Access Tokens (`stg_...`) and signed 7-day tokens.
     auth_header = request.headers.get('Authorization', '')
     if not auth_header.startswith('Bearer '):
         return None
     raw_token = auth_header[7:].strip()
     if not raw_token:
         return None
+
+    if raw_token.startswith('stg_'):
+        token_hash = PersonalAccessToken.hash_token(raw_token)
+        pat = PersonalAccessToken.objects.select_related('user').filter(token_hash=token_hash).first()
+        if not pat or not pat.user.is_active or pat.user.is_suspended:
+            return None
+        pat.last_used_at = timezone.now()
+        pat.save(update_fields=['last_used_at'])
+        request.api_token_scope = pat.scope
+        return pat.user
+
     try:
         user_id = _token_signer.unsign(raw_token, max_age=API_TOKEN_MAX_AGE)
     except (BadSignature, SignatureExpired):
         return None
+    request.api_token_scope = 'write'
     return CustomUser.objects.filter(pk=user_id, is_active=True, is_suspended=False).first()
 
 
@@ -255,6 +269,8 @@ def api_create_post(request):
     user = _get_token_user(request)
     if not user:
         return JsonResponse({'error': 'Missing or invalid Bearer token.'}, status=401)
+    if getattr(request, 'api_token_scope', 'write') == 'read':
+        return JsonResponse({'error': 'Read-only token cannot create posts.'}, status=403)
 
     data = _parse_json_body(request)
     if not isinstance(data, dict):
